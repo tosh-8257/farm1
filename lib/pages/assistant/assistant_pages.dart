@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'mkulima_limits.dart';
-import 'wake_listener.dart';
+import 'call/mkulima_call_page.dart';
 import '/backend/api_requests/ai_api.dart';
 import '/backend/services/api_service.dart';
 import 'package:go_router/go_router.dart';
@@ -207,6 +206,26 @@ extension on _ActionCard {
   }
 }
 
+/// An action card that refreshes itself after confirm or reject (used in calls).
+class _LiveActionCard extends StatefulWidget {
+  const _LiveActionCard(this.initial);
+  final Map<String, dynamic> initial;
+  @override
+  State<_LiveActionCard> createState() => _LiveActionCardState();
+}
+
+class _LiveActionCardState extends State<_LiveActionCard> {
+  late Map<String, dynamic> _a = widget.initial;
+  @override
+  Widget build(BuildContext c) => _ActionCard(_a, () async {
+        try {
+          final list = await AiApi.actions();
+          final fresh = list.firstWhere((x) => x['id'] == _a['id'], orElse: () => _a);
+          if (mounted) setState(() => _a = fresh);
+        } catch (_) {}
+      });
+}
+
 class AssistantChatPage extends StatefulWidget {
   const AssistantChatPage({super.key, this.conversationId});
   final String? conversationId;
@@ -214,7 +233,7 @@ class AssistantChatPage extends StatefulWidget {
   State<AssistantChatPage> createState() => _AssistantChatPageState();
 }
 
-class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindingObserver {
+class _AssistantChatPageState extends State<AssistantChatPage> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final List<Map<String, dynamic>> _items = []; // {role, content} or {role:'action', action}
@@ -227,117 +246,24 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
   String? _lastLanguage; // language of the last confirmed voice message
   final _tts = FlutterTts();
   int? _speaking;
-  bool _handsFree = false;
-  bool _listening = false;
-  bool _foreground = true;
-  bool _wakePaused = false;
-  bool _muted = false;
-  bool _wakeClosed = false;
-  Timer? _wakeTick;
-  Completer<void>? _wakeWait;
-  ForegroundWake? _wake;
-  static const _handsFreeKey = 'mkulima_hands_free';
-  static const _headset = MethodChannel('farm.mkulima_voice');
+  bool _voiceEnabled = true;
+  bool _serverCall = false;
+  bool _callModeSupported = false;
+  bool _inCall = false;
 
   @override
   void initState() {
     super.initState();
     _conversationId = widget.conversationId;
-    WidgetsBinding.instance.addObserver(this);
     _init();
-    SharedPreferences.getInstance().then((p) {
-      if (!mounted) return;
-      setState(() => _handsFree = p.getBool(_handsFreeKey) ?? false);
-    });
-    unawaited(_wakeLoop());
-    _headset.setMethodCallHandler((call) async {
-      if (call.method == 'headset' && _handsFree && mounted) {
-        await _voice(autoSend: true);
-      }
-    });
-    HardwareKeyboard.instance.addHandler(_onHardwareKey);
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
-    if (!_foreground) _wake?.stop();
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
-    _headset.setMethodCallHandler(null);
-    _wakeClosed = true;
-    _handsFree = false;
-    _wakeTick?.cancel();
-    final waiting = _wakeWait;
-    if (waiting != null && !waiting.isCompleted) waiting.complete();
-    _wake?.stop();
-    unawaited(_wake?.dispose());
     _input.dispose();
     _scroll.dispose();
     _tts.stop();
     super.dispose();
-  }
-
-  Future<void> _waitWake(Duration duration) {
-    final done = Completer<void>();
-    _wakeWait = done;
-    _wakeTick = Timer(duration, () {
-      if (!done.isCompleted) done.complete();
-    });
-    return done.future;
-  }
-
-  Future<void> _wakeLoop() async {
-    _wake ??= ForegroundWake();
-    while (mounted && !_wakeClosed) {
-      if (!_handsFree || !_foreground || _wakePaused || _muted) {
-        if (_listening && mounted) setState(() => _listening = false);
-        await _waitWake(const Duration(milliseconds: 400));
-        continue;
-      }
-      if (mounted) setState(() => _listening = true);
-      try {
-        final message = await _wake!.once();
-        if (!mounted || !_handsFree || _wakePaused || _muted || !_foreground) continue;
-        if (message != null) {
-          await _sendText(message.text, language: message.language, fromVoice: true);
-        }
-      } on StateError catch (e) {
-        if (!mounted) return;
-        bizSnack(context, e.message);
-        if (e.message.toLowerCase().contains('permission')) {
-          await _setHandsFree(false);
-        } else {
-          await Future.delayed(const Duration(seconds: 1));
-        }
-      } catch (e) {
-        if (!mounted) return;
-        await Future.delayed(const Duration(seconds: 2));
-      }
-    }
-  }
-
-  bool _onHardwareKey(KeyEvent event) {
-    if (!_handsFree || event is! KeyDownEvent) return false;
-    final media = {
-      LogicalKeyboardKey.mediaPlayPause,
-      LogicalKeyboardKey.mediaPlay,
-      LogicalKeyboardKey.mediaTrackNext,
-    };
-    if (!media.contains(event.logicalKey)) return false;
-    unawaited(_voice(autoSend: true));
-    return true;
-  }
-
-  Future<void> _setHandsFree(bool value) async {
-    setState(() => _handsFree = value);
-    if (!value) _wake?.stop();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_handsFreeKey, value);
   }
 
   Future<void> _init() async {
@@ -348,6 +274,10 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
     try {
       final s = await AiApi.status();
       _enabled = s['enabled'] == true;
+      // Older servers don't report these; voice input then stays as before.
+      _voiceEnabled = s['voice_enabled'] != false;
+      _serverCall = s['call_enabled'] == true;
+      _callModeSupported = s.containsKey('call_enabled');
       if (_enabled! && _conversationId != null) {
         final conv = await AiApi.conversation(_conversationId!);
         _items
@@ -367,8 +297,45 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
         if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
       });
 
-  Future<void> _voice({bool autoSend = false, bool requireWake = false}) async {
-    final v = await showVoiceInputSheet(context, autoSend: autoSend || _handsFree, requireWake: requireWake);
+  /// Call Mkulima: a full-screen, two-way voice call. Payments it prepares
+  /// still need PIN or biometrics on screen, and land in this chat afterwards.
+  Future<void> _startCall() async {
+    if (_inCall || _sending) return;
+    await _tts.stop();
+    if (!mounted) return;
+    setState(() {
+      _inCall = true;
+      _speaking = null;
+    });
+    final summary = await openMkulimaCall(
+      context,
+      engine: () => buildMkulimaCall(
+        serverCall: _serverCall,
+        callModeSupported: _callModeSupported,
+        conversationId: _conversationId,
+        tts: _tts,
+      ),
+      actionBuilder: (c, a) => _LiveActionCard(a),
+    );
+    if (!mounted) return;
+    setState(() {
+      _inCall = false;
+      if (summary == null) return;
+      if (summary.conversationId != null) _conversationId = summary.conversationId;
+      // Skip the greeting; keep what was said and any payment cards.
+      final spoken = summary.lines.skip(summary.lines.isNotEmpty && !summary.lines.first.fromUser ? 1 : 0);
+      for (final l in spoken) {
+        _items.add({'role': l.fromUser ? 'user' : 'assistant', 'content': l.text, if (l.fromUser) 'voice': true});
+      }
+      for (final a in summary.actions) {
+        _items.add({'role': 'action', 'action': Map<String, dynamic>.from(a)});
+      }
+    });
+    _toBottom();
+  }
+
+  Future<void> _voice() async {
+    final v = await showVoiceInputSheet(context);
     if (v == null || !mounted) return; // cancelled: nothing is sent
     if (voiceTextLooksLikeSecret(v.text)) {
       bizSnack(context, 'Say the command without your PIN. Money still needs your PIN or biometrics.');
@@ -426,10 +393,6 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
           _items.add({'role': 'action', 'action': Map<String, dynamic>.from(a)});
         }
       });
-      if (_handsFree && spoken.trim().isNotEmpty) {
-        final index = _items.length - 1 - ((r['pending_actions'] as List?) ?? const []).length;
-        unawaited(_readAloud(index < 0 ? 0 : index, spoken));
-      }
     } catch (e) {
       final lowBalance = e is ApiServiceException && e.statusCode == 402;
       if (mounted) setState(() {
@@ -594,73 +557,17 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
                     : _bubble(c, _items[i]),
               ),
       ),
-      Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text('Hey Mkulima', style: TextStyle(color: fgColor(c), fontSize: 14)),
-            subtitle: Text(
-              'Foreground only. Listening starts when this is on.',
-              style: TextStyle(color: mutedColor(c), fontSize: 12),
-            ),
-            value: _handsFree,
-            onChanged: _sending
-                ? null
-                : (value) {
-                    if (value) setState(() => _muted = false);
-                    _setHandsFree(value);
-                  },
+      if (_voiceEnabled)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: OutlinedButton.icon(
+            key: const ValueKey('mkulima-call'),
+            style: secondaryButtonStyle(c),
+            onPressed: _sending || _inCall ? null : _startCall,
+            icon: Icon(Icons.call_outlined, color: fgColor(c)),
+            label: Text('Call Mkulima', style: TextStyle(color: fgColor(c), fontWeight: FontWeight.w700)),
           ),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            dense: true,
-            title: Text('Listening limits', style: TextStyle(fontSize: 12, color: mutedColor(c))),
-            children: [
-              Text(handsFreeLimits, style: TextStyle(fontSize: 12, color: mutedColor(c), height: 1.35)),
-            ],
-          ),
-          if (_handsFree)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(children: [
-                Icon(_muted ? Icons.mic_off : Icons.hearing, size: 16, color: _listening ? fgColor(c) : mutedColor(c)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    _muted
-                        ? 'Muted'
-                        : _listening
-                            ? 'Listening for Hey Mkulima'
-                            : _foreground
-                                ? 'Waiting to listen'
-                                : 'Paused. Foreground only.',
-                    style: TextStyle(fontSize: 12, color: mutedColor(c)),
-                  ),
-                ),
-                IconButton(
-                  tooltip: _muted ? 'Unmute' : 'Mute',
-                  onPressed: () {
-                    setState(() => _muted = !_muted);
-                    if (_muted) _wake?.stop();
-                  },
-                  icon: Icon(_muted ? Icons.volume_off : Icons.volume_up, size: 18),
-                ),
-                IconButton(
-                  tooltip: 'Cancel this clip',
-                  onPressed: () => _wake?.stop(),
-                  icon: const Icon(Icons.close, size: 18),
-                ),
-                IconButton(
-                  tooltip: 'Stop listening',
-                  onPressed: () => _setHandsFree(false),
-                  icon: const Icon(Icons.stop_circle_outlined, size: 18),
-                ),
-              ]),
-            ),
-        ]),
-      ),
+        ),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         decoration: BoxDecoration(border: Border(top: BorderSide(color: borderColor(c)))),
@@ -680,14 +587,7 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
           IconButton(
             key: const ValueKey('mkulima-mic'),
             tooltip: 'Voice message',
-            onPressed: _sending
-                ? null
-                : () async {
-                    _wakePaused = true;
-                    _wake?.stop();
-                    await _voice();
-                    if (mounted) setState(() => _wakePaused = false);
-                  },
+            onPressed: _sending ? null : _voice,
             icon: Icon(Icons.mic_none_rounded, color: fgColor(c)),
           ),
           IconButton(
@@ -703,6 +603,13 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
   Widget build(BuildContext context) => BizScaffold(
         title: 'Mkulima',
         actions: [
+          if (_enabled == true && _voiceEnabled)
+            IconButton(
+              key: const ValueKey('mkulima-call-appbar'),
+              tooltip: 'Call Mkulima',
+              icon: const Icon(Icons.call_outlined),
+              onPressed: _sending || _inCall ? null : _startCall,
+            ),
           IconButton(
             tooltip: 'Chats',
             icon: const Icon(Icons.history),
