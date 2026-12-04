@@ -118,6 +118,83 @@ class ApiService {
     return d;
   }
 
+  /// Call Mkulima: one spoken turn (speech -> transcript -> reply) in one trip.
+  /// Only used when the server reports `call_enabled`. Payments still come
+  /// back as pending actions that need PIN or biometrics on screen.
+  static Future<Map<String, dynamic>> mkulimaCallTurn({
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+    String? conversationId,
+    String? language,
+    bool isRetry = false,
+  }) async {
+    if (bytes.isEmpty) throw ArgumentError('Nothing was recorded.');
+    if (bytes.length > 2 * 1024 * 1024) {
+      throw ArgumentError('Recording is too long (max 60 seconds).');
+    }
+    final token = await FFAppState().getActiveAccessToken();
+    final parts = mimeType.split('/');
+    final request = http.MultipartRequest('POST', Uri.parse('${AppConfig.api}/ai/call/turn'))
+      ..headers.addAll({
+        'Accept': 'application/json',
+        if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+      });
+    if (conversationId != null && conversationId.isNotEmpty) request.fields['conversation_id'] = conversationId;
+    if (language != null && language.isNotEmpty) request.fields['language'] = language;
+    request.files.add(http.MultipartFile.fromBytes('audio', bytes,
+        filename: filename, contentType: MediaType(parts[0], parts.length > 1 ? parts[1] : 'webm')));
+    final response = await http.Response.fromStream(
+      await _client.send(request).timeout(const Duration(seconds: 60)),
+    );
+    Map<String, dynamic> decoded = {};
+    try {
+      final raw = jsonDecode(response.body);
+      if (raw is Map) decoded = Map<String, dynamic>.from(raw);
+    } catch (_) {}
+    if (response.statusCode == 401 && !isRetry && FFAppState().refreshToken.isNotEmpty) {
+      final refreshed = await RefreshManager().refreshIfNeeded(force: true, endSession: false);
+      if (refreshed) {
+        return mkulimaCallTurn(
+            bytes: bytes,
+            filename: filename,
+            mimeType: mimeType,
+            conversationId: conversationId,
+            language: language,
+            isRetry: true);
+      }
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final m = decoded['message'];
+      throw ApiServiceException(
+          statusCode: response.statusCode,
+          message: m is String ? m : 'Mkulima could not hear that (${response.statusCode})');
+    }
+    return decoded['data'] is Map ? Map<String, dynamic>.from(decoded['data'] as Map) : decoded;
+  }
+
+  /// Call Mkulima: one reply spoken by the server voice. Returns MP3 bytes.
+  static Future<Uint8List> mkulimaSpeak(String text, {String? language, bool isRetry = false}) async {
+    final token = await FFAppState().getActiveAccessToken();
+    final response = await _client
+        .post(Uri.parse('${AppConfig.api}/ai/call/speak'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'audio/mpeg',
+              if (token.isNotEmpty) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'text': text, if (language != null && language.isNotEmpty) 'language': language}))
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode == 401 && !isRetry && FFAppState().refreshToken.isNotEmpty) {
+      final refreshed = await RefreshManager().refreshIfNeeded(force: true, endSession: false);
+      if (refreshed) return mkulimaSpeak(text, language: language, isRetry: true);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300 || response.bodyBytes.isEmpty) {
+      throw ApiServiceException(statusCode: response.statusCode, message: 'Mkulima could not speak that reply');
+    }
+    return response.bodyBytes;
+  }
+
   static Future<String> uploadDocument({
     required Uint8List bytes,
     required String filename,
