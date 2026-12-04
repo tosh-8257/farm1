@@ -20,6 +20,32 @@ class BusinessProjectsPage extends StatefulWidget {
 
 class _BusinessProjectsPageState extends State<BusinessProjectsPage> {
   final _key = GlobalKey<BizAsyncState<List<Map<String, dynamic>>>>();
+
+  Future<void> _discardOne(BuildContext c, Map<String, dynamic> p, VoidCallback reload) async {
+    final ok = await confirmAction(c,
+        title: 'Delete this draft?',
+        message: '"${p['project_name']}" will be removed from your list. Submitted, funded and tokenized projects are never deleted.',
+        confirm: 'Delete draft');
+    if (!ok || !c.mounted) return;
+    final r = await runBusy(c, () async {
+      await InvestmentsApi.discardProject('${p['id']}');
+      return true;
+    }, success: 'Draft deleted');
+    if (r == true) reload();
+  }
+
+  Future<void> _clearAll(BuildContext c, int count, VoidCallback reload) async {
+    final ok = await confirmAction(c,
+        title: 'Clear all drafts?',
+        message: 'This deletes $count draft${count == 1 ? '' : 's'}. Submitted, approved, listed, funded and tokenized projects are not touched.',
+        confirm: 'Clear drafts');
+    if (!ok || !c.mounted) return;
+    final r = await runBusy(c, InvestmentsApi.clearDrafts);
+    if (r == null || !c.mounted) return;
+    bizSnack(c, clearDraftsResult(r));
+    reload();
+  }
+
   @override
   Widget build(BuildContext context) => BizScaffold(
         title: 'Investment projects',
@@ -37,18 +63,48 @@ class _BusinessProjectsPageState extends State<BusinessProjectsPage> {
           emptyIcon: Icons.account_tree_outlined,
           emptyTitle: 'No projects yet',
           emptyMessage: 'Create a project, add documents and submit it for FARM review. Approved projects can be listed for investors.',
-          builder: (c, l, reload) => ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
-            for (final p in l)
-              BizTile(
-                title: '${p['project_name']}',
-                subtitle: '${_lbl(sectorLabels, p['sector'])} · ${money(p['raised_amount'])} of ${money(p['target_amount'])}',
-                trailing: StatusChip(_lbl(projectStatusLabels, p['status']), filled: p['status'] == 'listed'),
-                onTap: () async {
-                  await pushPage(c, BusinessProjectDetailPage(id: '${p['id']}'));
-                  reload();
-                },
-              ),
-          ]),
+          builder: (c, l, reload) {
+            final drafts = draftProjects(l);
+            return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 90), children: [
+              if (drafts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text('${drafts.length} draft${drafts.length == 1 ? '' : 's'}',
+                          style: TextStyle(color: mutedColor(c))),
+                    ),
+                    TextButton.icon(
+                      key: const Key('clear-drafts'),
+                      onPressed: () => _clearAll(c, drafts.length, reload),
+                      icon: Icon(Icons.delete_sweep_outlined, color: fgColor(c)),
+                      label: Text('Clear drafts', style: TextStyle(color: fgColor(c))),
+                    ),
+                  ]),
+                ),
+              for (final p in l)
+                BizTile(
+                  title: '${p['project_name']}',
+                  subtitle: [
+                    '${_lbl(sectorLabels, p['sector'])} · ${money(p['raised_amount'])} of ${money(p['target_amount'])}',
+                    if ('${p['next_step'] ?? ''}'.isNotEmpty) '${p['next_step']}',
+                  ].join('\n'),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    StatusChip(_lbl(projectStatusLabels, p['status']), filled: p['status'] == 'listed'),
+                    if (projectCanDiscard('${p['status']}'))
+                      IconButton(
+                        tooltip: 'Delete draft',
+                        icon: Icon(Icons.delete_outline, color: mutedColor(c)),
+                        onPressed: () => _discardOne(c, p, reload),
+                      ),
+                  ]),
+                  onTap: () async {
+                    await pushPage(c, BusinessProjectDetailPage(id: '${p['id']}'));
+                    reload();
+                  },
+                ),
+            ]);
+          },
         ),
       );
 }
@@ -479,22 +535,38 @@ class _BusinessProjectDetailPageState extends State<BusinessProjectDetailPage> {
             final summary = ((p['investment_summary'] as List?) ?? const []).whereType<Map>().toList();
             final canUpdate = ['listed', 'funded', 'closed'].contains(status);
             final lifecycle = projectLifecycleLabel(status);
-            final reason = '${p['review_notes'] ?? ''}'.trim();
+            final track = p['track'] is Map ? p['track'] as Map : const {};
+            final missing = ((track['missing'] as List?) ?? const []).map((e) => '$e').toList();
             return ListView(padding: const EdgeInsets.all(16), children: [
               BizCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(lifecycle, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: fgColor(c))),
-                  const SizedBox(height: 4),
-                  Text(
-                    status == 'rejected'
-                        ? (reason.isEmpty ? 'FARM rejected this project.' : 'Rejected: $reason')
-                        : status == 'submitted' || status == 'under_review' || status == 'in_review'
-                            ? 'FARM is reviewing this project before it can be listed.'
-                            : status == 'approved' || status == 'listed'
-                                ? 'Approved for the investment marketplace.'
-                                : 'Draft. Finish every step, then submit for review. Tokenization is the last action.',
-                    style: TextStyle(color: mutedColor(c)),
-                  ),
+                  const SizedBox(height: 10),
+                  ProjectTracker(steps: projectTrackSteps(p)),
+                  const SizedBox(height: 10),
+                  Text(projectNextStep(p), style: TextStyle(color: mutedColor(c))),
+                  if (editable && missing.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text('Still needed before you can submit:', style: TextStyle(fontWeight: FontWeight.w600, color: fgColor(c))),
+                    for (final m in missing)
+                      Text('• ${projectGapLabel(m)}', style: TextStyle(fontSize: 13, color: mutedColor(c))),
+                  ],
+                  if (projectCanCopy(status)) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      style: secondaryButtonStyle(c),
+                      onPressed: () async {
+                        final r = await runBusy(c, () => InvestmentsApi.duplicateProject(widget.id),
+                            success: 'Copied into a new draft');
+                        if (r != null && c.mounted) {
+                          Navigator.pop(c);
+                          pushPage(c, BusinessProjectDetailPage(id: '${r['id']}'));
+                        }
+                      },
+                      icon: const Icon(Icons.copy_outlined, size: 18),
+                      label: const Text('Copy into a new draft'),
+                    ),
+                  ],
                 ]),
               ),
               const SizedBox(height: 12),
@@ -594,17 +666,17 @@ class _BusinessProjectDetailPageState extends State<BusinessProjectDetailPage> {
                   child: TextButton(
                     onPressed: () async {
                       final ok = await confirmAction(c,
-                          title: 'Discard this draft?',
-                          message: 'This removes the draft from your list. Submitted, funded, and tokenized projects cannot be discarded here.',
-                          confirm: 'Discard');
+                          title: 'Delete this draft?',
+                          message: 'This removes the draft from your list. Submitted, funded, and tokenized projects cannot be deleted.',
+                          confirm: 'Delete draft');
                       if (!ok || !c.mounted) return;
                       final removed = await runBusy(c, () async {
                         await InvestmentsApi.discardProject(widget.id);
                         return true;
-                      }, success: 'Draft discarded');
+                      }, success: 'Draft deleted');
                       if (removed == true && c.mounted) Navigator.pop(c);
                     },
-                    child: Text('Discard draft', style: TextStyle(color: fgColor(c))),
+                    child: Text('Delete draft', style: TextStyle(color: fgColor(c))),
                   ),
                 ),
               if (editable) ...[
@@ -1050,4 +1122,39 @@ class _HolderIncomePageState extends State<HolderIncomePage> {
           ]),
         ),
       );
+}
+
+
+/// Draft → Under review → Approved → Listed → Funded → Round closed.
+class ProjectTracker extends StatelessWidget {
+  const ProjectTracker({super.key, required this.steps});
+  final List<ProjectTrackStep> steps;
+  @override
+  Widget build(BuildContext c) => Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final s in steps)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: s.state == 'current' ? fgColor(c) : Colors.transparent,
+              border: Border.all(color: s.state == 'todo' ? mutedColor(c).withValues(alpha: 0.4) : fgColor(c)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (s.state == 'done') ...[
+                Icon(Icons.check, size: 14, color: fgColor(c)),
+                const SizedBox(width: 4),
+              ],
+              Text(s.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: s.state == 'current' ? FontWeight.w700 : FontWeight.w500,
+                    color: s.state == 'current'
+                        ? Theme.of(c).scaffoldBackgroundColor
+                        : s.state == 'todo'
+                            ? mutedColor(c)
+                            : fgColor(c),
+                  )),
+            ]),
+          ),
+      ]);
 }
