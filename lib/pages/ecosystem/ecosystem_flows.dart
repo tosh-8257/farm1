@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '/pages/business/ops/ops_ui.dart';
 import 'ecosystem_api.dart';
 import 'ecosystem_logic.dart';
+import 'maps/farm_maps.dart';
 import 'partner_location.dart';
 
 class FeeBreakdown extends StatelessWidget {
@@ -255,6 +256,11 @@ class _ShipmentStatusPageState extends State<ShipmentStatusPage> {
         const SizedBox(height: 8),
         Text(cargoQuoteSummary(data), style: TextStyle(color: mutedColor(context))),
         const SizedBox(height: 12),
+        if (_id.isNotEmpty)
+          ShipmentMapCard(
+            shipmentId: _id,
+            previewConfig: widget.previewDetail != null ? FarmMapsConfig.off : null,
+          ),
         if (events.isEmpty)
           Text('No later events are stored yet.', style: TextStyle(color: mutedColor(context)))
         else

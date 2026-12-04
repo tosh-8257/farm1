@@ -18,6 +18,7 @@ class EcosystemFlags {
     this.shopifyEnabled = false,
     this.wooEnabled = false,
     this.mapsVerified = false,
+    this.mapsEnabled = false,
   });
 
   final bool platform;
@@ -36,6 +37,9 @@ class EcosystemFlags {
   final bool shopifyEnabled;
   final bool wooEnabled;
   final bool mapsVerified;
+
+  /// MAPS_ENABLED on the server. The app still asks /maps/config before drawing.
+  final bool mapsEnabled;
 
   bool get any =>
       dropship ||
@@ -94,16 +98,98 @@ String cargoQuoteSummary(Map<dynamic, dynamic> quote) {
   final amount = data['amount'] ?? data['price_farm'] ?? data['price'] ?? data['total'];
   final eta = data['eta'];
   final maps = data['maps_verified'] == true;
+  final km = _asNum(data['distance_km']);
   final price = amount == null ? 'Price from the rate table' : '$amount FARM';
-  final arrival = eta == null ? 'No arrival time is published' : 'ETA $eta';
-  final mapLine = maps ? 'Map verified' : 'No live map';
+  final arrival = eta == null ? 'No arrival time is published' : 'About $eta min by road';
+  final mapLine = maps ? (km == null ? 'Mapbox route' : 'Mapbox route, $km km') : 'No live map';
   return '$price. $arrival. $mapLine.';
 }
 
-/// Shopify and WooCommerce stay unverified until a later check.
+/// Plain status line for a store connection.
 String storeSyncMessage({required bool verified}) {
-  if (verified) return 'This shop has been verified.';
-  return 'This connection is unverified. Sync does not call Shopify or WooCommerce.';
+  if (verified) return 'Connected. Sync now imports products and updates stock both ways.';
+  return 'This connection is unverified. Sync does not call Shopify or WooCommerce until it is connected.';
+}
+
+/// Short label for an external store connection status.
+String storeStatusLabel(Object? status) {
+  switch ('$status') {
+    case 'connected':
+      return 'Connected';
+    case 'pending':
+      return 'Waiting for approval in Shopify';
+    case 'error':
+      return 'Needs attention';
+    case 'uninstalled':
+      return 'App removed in Shopify';
+    case 'disconnected':
+      return 'Disconnected';
+    default:
+      return 'Not connected';
+  }
+}
+
+/// Mirrors the server check: `name`, `name.myshopify.com` or an admin URL.
+String? normalizeShopifyDomain(String raw) {
+  var value = raw.trim().toLowerCase();
+  if (value.isEmpty) return null;
+  value = value.replaceFirst(RegExp(r'^https?://'), '').split('/').first;
+  if (!value.contains('.')) value = '$value.myshopify.com';
+  return RegExp(r'^[a-z0-9][a-z0-9-]*\.myshopify\.com$').hasMatch(value) ? value : null;
+}
+
+/// WooCommerce REST keys look like ck_... and cs_...
+bool wooKeysLookValid(String key, String secret) =>
+    RegExp(r'^ck_[A-Za-z0-9]{20,}$').hasMatch(key.trim()) &&
+    RegExp(r'^cs_[A-Za-z0-9]{20,}$').hasMatch(secret.trim());
+
+/// WooCommerce store address. https only.
+bool wooStoreUrlLooksValid(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty) return false;
+  final uri = Uri.tryParse(value.contains('://') ? value : 'https://$value');
+  return uri != null && uri.scheme == 'https' && uri.host.contains('.') && uri.userInfo.isEmpty;
+}
+
+Map<String, dynamic> connectStoreBody({
+  required String platform,
+  required String shopDomain,
+  String? consumerKey,
+  String? consumerSecret,
+}) =>
+    {
+      'platform': platform,
+      'shopDomain': shopDomain.trim(),
+      if (consumerKey != null && consumerKey.trim().isNotEmpty) 'consumerKey': consumerKey.trim(),
+      if (consumerSecret != null && consumerSecret.trim().isNotEmpty) 'consumerSecret': consumerSecret.trim(),
+    };
+
+/// Sync result line from `{ data: { imported, updated, ... } }`.
+String storeSyncSummary(Object? body) {
+  final data = body is Map && body['data'] is Map ? body['data'] as Map : const {};
+  final parts = <String>[
+    '${data['imported'] ?? 0} new',
+    '${data['updated'] ?? 0} updated',
+    if ((_asNum(data['skipped']) ?? 0) > 0) '${data['skipped']} skipped',
+    if ((_asNum(data['stock_pushed']) ?? 0) > 0) '${data['stock_pushed']} stock updates sent back',
+  ];
+  final more = data['truncated'] == true ? ' Tap Sync now again for the rest.' : '';
+  return 'Synced: ${parts.join(', ')}.$more';
+}
+
+/// Cargo coordinates for the quote and booking bodies.
+Map<String, dynamic> cargoPointsBody({num? pickupLat, num? pickupLng, num? deliveryLat, num? deliveryLng}) => {
+      if (pickupLat != null && pickupLng != null) ...{'pickupLat': pickupLat, 'pickupLng': pickupLng},
+      if (deliveryLat != null && deliveryLng != null) ...{'deliveryLat': deliveryLat, 'deliveryLng': deliveryLng},
+    };
+
+/// `{lat, lng}` from a server map, or null.
+({double lat, double lng})? pointFrom(Object? raw) {
+  if (raw is! Map) return null;
+  final lat = _asNum(raw['lat']);
+  final lng = _asNum(raw['lng']);
+  if (lat == null || lng == null || lat.abs() > 90 || lng.abs() > 180) return null;
+  return (lat: lat.toDouble(), lng: lng.toDouble());
 }
 
 const partnerRegistrationNote =
@@ -155,12 +241,14 @@ Map<String, dynamic> cargoBookBody({
   String? pickupAddress,
   String? deliveryAddress,
   String? orderId,
+  Map<String, dynamic> points = const {},
 }) =>
     {
       'fromZone': fromZone,
       'toZone': toZone,
       'weightKg': weightKg,
       'idempotencyKey': idempotencyKey,
+      ...points,
       ...orderPayBody(auth),
       if (pickupAddress != null && pickupAddress.isNotEmpty) 'pickupAddress': pickupAddress,
       if (deliveryAddress != null && deliveryAddress.isNotEmpty) 'deliveryAddress': deliveryAddress,
@@ -236,7 +324,7 @@ EcosystemFlags flagsFromModules(Object? status) {
   return EcosystemFlags(
     platform: true,
     dropship: dropship,
-    stores: on('store_connections') || on('external_stores'),
+    stores: on('store_connections') || on('external_stores') || on('shopify') || on('woocommerce'),
     cargo: cargo,
     dispatch: on('partner_assignment'),
     settlement: on('settlement_records'),
@@ -250,6 +338,7 @@ EcosystemFlags flagsFromModules(Object? status) {
     shopifyEnabled: integrationEnabled(status, 'shopify'),
     wooEnabled: integrationEnabled(status, 'woocommerce'),
     mapsVerified: integrationVerified(status, 'maps'),
+    mapsEnabled: integrationEnabled(status, 'maps'),
   );
 }
 
@@ -295,8 +384,11 @@ List<FeeLine> cargoFeeLines(Map<dynamic, dynamic> quote) {
   if (data['farm_share_bps'] != null && data['partner_share_bps'] != null) {
     lines.add(FeeLine('Split', 'FARM ${data['farm_share_bps']} bps, partner ${data['partner_share_bps']} bps'));
   }
-  lines.add(const FeeLine('Arrival time', 'None published'));
-  lines.add(FeeLine('Map', data['maps_verified'] == true ? 'Verified' : 'Not verified'));
+  final eta = data['eta'];
+  final km = _asNum(data['distance_km']);
+  lines.add(FeeLine('Arrival time', eta == null ? 'None published' : 'About $eta min by road'));
+  if (km != null) lines.add(FeeLine('Road distance', '$km km'));
+  lines.add(FeeLine('Map', data['maps_verified'] == true ? 'Mapbox route' : 'Not verified'));
   if (price != null) lines.add(FeeLine('Charged to your wallet', '$price FARM'));
   lines.add(const FeeLine('Held in', 'Server escrow'));
   return lines;
