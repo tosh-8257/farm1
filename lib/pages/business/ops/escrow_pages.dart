@@ -163,7 +163,7 @@ class _CreateEscrowState extends State<CreateBusinessEscrowPage> {
                     context: context,
                     firstDate: DateTime.now().add(const Duration(days: 1)),
                     lastDate: DateTime.now().add(const Duration(days: 90)));
-                if (d != null) setState(() => _expires = DateTime(d.year, d.month, d.day, 23, 59));
+                if (d != null && mounted) setState(() => _expires = DateTime(d.year, d.month, d.day, 23, 59));
               },
               child: Text(_expires == null ? 'Funding deadline: none (tap to set)' : 'Fund by ${shortDate(_expires!.toIso8601String())}'),
             ),
@@ -187,6 +187,7 @@ class BusinessEscrowDetailPage extends StatelessWidget {
             final ms = ((e['milestones'] as List?) ?? const []).whereType<Map>().toList();
             Future<void> act(String action, String title, String msg, String confirm) async {
               if (!await confirmAction(c, title: title, message: msg, confirm: confirm)) return;
+              if (!c.mounted) return;
               final ok = await runBusy(c, () async {
                 await BusinessOpsApi.escrowAction(id, action);
                 return true;
@@ -215,7 +216,7 @@ class BusinessEscrowDetailPage extends StatelessWidget {
                 BizCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Milestones', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(c))),
-                    if (e['released_amount'] != null && (e['released_amount'] as num) > 0)
+                    if (e['released_amount'] != null && (double.tryParse('${e['released_amount']}') ?? 0) > 0)
                       KeyValue('Released so far', money(e['released_amount'])),
                     for (var i = 0; i < ms.length; i++)
                       Padding(
@@ -232,6 +233,7 @@ class BusinessEscrowDetailPage extends StatelessWidget {
                                     confirm: 'Request')) {
                                   return;
                                 }
+                                if (!c.mounted) return;
                                 final ok = await runBusy(c, () async {
                                   await BusinessOpsApi.requestMilestone(id, i);
                                   return true;

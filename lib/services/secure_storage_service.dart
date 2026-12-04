@@ -21,30 +21,104 @@ class SecureStorageService {
     aOptions: AndroidOptions(resetOnError: false),
   );
 
+  /// Android Keystore and the iOS Keychain can throw for a moment after a
+  /// cold start, a device unlock, or a process restore. Those errors are
+  /// transient: retry them instead of reporting "no token", which would send a
+  /// biometric user to the password screen.
+  static const List<Duration> _retryDelays = [
+    Duration(milliseconds: 120),
+    Duration(milliseconds: 400),
+    Duration(milliseconds: 900),
+  ];
+
+  /// Test seam: replaces the platform read for one key.
+  @visibleForTesting
+  static Future<String?> Function(String key)? debugSecureRead;
+
+  /// Test seam: replaces the platform write.
+  @visibleForTesting
+  static Future<void> Function(String key, String value)? debugSecureWrite;
+
+  /// Test seam: skip the retry delays.
+  @visibleForTesting
+  static bool debugNoRetryDelay = false;
+
+  /// True when the last read of a key failed on every attempt. Callers must
+  /// treat that as "unknown", never as "signed out".
+  static final Set<String> _unreadableKeys = <String>{};
+  static bool get hadUnreadableAuthValue => _unreadableKeys.any(
+        (key) => const {
+          'auth_token',
+          'refresh_token',
+          'user_id',
+          'user_role',
+          'isLoggedIn',
+          'auth_session_user',
+          'auth_session_admin',
+          'auth_session_super_admin',
+        }.contains(key),
+      );
+
+  static Future<T> _withRetry<T>(Future<T> Function() op) async {
+    Object? lastError;
+    for (var attempt = 0; attempt <= _retryDelays.length; attempt++) {
+      try {
+        return await op();
+      } catch (e) {
+        lastError = e;
+        if (attempt == _retryDelays.length) break;
+        if (!debugNoRetryDelay) {
+          await Future<void>.delayed(_retryDelays[attempt]);
+        }
+      }
+    }
+    throw lastError ?? StateError('secure storage unavailable');
+  }
+
+  static Future<String?> _platformRead(FlutterSecureStorage store, String key) {
+    final seam = debugSecureRead;
+    if (seam != null && identical(store, _secureStorage)) return seam(key);
+    if (seam != null) return Future.value(null);
+    return store.read(key: key);
+  }
+
   static Future<String?> _readValue(String key) async {
     if (kIsWeb) {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString(key);
     }
 
+    var currentFailed = false;
     try {
-      final current = await _secureStorage.read(key: key);
-      if (current != null && current.isNotEmpty) return current;
+      final current = await _withRetry(() => _platformRead(_secureStorage, key));
+      if (current != null && current.isNotEmpty) {
+        _unreadableKeys.remove(key);
+        return current;
+      }
     } catch (e) {
-      debugPrint('[SecureStorage] read failed for $key: $e');
+      currentFailed = true;
+      debugPrint('[SecureStorage] read failed for $key after retries: $e');
     }
     try {
-      final legacy = await _legacyStorage.read(key: key);
+      final legacy = await _platformRead(_legacyStorage, key);
       if (legacy != null && legacy.isNotEmpty) {
-        try {
-          await _secureStorage.write(key: key, value: legacy);
-        } catch (e) {
-          debugPrint('[SecureStorage] migrate failed for $key: $e');
+        _unreadableKeys.remove(key);
+        if (!currentFailed) {
+          try {
+            await _secureStorage.write(key: key, value: legacy);
+          } catch (e) {
+            debugPrint('[SecureStorage] migrate failed for $key: $e');
+          }
         }
         return legacy;
       }
     } catch (e) {
       debugPrint('[SecureStorage] legacy read failed for $key: $e');
+    }
+    if (currentFailed) {
+      _unreadableKeys.add(key);
+    } else {
+      _unreadableKeys.remove(key);
     }
     return null;
   }
@@ -56,7 +130,13 @@ class SecureStorageService {
       return;
     }
 
-    await _secureStorage.write(key: key, value: value);
+    final seam = debugSecureWrite;
+    await _withRetry(
+      () => seam != null
+          ? seam(key, value)
+          : _secureStorage.write(key: key, value: value),
+    );
+    _unreadableKeys.remove(key);
   }
 
   static Future<void> _deleteValue(String key) async {

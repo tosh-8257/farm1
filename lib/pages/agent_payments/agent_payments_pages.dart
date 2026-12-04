@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart';
 import '/backend/api_requests/agent_payments_api.dart';
 import '/pages/agent_payments/business_identity.dart';
 import '/pages/business/ops/ops_ui.dart';
-import '/utils/user_error_message.dart';
 
 const _labels = {
   'requires_payment': 'Awaiting payment',

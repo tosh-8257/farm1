@@ -178,7 +178,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
           status == 'pending' ||
           status == 'rejected' ||
           status == 'kyc_required') {
-        setState(() {
+        if (mounted) setState(() {
           merchantStatus = status;
           merchantStatusMessage = data['message']?.toString();
           merchantNotFound = status == 'not_submitted';
@@ -190,7 +190,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
       final transactions = data['recent_transactions'] is List
           ? data['recent_transactions'] as List
           : <dynamic>[];
-      setState(() {
+      if (mounted) setState(() {
         merchantStatus = status;
         merchant = data['merchant'] is Map
             ? Map<String, dynamic>.from(data['merchant'])
@@ -211,7 +211,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
     } catch (e) {
       final message = userErrorMessage(e);
       if (message.toLowerCase().contains('merchant account not found')) {
-        setState(() {
+        if (mounted) setState(() {
           merchantStatus = 'not_submitted';
           merchantNotFound = true;
           merchantStatusMessage =
@@ -221,7 +221,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         return;
       }
       if (message.toLowerCase().contains('full kyc')) {
-        setState(() {
+        if (mounted) setState(() {
           merchantStatus = 'kyc_required';
           merchantStatusMessage =
               'Complete full identity verification before accessing the Merchant Portal.';
@@ -229,7 +229,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         });
         return;
       }
-      setState(() => loading = false);
+      if (mounted) setState(() => loading = false);
       showError(
           message.isEmpty ? 'Unable to load merchant dashboard' : message);
     }
@@ -470,15 +470,16 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         },
       );
 
-      setState(() {
+      if (mounted) setState(() {
         applyingMerchant = false;
       });
 
+      if (!mounted) return;
       Navigator.pop(context);
       showSuccess(body['message'] ?? 'Merchant application submitted');
       fetchDashboard();
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         applyingMerchant = false;
       });
       showError(userErrorMessage(e));
@@ -492,7 +493,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
       });
 
       final body = await ApiService.regenerateMerchantQr();
-      setState(() {
+      if (mounted) setState(() {
         regeneratingQr = false;
       });
 
@@ -503,7 +504,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         showError('Failed to regenerate QR');
       }
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         regeneratingQr = false;
       });
       showError(userErrorMessage(e));
@@ -515,7 +516,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
       final body = await ApiService.getMerchantQr();
       final extracted = extractMerchantQrBase64(body);
       if (extracted != null && extracted.isNotEmpty) {
-        setState(() {
+        if (mounted) setState(() {
           merchantQrImageBase64 = extracted;
         });
         return;
@@ -526,7 +527,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         final regenerated = await ApiService.regenerateMerchantQr();
         final regeneratedQr = extractMerchantQrBase64(regenerated);
         if (regeneratedQr != null && regeneratedQr.isNotEmpty) {
-          setState(() {
+          if (mounted) setState(() {
             merchantQrImageBase64 = regeneratedQr;
           });
         }
@@ -553,15 +554,16 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
         },
       );
 
-      setState(() {
+      if (mounted) setState(() {
         payoutLoading = false;
       });
 
+      if (!mounted) return;
       Navigator.pop(context);
       showSuccess('Payout request submitted');
       fetchDashboard();
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         payoutLoading = false;
       });
       showError(userErrorMessage(e));

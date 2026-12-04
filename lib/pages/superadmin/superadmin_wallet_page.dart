@@ -129,8 +129,7 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
       });
       _pinFocusNode.requestFocus();
     } finally {
-      if (!mounted) return;
-      setState(() => _isBiometricChecking = false);
+      if (mounted) setState(() => _isBiometricChecking = false);
     }
   }
 
@@ -142,9 +141,9 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
     try {
       final resp =
           await ApiService.request(method: 'GET', path: '/admin/wallet');
-      setState(() => _walletData = resp['data'] ?? resp);
+      if (mounted) setState(() => _walletData = resp['data'] ?? resp);
     } catch (e) {
-      setState(() => _error = userErrorMessage(e));
+      if (mounted) setState(() => _error = userErrorMessage(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -203,6 +202,7 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
       }
 
       if (_pinController.text.isEmpty) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
               content: Text('PIN is required to authorize withdrawal')),
@@ -234,6 +234,7 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: ${userErrorMessage(e)}')),
       );

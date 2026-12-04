@@ -43,9 +43,9 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
         page: 1,
         status: _statusFilter != 'all' ? _statusFilter : null,
       );
-      setState(() => _merchants = res['data'] as List? ?? []);
+      if (mounted) setState(() => _merchants = res['data'] as List? ?? []);
     } catch (e) {
-      setState(() => _error = userErrorMessage(e));
+      if (mounted) setState(() => _error = userErrorMessage(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -57,6 +57,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
     try {
       await AdminApiService.decideMerchant(merchantId, status,
           rejectionReason: rejectionReason);
+      if (!mounted) return;
       _snack(
           status == 'approved'
               ? 'Merchant KYB approved ✓'
@@ -64,6 +65,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
           status == 'approved' ? context.successColor : context.errorColor);
       _load();
     } catch (e) {
+      if (!mounted) return;
       _snack(e.toString().replaceAll('Exception: ', ''), context.errorColor);
     } finally {
       if (mounted) setState(() => _processing[merchantId] = false);
@@ -75,6 +77,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
     try {
       final res = await AdminApiService.getMerchant(merchantId);
       final m = res['data'] as Map<String, dynamic>? ?? {};
+      if (!mounted) return;
       showDialog(
         context: context,
         builder: (_) => AlertDialog(
@@ -103,6 +106,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
         ),
       );
     } catch (e) {
+      if (!mounted) return;
       _snack(e.toString().replaceAll('Exception: ', ''), context.errorColor);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -548,7 +552,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                                         style: GoogleFonts.plusJakartaSans(
                                             fontWeight: FontWeight.bold,
                                             color: context.onBackground
-                                                .withOpacity(0.87)),
+                                                .withValues(alpha: 0.87)),
                                       ),
                                     ),
                                   ),

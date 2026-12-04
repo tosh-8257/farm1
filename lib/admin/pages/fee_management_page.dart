@@ -80,6 +80,7 @@ class _FeeManagementPageState extends State<FeeManagementPage> {
     controller.dispose();
     if (value == null) return;
     if (double.tryParse(value.trim()) == null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Enter a valid numeric fee value.')),
       );

@@ -149,7 +149,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
 
       final decoded = response.jsonBody as Map<String, dynamic>?;
       if (decoded == null) throw Exception('Invalid wallet response');
-      setState(() => _superadminWallet = decoded['data'] ?? decoded);
+      if (mounted) setState(() => _superadminWallet = decoded['data'] ?? decoded);
     } catch (e) {
       debugPrint('[SuperadminDashboardPage] _loadSuperadminWallet failed: $e');
     }
@@ -192,7 +192,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
       }
 
       if (decoded['status'] == 'success' || decoded['data'] != null) {
-        setState(() => _dashboardData = decoded['data'] ?? decoded);
+        if (mounted) setState(() => _dashboardData = decoded['data'] ?? decoded);
       } else {
         throw Exception(decoded['message'] ?? 'Failed to load dashboard');
       }
@@ -255,6 +255,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
     }
     if (mounted) {
       await AppLocaleService.resetToEnglish(context);
+      if (!mounted) return;
       AuthNavigation.replaceAllWithBuilder(
         context,
         (_) => LoginpageWidget(),

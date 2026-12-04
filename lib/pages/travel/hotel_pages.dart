@@ -76,7 +76,7 @@ class _HotelSearchFormState extends State<HotelSearchForm> {
               title: _in == null ? 'Check-in' : 'Check-in ${_fmt(_in!)}',
               onTap: () async {
                 final d = await _pick(_in);
-                if (d != null) setState(() => _in = d);
+                if (d != null && mounted) setState(() => _in = d);
               },
             ),
             BizTile(
@@ -84,7 +84,7 @@ class _HotelSearchFormState extends State<HotelSearchForm> {
               title: _out == null ? 'Check-out' : 'Check-out ${_fmt(_out!)}',
               onTap: () async {
                 final d = await _pick(_out ?? _in?.add(const Duration(days: 1)));
-                if (d != null) setState(() => _out = d);
+                if (d != null && mounted) setState(() => _out = d);
               },
             ),
             Row(children: [

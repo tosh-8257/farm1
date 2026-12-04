@@ -105,33 +105,17 @@ class _BusinessHubState extends State<BusinessHub> {
             const SizedBox(height: 20),
             Text('Tools', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(ctx))),
             const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              children: [
-                for (final t in tools)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () async {
-                      await pushPage(ctx, t.$4());
-                      _key.currentState?.reload();
-                    },
-                    child: BizCard(
-                      padding: const EdgeInsets.all(10),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(t.$2, color: fgColor(ctx)),
-                        const SizedBox(height: 8),
-                        Text(t.$3,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: fgColor(ctx), fontWeight: FontWeight.w600)),
-                      ]),
-                    ),
-                  ),
-              ],
-            ),
+            BizToolGrid(tiles: [
+              for (final t in tools)
+                BizToolTile(
+                  icon: t.$2,
+                  label: t.$3,
+                  onTap: () async {
+                    await pushPage(ctx, t.$4());
+                    _key.currentState?.reload();
+                  },
+                ),
+            ]),
             const SizedBox(height: 20),
             const EcosystemTools(),
             Text('Recent business payments', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(ctx))),

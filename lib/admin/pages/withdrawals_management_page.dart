@@ -107,6 +107,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
         _selectedTransactions.clear();
       });
     } catch (error) {
+      if (!mounted) return;
       _snack('Could not load withdrawals: $error', context.errorColor);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -164,6 +165,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
       debugPrint('Processing withdrawal: txId=$txId, action=$action');
       final response = await AdminApiService.processWithdrawal(txId, action);
       debugPrint('Withdrawal processed successfully');
+      if (!mounted) return;
       _snack(
           response['message']?.toString() ??
               (action == 'failed'
@@ -173,6 +175,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
       await _load();
     } catch (e) {
       debugPrint('Error processing withdrawal: ${e.toString()}');
+      if (!mounted) return;
       _snack(e.toString(), context.errorColor);
     }
   }
@@ -224,11 +227,13 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
           reference,
           code,
         );
+        if (!mounted) return;
         _snack(
           'NOWPayments payout verification submitted. Waiting for provider confirmation.',
           context.successColor,
         );
       } else {
+        if (!mounted) return;
         _snack(
           'NOWPayments payout approved. Waiting for provider confirmation.',
           context.successColor,
@@ -236,6 +241,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
       }
       await _load();
     } catch (error) {
+      if (!mounted) return;
       _snack(
           'Could not approve NOWPayments payout: $error', context.errorColor);
     }
@@ -277,12 +283,14 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
           'failed',
           reason: reason,
         );
+        if (!mounted) return;
         _snack(
           'Withdrawal rejected; reserved funds are available to the user again.',
           context.successColor,
         );
         await _load();
       } catch (error) {
+        if (!mounted) return;
         _snack(error.toString(), context.errorColor);
       }
     } finally {
@@ -521,7 +529,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
                                           color: context.onSurface
-                                              .withOpacity(0.1)),
+                                              .withValues(alpha: 0.1)),
                                     ),
                                     child: Column(
                                         crossAxisAlignment:
@@ -592,7 +600,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         13,
@@ -604,7 +612,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         13,
@@ -616,7 +624,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         13,
@@ -628,7 +636,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         12,
@@ -640,7 +648,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         12,
@@ -652,7 +660,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         12,
@@ -664,7 +672,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         11)),
@@ -673,7 +681,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         11)),
@@ -682,7 +690,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                                 style: GoogleFonts.plusJakartaSans(
                                                                     color: context
                                                                         .onSurface
-                                                                        .withOpacity(
+                                                                        .withValues(alpha: 
                                                                             0.54),
                                                                     fontSize:
                                                                         11)),
@@ -717,7 +725,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                               style:
                                                   GoogleFonts.plusJakartaSans(
                                                       color: context.onSurface
-                                                          .withOpacity(0.7),
+                                                          .withValues(alpha: 0.7),
                                                       fontSize: 12)),
                                           if ((w['rejectionReason'] ?? '')
                                               .toString()

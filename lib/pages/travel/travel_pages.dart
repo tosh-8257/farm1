@@ -179,7 +179,7 @@ class _SearchFormState extends State<_SearchForm> {
               title: _depart == null ? 'Departure date' : 'Depart ${_fmt(_depart!)}',
               onTap: () async {
                 final d = await _pick(_depart);
-                if (d != null) setState(() => _depart = d);
+                if (d != null && mounted) setState(() => _depart = d);
               },
             ),
             BizTile(
@@ -188,7 +188,7 @@ class _SearchFormState extends State<_SearchForm> {
               trailing: _return == null ? null : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _return = null)),
               onTap: () async {
                 final d = await _pick(_return ?? _depart);
-                if (d != null) setState(() => _return = d);
+                if (d != null && mounted) setState(() => _return = d);
               },
             ),
             Row(children: [

@@ -223,11 +223,11 @@ class _BusinessOnboardingPageState extends State<BusinessOnboardingPage> {
     if (ok != true) return;
     if (!kybAllowsApplicationSubmit(kybStateFor(_kybStatus))) {
       _snack(kybDiditRequiredMessage);
-      setState(() => _step = 5);
+      if (mounted) setState(() => _step = 5);
       return;
     }
     if (!await _save(quiet: true)) return;
-    setState(() => _saving = true);
+    if (mounted) setState(() => _saving = true);
     try {
       await BusinessApiService.submit();
       if (!mounted) return;
@@ -378,7 +378,7 @@ class _BusinessOnboardingPageState extends State<BusinessOnboardingPage> {
                           if (_step == _titles.length - 1) {
                             await _submit();
                           } else if (await _save(quiet: true)) {
-                            setState(() => _step += 1);
+                            if (mounted) setState(() => _step += 1);
                           }
                         },
                   child: _saving
@@ -500,7 +500,9 @@ class _BusinessOnboardingPageState extends State<BusinessOnboardingPage> {
   Widget _sectorField(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: DropdownButtonFormField<String>(
-      value: _sectors.containsKey(_sector) ? _sector : null,
+      // Re-key so a sector loaded from a saved draft still shows.
+      key: ValueKey('sector:$_sector'),
+      initialValue: _sectors.containsKey(_sector) ? _sector : null,
       decoration: _decoration('Business sector *'),
       dropdownColor: cardColor(context),
       items: _sectors.entries
@@ -783,7 +785,7 @@ class _BusinessOnboardingPageState extends State<BusinessOnboardingPage> {
       _snack('Documents must be no larger than 10 MB.');
       return;
     }
-    setState(() => _uploadingType = type);
+    if (mounted) setState(() => _uploadingType = type);
     try {
       final url = await ApiService.uploadDocument(
         bytes: bytes,

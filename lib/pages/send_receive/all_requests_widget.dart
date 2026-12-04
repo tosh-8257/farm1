@@ -36,14 +36,15 @@ class _AllRequestsWidgetState extends State<AllRequestsWidget> {
     try {
       setState(() => _loading = true);
       await ApiService.request(method: 'POST', path: '/payment-requests/$id/cancel');
-      setState(() {
+      if (mounted) setState(() {
         outgoing.removeWhere((r) => r['id'] == id);
         pending.removeWhere((r) => r['id'] == id);
       });
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userErrorMessage(e))));
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

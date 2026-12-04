@@ -64,7 +64,9 @@ class _LanguageSettingsPageWidgetState
 
   Future<void> loadLanguage() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final saved = prefs.getString('language') ?? context.locale.languageCode;
+    if (!mounted) return;
     final savedCode = languages.any((lang) => lang['code'] == saved)
         ? saved
         : context.locale.languageCode;

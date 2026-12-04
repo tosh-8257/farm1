@@ -56,7 +56,7 @@ class _TapReceiveState extends State<TapReceivePage> {
       final r = await NfcPayApi.create(v, description: _note.text);
       final exp = DateTime.parse('${r['expires_at']}').toLocal();
       if (_nfc) await TapPayPlatform.startEmit('${r['token']}', exp);
-      setState(() {
+      if (mounted) setState(() {
         _req = r;
         _status = 'pending';
         _showQr = !_nfc; // iOS/web/NFC off: QR automatically
@@ -76,7 +76,7 @@ class _TapReceiveState extends State<TapReceivePage> {
         } catch (_) {}
       });
     } catch (e) {
-      setState(() {
+      if (mounted) setState(() {
         _status = 'error';
         _error = _err(e);
       });

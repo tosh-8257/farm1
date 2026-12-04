@@ -59,7 +59,7 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
         type: _typeFilter == 'all' ? null : _typeFilter,
         status: _statusFilter == 'all' ? null : _statusFilter,
       );
-      setState(() {
+      if (mounted) setState(() {
         _txns = res['data'] ?? [];
         _total = res['meta']?['total'] ?? 0;
         _selectedTransactions.clear();

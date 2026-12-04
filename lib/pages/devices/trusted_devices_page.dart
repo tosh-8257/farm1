@@ -78,7 +78,7 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
       );
       if (ok != true) return;
     }
-    setState(() => _actingOn = d['id'].toString());
+    if (mounted) setState(() => _actingOn = d['id'].toString());
     try {
       await ApiService.decideDevice(id: d['id'].toString(), action: action);
       await _load();

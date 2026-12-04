@@ -85,8 +85,10 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
       if (!mounted) return;
       final adminRole = await AdminGuard.getAdminRole();
       if (adminRole.toLowerCase() == 'super_admin') {
+        if (!mounted) return;
         context.go(SuperadminDashboardPage.routePath);
       } else {
+        if (!mounted) return;
         AuthNavigation.replaceAllWithBuilder(
           context,
           (_) => AdminShell(),

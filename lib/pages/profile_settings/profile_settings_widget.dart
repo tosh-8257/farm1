@@ -217,7 +217,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
         FFAppState().hasPin = remoteHasPin;
       }
 
-      setState(() {
+      if (mounted) setState(() {
         hasPin = remoteHasPin;
         biometricsEnabled = resolvedBiometricsEnabled;
         accountLocked = data['pin_locked'] ?? false;
@@ -227,7 +227,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
     } catch (e) {
       print('SECURITY FETCH ERROR: $e');
 
-      setState(() {
+      if (mounted) setState(() {
         securityLoading = false;
       });
     }
@@ -245,6 +245,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
     }
 
     await AppLocaleService.resetToEnglish(context);
+    if (!mounted) return;
     context.goNamed('loginpage');
   }
 
@@ -838,9 +839,10 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                     if (value) {
                                       final ok = await turnOnPaymentBiometrics(context);
                                       if (ok) {
-                                        setState(() {
+                                        if (mounted) setState(() {
                                           biometricsEnabled = true;
                                         });
+                                        if (!context.mounted) return;
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           const SnackBar(
@@ -853,9 +855,10 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                       final ok = await biometricLockService
                                           .disableBiometrics();
                                       if (ok) {
-                                        setState(() {
+                                        if (mounted) setState(() {
                                           biometricsEnabled = false;
                                         });
+                                        if (!context.mounted) return;
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           const SnackBar(
@@ -873,6 +876,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                       debugPrint('===== BIOMETRIC ERROR =====');
                                       debugPrint(e.toString());
                                       debugPrint(stack.toString());
+                                      if (!context.mounted) return;
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(content: Text(userErrorMessage(e))),

@@ -58,7 +58,7 @@ class _TravelReviewPageState extends State<TravelReviewPage> {
               if (action == 'confirm' && order.text.trim().isNotEmpty) 'provider_order_id': order.text.trim(),
             }),
         success: action == 'confirm' ? 'Booking confirmed' : 'Refunded');
-    if (r != null) setState(() => _gen++);
+    if (r != null && mounted) setState(() => _gen++);
   }
 
   @override

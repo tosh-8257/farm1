@@ -56,7 +56,7 @@ class _EcosystemToolsState extends State<EcosystemTools> {
       if (flags.cargo || flags.cargoList)
         ('FARM Cargo', Icons.local_shipping_outlined, CargoPage(history: flags.cargoList, addresses: flags.cargoList)),
       if (flags.partnerPortal || flags.partnerApply)
-        ('Partner portal', Icons.badge_outlined, PartnerPortalPage()),
+        ('Partner portal', Icons.work_outline, PartnerPortalPage()),
       if (flags.dispatch || flags.partnerApply) ('Delivery partner', Icons.badge_outlined, PartnerPage(apply: flags.partnerApply)),
       if (flags.cargoAdmin) ('Cargo rates', Icons.tune, const CargoAdminPage()),
       if (flags.settlement) ('Settlements', Icons.account_balance_outlined, const SettlementPage()),
@@ -64,15 +64,16 @@ class _EcosystemToolsState extends State<EcosystemTools> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('New tools', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
-        const SizedBox(height: 8),
-        for (final tile in tiles)
-          BizTile(
-            leading: tile.$2,
-            title: tile.$1,
-            subtitle: 'Available on this server',
-            onTap: () => pushPage(context, tile.$3),
-          ),
+        Text('Commerce and cargo', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
+        const SizedBox(height: 10),
+        BizToolGrid(tiles: [
+          for (final tile in tiles)
+            BizToolTile(
+              icon: tile.$2,
+              label: tile.$1,
+              onTap: () => pushPage(context, tile.$3),
+            ),
+        ]),
       ]),
     );
   }
@@ -373,6 +374,7 @@ class _DropshipPageState extends State<DropshipPage> {
               message: '${lines.isEmpty ? 'The server charges the order total into escrow.' : feeSummary(lines)}\n\nConfirm with your PIN or biometrics.',
             );
             if (auth == null || !mounted) return;
+            if (!context.mounted) return;
             final result = await runBusy(
               context,
               () => EcosystemApi.payOrder(orderId: _order.text.trim(), auth: auth.authFields()),
@@ -628,6 +630,7 @@ class _CargoPageState extends State<CargoPage> {
               );
               if (auth == null || !mounted) return;
               _keyUsed ??= _key();
+              if (!context.mounted) return;
               final result = await runBusy(
                 context,
                 () => EcosystemApi.cargoBook(
@@ -714,6 +717,7 @@ class _CargoPageState extends State<CargoPage> {
                 message: 'This freezes a scheduled cargo payout. It does not send a new payment. Confirm with your PIN or biometrics.',
               );
               if (auth == null || !mounted) return;
+              if (!context.mounted) return;
               final result = await runBusy(
                 context,
                 () => EcosystemApi.shipmentDispute(id: _shipmentId.text.trim(), reason: _dispute.text.trim()),
@@ -936,6 +940,7 @@ class _PartnerPageState extends State<PartnerPage> {
                 message: 'This schedules the cargo payout. It does not send a new payment. Confirm with your PIN or biometrics.',
               );
               if (auth == null || !mounted) return;
+              if (!context.mounted) return;
               final result = await runBusy(context, () => EcosystemApi.deliverJob(_job.text.trim()), success: 'Delivery confirmed');
               if (mounted) setState(() => _result = result);
             },
@@ -1036,6 +1041,7 @@ class _SettlementPageState extends State<SettlementPage> {
               message: '$settlementRecordNote\n\nThis does not pay anyone. Confirm with your PIN or biometrics.',
             );
             if (auth == null || !mounted) return;
+            if (!context.mounted) return;
             final result = await runBusy(context, () => EcosystemApi.recordSettlement(_order.text.trim()), success: 'Recorded');
             if (mounted) setState(() => _record = result);
           },
@@ -1088,6 +1094,7 @@ class _CargoAdminPageState extends State<CargoAdminPage> {
           style: secondaryButtonStyle(context),
           onPressed: () async {
             final rates = await runBusy(context, EcosystemApi.cargoRates);
+            if (!context.mounted) return;
             final zones = await runBusy(context, EcosystemApi.cargoZones);
             if (mounted) {
               setState(() {

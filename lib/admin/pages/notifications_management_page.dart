@@ -69,8 +69,10 @@ class _NotificationsManagementPageState
       _titleCtrl.clear();
       _bodyCtrl.clear();
       _recipientsCtrl.clear();
+      if (!mounted) return;
       _snack('Notification sent ✓', context.successColor);
     } catch (e) {
+      if (!mounted) return;
       _snack(e.toString().replaceAll('Exception: ', ''), context.errorColor);
     } finally {
       if (mounted) setState(() => _sending = false);

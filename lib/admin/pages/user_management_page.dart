@@ -51,7 +51,7 @@ class _UserManagementPageState extends State<UserManagementPage>
         search: _search.isNotEmpty ? _search : null,
         kycStatus: _filter == 'all' ? null : _filter,
       );
-      setState(() {
+      if (mounted) setState(() {
         _users = res['data'] ?? [];
         _total = res['meta']?['total'] ?? 0;
       });
@@ -72,9 +72,11 @@ class _UserManagementPageState extends State<UserManagementPage>
     try {
       await AdminApiService.updateUserStatus(userId, {'is_suspended': suspend});
       _load();
+      if (!mounted) return;
       _snack(suspend ? 'User suspended' : 'User activated',
           suspend ? context.warningColor : context.successColor);
     } catch (e) {
+      if (!mounted) return;
       _snack(e.toString(), context.errorColor);
     }
   }

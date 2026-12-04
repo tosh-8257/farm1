@@ -172,6 +172,7 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
 
     String? pin;
     if (authResult.biometricUsed != true) {
+      if (!mounted) return;
       final entered = await showModalBottomSheet<String>(
         context: context,
         isScrollControlled: true,
@@ -211,6 +212,7 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
       );
 
       if (entered == null || entered.isEmpty) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('common.pin_required'.tr())));
         return;
@@ -236,17 +238,18 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
         walletTimeoutSeconds: 5,
         transactionsTimeoutSeconds: 5,
       );
-      setState(() {
+      if (mounted) setState(() {
         _completed = true;
         _statusMessage = res['message'] ?? 'Payment request approved';
       });
       if (!widget.compact) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(_statusMessage ?? 'Approved')));
       }
     } catch (e) {
       final message = userErrorMessage(e);
-      setState(() {
+      if (mounted) setState(() {
         _error = message;
         _statusMessage = null;
       });
@@ -261,17 +264,18 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
     try {
       final res = await ApiService.request(
           method: 'POST', path: '/payment-requests/${widget.requestId}/reject');
-      setState(() {
+      if (mounted) setState(() {
         _completed = true;
         _statusMessage = res['message'] ?? 'Request declined';
       });
       if (!widget.compact) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(_statusMessage ?? 'Declined')));
       }
     } catch (e) {
       final message = userErrorMessage(e);
-      setState(() {
+      if (mounted) setState(() {
         _error = message;
         _statusMessage = null;
       });

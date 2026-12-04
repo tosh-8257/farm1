@@ -232,8 +232,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
       });
       _pinFocusNode.requestFocus();
     } finally {
-      if (!mounted) return;
-      setState(() => _isBiometricChecking = false);
+      if (mounted) setState(() => _isBiometricChecking = false);
     }
   }
 
@@ -646,7 +645,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
       if (confirm != true) return;
     }
 
-    setState(() => isLoading = true);
+    if (mounted) setState(() => isLoading = true);
 
     try {
       print('[WITHDRAW] Submitting withdrawal request...');

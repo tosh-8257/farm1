@@ -381,7 +381,7 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
   Future<void> _readAloud(int i, String text) async {
     if (_speaking == i) {
       await _tts.stop();
-      setState(() => _speaking = null);
+      if (mounted) setState(() => _speaking = null);
       return;
     }
     final sw = (_lastLanguage ?? '').startsWith('sw');
@@ -420,7 +420,7 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
       _conversationId = '${r['conversation_id']}';
       final msg = r['message'] is Map ? r['message'] as Map : const {};
       final spoken = '${msg['content'] ?? ''}';
-      setState(() {
+      if (mounted) setState(() {
         _items.add({'role': 'assistant', 'content': spoken});
         for (final a in ((r['pending_actions'] as List?) ?? const []).whereType<Map>()) {
           _items.add({'role': 'action', 'action': Map<String, dynamic>.from(a)});
@@ -432,7 +432,7 @@ class _AssistantChatPageState extends State<AssistantChatPage> with WidgetsBindi
       }
     } catch (e) {
       final lowBalance = e is ApiServiceException && e.statusCode == 402;
-      setState(() {
+      if (mounted) setState(() {
         // Retrying can't help when the balance is too low; offer a top-up instead.
         _lastFailed = lowBalance ? null : text;
         _items.add({

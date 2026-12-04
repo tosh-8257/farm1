@@ -118,7 +118,7 @@ class _UserNotificationsPageWidgetState
       final groupedList = _group(visibleItems);
       OfflineCache.write('notifications', visibleItems);
 
-      setState(() {
+      if (mounted) setState(() {
         notifications = visibleItems;
         groupedNotifications = groupedList;
         unreadCount = unread;

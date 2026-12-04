@@ -1,5 +1,4 @@
 import '/components/fee_line.dart';
-import 'package:cross_file/cross_file.dart';
 import 'package:share_plus/share_plus.dart';
 import 'invoice_receipt.dart';
 import 'package:flutter/material.dart';
@@ -129,7 +128,7 @@ class _CreateLinkState extends State<CreatePaymentLinkPage> {
                   firstDate: DateTime.now().add(const Duration(days: 1)),
                   lastDate: DateTime.now().add(const Duration(days: 365)),
                 );
-                if (d != null) setState(() => _expires = DateTime(d.year, d.month, d.day, 23, 59));
+                if (d != null && mounted) setState(() => _expires = DateTime(d.year, d.month, d.day, 23, 59));
               },
               child: Text(_expires == null ? 'No expiry (tap to set)' : 'Expires ${shortDate(_expires!.toIso8601String())}'),
             ),
@@ -209,6 +208,7 @@ class PaymentLinkDetailPage extends StatelessWidget {
                           confirm: 'Disable')) {
                     return;
                   }
+                  if (!c.mounted) return;
                   final ok = await runBusy(c, () async {
                     await BusinessOpsApi.setLinkActive(id, !active);
                     return true;
@@ -248,7 +248,7 @@ class _CustomersState extends State<CustomersPage> {
           label: 'Add customer',
           onPressed: () async {
             final ok = await pushPage<bool>(context, const CustomerFormPage());
-            if (ok == true) setState(() => _rev++);
+            if (ok == true && mounted) setState(() => _rev++);
           },
         ),
         body: Column(children: [
@@ -415,7 +415,7 @@ class _InvoicesState extends State<InvoicesPage> {
           label: 'New invoice',
           onPressed: () async {
             final ok = await pushPage<bool>(context, const CreateInvoicePage());
-            if (ok == true) setState(() => _rev++);
+            if (ok == true && mounted) setState(() => _rev++);
           },
         ),
         body: Column(children: [
@@ -617,7 +617,7 @@ class _CreateInvoiceState extends State<CreateInvoicePage> {
                     context: context,
                     firstDate: DateTime.now(),
                     lastDate: DateTime.now().add(const Duration(days: 365)));
-                if (d != null) setState(() => _due = d);
+                if (d != null && mounted) setState(() => _due = d);
               },
               child: Text(_due == null ? 'No due date (tap to set)' : 'Due ${shortDate(_due!.toIso8601String())}'),
             ),
@@ -648,6 +648,7 @@ class InvoiceDetailPage extends StatelessWidget {
             final items = ((inv['items'] as List?) ?? const []).whereType<Map>().toList();
             Future<void> act(String action, String title, String msg, String confirm) async {
               if (!await confirmAction(c, title: title, message: msg, confirm: confirm)) return;
+              if (!c.mounted) return;
               final ok = await runBusy(c, () async {
                 await BusinessOpsApi.invoiceAction(id, action);
                 return true;
