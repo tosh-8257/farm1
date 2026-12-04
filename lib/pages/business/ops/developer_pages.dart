@@ -637,7 +637,7 @@ class ApiDocsPage extends StatelessWidget {
             'GET/POST /payment-links, POST /payment-links/{id}/deactivate\n'
             'GET/POST /invoices, POST /invoices/{id}/send|cancel\n'
             'GET/POST /escrows, POST /escrows/{id}/send|cancel\n'
-            'GET/POST /payouts\nGET  /projects (coming soon)\nGET  /webhook-events\n'
+            'GET/POST /payouts\nGET  /projects, /projects/{id}\nGET  /webhook-events\n'
             'POST /sandbox/{payment-links|invoices|escrows}/{id}/simulate-payment'),
         h('Webhook signatures'),
         Text('Each delivery has a Farm-Signature header: t=<unix seconds>,v1=<hex>. '

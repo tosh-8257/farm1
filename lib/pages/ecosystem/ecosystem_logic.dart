@@ -164,6 +164,41 @@ Map<String, dynamic> connectStoreBody({
       if (consumerSecret != null && consumerSecret.trim().isNotEmpty) 'consumerSecret': consumerSecret.trim(),
     };
 
+/// Shopify install link from a connect response. The server wraps every
+/// payload as `{ success, data: { install_url, ... } }`.
+String? storeInstallUrl(Object? body) {
+  if (body is! Map) return null;
+  for (final source in [body, body['data']]) {
+    if (source is Map) {
+      final url = source['install_url'];
+      if (url is String && url.trim().isNotEmpty) return url.trim();
+    }
+  }
+  return null;
+}
+
+/// Store switches from `GET /business/stores`. The response wrapper keeps
+/// `meta`, so the flags live in `meta.flags` (top-level `flags` is accepted too).
+Map<String, dynamic> storeFlags(Object? body) {
+  if (body is! Map) return const {};
+  final meta = body['meta'];
+  for (final source in [body['flags'], if (meta is Map) meta['flags']]) {
+    if (source is Map) return Map<String, dynamic>.from(source);
+  }
+  return const {};
+}
+
+/// Clean-up note after a store disconnect, from `meta.note` (or `note`).
+String storeDisconnectNote(Object? body) {
+  if (body is Map) {
+    final meta = body['meta'];
+    for (final v in [if (meta is Map) meta['note'], body['note']]) {
+      if (v is String && v.trim().isNotEmpty) return v.trim();
+    }
+  }
+  return 'Disconnected';
+}
+
 /// Sync result line from `{ data: { imported, updated, ... } }`.
 String storeSyncSummary(Object? body) {
   final data = body is Map && body['data'] is Map ? body['data'] as Map : const {};

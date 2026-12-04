@@ -152,11 +152,6 @@ class BusinessOpsApi {
       _call('GET', '/admin/businesses${_q({'status': status, 'page': '$page'})}');
   static Future<Map<String, dynamic>> adminBusiness(String id) async =>
       data(await _call('GET', '/admin/businesses/$id'));
-  static Future<void> adminReview(String id, String decision, String? notes) =>
-      _call('POST', '/admin/businesses/$id/review', {
-        'decision': decision,
-        if (notes != null && notes.isNotEmpty) 'notes': notes,
-      });
 }
 
 const businessRoleLabels = {

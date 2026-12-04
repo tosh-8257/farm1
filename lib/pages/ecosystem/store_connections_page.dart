@@ -35,7 +35,7 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
 
   void _apply(Map<String, dynamic> body) {
     _rows = recordList(body);
-    _flags = body['flags'] is Map ? Map<String, dynamic>.from(body['flags'] as Map) : const {};
+    _flags = storeFlags(body);
   }
 
   Future<void> _load() async {
@@ -69,7 +69,7 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
       return;
     }
     final result = await runBusy(context, () => EcosystemApi.connectStore(platform: 'shopify', shopDomain: domain));
-    final url = Uri.tryParse('${result?['install_url'] ?? ''}');
+    final url = Uri.tryParse(storeInstallUrl(result) ?? '');
     if (url == null || url.scheme != 'https' || !url.host.endsWith('.myshopify.com')) {
       if (result != null && mounted) bizSnack(context, 'Shopify did not return an install link');
       return;
@@ -134,7 +134,7 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
     if (!ok || !mounted) return;
     final result = await runBusy(context, () => EcosystemApi.disconnectStore('${row['id']}'));
     if (result != null && mounted) {
-      bizSnack(context, '${result['note'] ?? 'Disconnected'}');
+      bizSnack(context, storeDisconnectNote(result));
       _load();
     }
   }

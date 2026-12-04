@@ -164,7 +164,6 @@ class _BusinessReviewDetail extends StatefulWidget {
 class _DetailState extends State<_BusinessReviewDetail> {
   Map<String, dynamic>? _b;
   String? _error;
-  bool _busy = false;
 
   @override
   void initState() {
@@ -179,51 +178,6 @@ class _DetailState extends State<_BusinessReviewDetail> {
       if (mounted) setState(() => _b = b);
     } catch (e) {
       if (mounted) setState(() => _error = userErrorMessage(e));
-    }
-  }
-
-  Future<void> _decide(String decision) async {
-    final labels = {'approve': 'Approve', 'request_info': 'Request more information', 'reject': 'Reject'};
-    final notes = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${labels[decision]}?'),
-        content: TextField(
-          controller: notes,
-          maxLines: 4,
-          decoration: InputDecoration(
-            labelText: decision == 'approve' ? 'Notes (optional)' : 'Reason shown to the applicant (required)',
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: Colors.black54))),
-          TextButton(
-            onPressed: () {
-              if (decision != 'approve' && notes.text.trim().isEmpty) return;
-              Navigator.pop(ctx, true);
-            },
-            child: Text(labels[decision]!, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-    final text = notes.text.trim();
-    notes.dispose();
-    if (ok != true) return;
-    if (mounted) setState(() => _busy = true);
-    try {
-      await BusinessOpsApi.adminReview(widget.id, decision, text);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${labels[decision]} saved')));
-      await _load();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userErrorMessage(e))));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -274,7 +228,7 @@ class _DetailState extends State<_BusinessReviewDetail> {
                     _kv('Merchant', (b['merchant'] as Map?)?['business_name']),
                     _kv('Merchant status', (b['merchant'] as Map?)?['status']),
                   ]),
-                  _section('Didit KYB (advisory — approve manually)', [
+                  _section('Didit KYB', [
                     for (final e in kybAdminSummary(
                       b['didit_kyb'] is Map ? Map<String, dynamic>.from(b['didit_kyb'] as Map) : null,
                     ).entries)
@@ -312,28 +266,11 @@ class _DetailState extends State<_BusinessReviewDetail> {
                         },
                       ),
                   ]),
-                  if (b['status'] == 'under_review') ...[
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.accent, foregroundColor: AppTheme.onAccent, minimumSize: const Size.fromHeight(50)),
-                      onPressed: _busy ? null : () => _decide('approve'),
-                      child: const Text('Approve'),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.black, minimumSize: const Size.fromHeight(50)),
-                      onPressed: _busy ? null : () => _decide('request_info'),
-                      child: const Text('Request more information'),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.black, minimumSize: const Size.fromHeight(50)),
-                      onPressed: _busy ? null : () => _decide('reject'),
-                      child: const Text('Reject'),
-                    ),
-                  ] else
-                    const Text('Decisions are only possible while the application is under review.',
-                        style: TextStyle(color: Colors.black54)),
+                  const Text(
+                    'Didit makes the business decision. Approvals, rejections and requests for more '
+                    'information arrive through the Didit webhook, so this page is read-only.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
                 ]),
     );
   }
