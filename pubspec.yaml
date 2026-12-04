@@ -78,6 +78,8 @@ dependencies:
   plugin_platform_interface: 2.1.8
   provider: 6.1.5
   qr_flutter: ^4.1.0
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
   shared_preferences: 2.5.3
   
   shared_preferences_android: 2.4.10

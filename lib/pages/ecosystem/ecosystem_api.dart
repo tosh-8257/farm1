@@ -68,6 +68,7 @@ class EcosystemApi {
       shopifyEnabled: integrationEnabled(status, 'shopify'),
       wooEnabled: integrationEnabled(status, 'woocommerce'),
       mapsVerified: integrationVerified(status, 'maps'),
+      mapsEnabled: integrationEnabled(status, 'maps'),
     );
   }
 
@@ -160,21 +161,58 @@ class EcosystemApi {
         'reason': reason,
       });
 
-  static Future<Map<String, dynamic>> connectStore({required String platform, required String shopDomain}) =>
-      _call('POST', '/business/stores', {'platform': platform, 'shopDomain': shopDomain});
+  static Future<Map<String, dynamic>> stores() => _call('GET', '/business/stores');
 
-  static Future<Map<String, dynamic>> syncStore(String id) => _call('POST', '/business/stores/$id/sync');
+  /// Shopify answers with `install_url`. WooCommerce connects with the keys.
+  static Future<Map<String, dynamic>> connectStore({
+    required String platform,
+    required String shopDomain,
+    String? consumerKey,
+    String? consumerSecret,
+  }) =>
+      _call(
+        'POST',
+        '/business/stores',
+        connectStoreBody(
+          platform: platform,
+          shopDomain: shopDomain,
+          consumerKey: consumerKey,
+          consumerSecret: consumerSecret,
+        ),
+      );
+
+  static Future<Map<String, dynamic>> syncStore(String id) =>
+      ApiService.request(method: 'POST', path: '/business/stores/$id/sync', timeoutSeconds: 90);
+
+  static Future<Map<String, dynamic>> storeOrders(String id) => _call('GET', '/business/stores/$id/orders');
+
+  static Future<Map<String, dynamic>> fulfilStoreOrder({
+    required String connectionId,
+    required String orderId,
+    required String tracking,
+    String? company,
+  }) =>
+      _call('POST', '/business/stores/$connectionId/orders/$orderId/fulfil', {
+        'tracking': tracking,
+        if (company != null && company.trim().isNotEmpty) 'company': company.trim(),
+      });
+
+  static Future<Map<String, dynamic>> disconnectStore(String id) => _call('DELETE', '/business/stores/$id');
 
   static Future<Map<String, dynamic>> cargoQuote({
     required String fromZone,
     required String toZone,
     required num weightKg,
+    Map<String, dynamic> points = const {},
   }) =>
       _call('POST', '/cargo/quotes', {
         'fromZone': fromZone,
         'toZone': toZone,
         'weightKg': weightKg,
+        ...points,
       });
+
+  static Future<Map<String, dynamic>> shipmentTracking(String id) => _call('GET', '/cargo/shipments/$id/tracking');
 
   static Future<Map<String, dynamic>> cargoBook({
     required String fromZone,
@@ -184,6 +222,7 @@ class EcosystemApi {
     required Map<String, dynamic> auth,
     String? pickupAddress,
     String? deliveryAddress,
+    Map<String, dynamic> points = const {},
   }) =>
       _call(
         'POST',
@@ -196,6 +235,7 @@ class EcosystemApi {
           auth: auth,
           pickupAddress: pickupAddress,
           deliveryAddress: deliveryAddress,
+          points: points,
         ),
       );
 

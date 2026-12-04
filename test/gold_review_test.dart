@@ -2,6 +2,7 @@ import 'package:farm/core/app_theme.dart';
 import 'package:farm/pages/ecosystem/ecosystem_flows.dart';
 import 'package:farm/pages/ecosystem/ecosystem_logic.dart';
 import 'package:farm/pages/ecosystem/ecosystem_pages.dart';
+import 'package:farm/pages/ecosystem/maps/farm_maps.dart';
 import 'package:farm/pages/merchant_portal/merchant_portal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,7 @@ void main() {
       'merchant-portal': () => MerchantPortalPage(
             previewFlags: const EcosystemFlags(dropship: true, cargo: true, orders: true, catalogue: true),
           ),
-      'cargo': () => const CargoPage(history: true, addresses: true),
+      'cargo': () => const CargoPage(history: true, addresses: true, mapsConfig: FarmMapsConfig.off),
       'dropship-sales': () => DropshipSalesPage(previewOrders: [
             {'id': '1', 'status': 'placed', 'retail_total': 120, 'supplier_total': 80, 'commission_farm': 8},
           ]),

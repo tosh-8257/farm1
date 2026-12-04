@@ -7,6 +7,10 @@ import '/pages/business/ops/ops_ui.dart';
 import 'ecosystem_api.dart';
 import 'ecosystem_flows.dart';
 import 'ecosystem_logic.dart';
+import 'maps/farm_maps.dart';
+import 'store_connections_page.dart';
+
+export 'store_connections_page.dart';
 
 String _key() {
   final r = Random.secure();
@@ -451,96 +455,13 @@ class _DropshipPageState extends State<DropshipPage> {
   }
 }
 
-class StoreConnectionsPage extends StatefulWidget {
-  const StoreConnectionsPage({super.key, required this.flags});
-  final EcosystemFlags flags;
-  @override
-  State<StoreConnectionsPage> createState() => _StoreConnectionsPageState();
-}
-
-class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
-  final _domain = TextEditingController();
-  final _storeId = TextEditingController();
-  String _platform = 'shopify';
-  Map<String, dynamic>? _result;
-
-  @override
-  void dispose() {
-    _domain.dispose();
-    _storeId.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = _platform == 'shopify' ? widget.flags.shopifyEnabled : widget.flags.wooEnabled;
-    return BizScaffold(
-      title: 'Store connections',
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text(storeSyncMessage(verified: false)),
-        const SizedBox(height: 8),
-        Text(
-          enabled
-              ? '$_platform is flagged on. That does not verify the shop.'
-              : '$_platform is flagged off. You can still save a domain. It stays unverified.',
-          style: TextStyle(color: mutedColor(context)),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<String>(
-          initialValue: _platform,
-          decoration: bizInput(context, 'Platform'),
-          items: const [
-            DropdownMenuItem(value: 'shopify', child: Text('Shopify')),
-            DropdownMenuItem(value: 'woocommerce', child: Text('WooCommerce')),
-          ],
-          onChanged: (value) => setState(() => _platform = value ?? 'shopify'),
-        ),
-        const SizedBox(height: 8),
-        TextField(controller: _domain, decoration: bizInput(context, 'Shop domain')),
-        const SizedBox(height: 12),
-        ElevatedButton(
-          style: primaryButtonStyle(context),
-          onPressed: () async {
-            if (_domain.text.trim().length < 3) {
-              bizSnack(context, 'Enter the shop domain');
-              return;
-            }
-            final result = await runBusy(
-              context,
-              () => EcosystemApi.connectStore(platform: _platform, shopDomain: _domain.text.trim()),
-              success: 'Saved as unverified',
-            );
-            if (result != null && mounted) {
-              final data = result['data'] is Map ? result['data'] as Map : result;
-              _storeId.text = '${data['id'] ?? _storeId.text}';
-              setState(() => _result = result);
-            }
-          },
-          child: const Text('Save connection'),
-        ),
-        const SizedBox(height: 8),
-        TextField(controller: _storeId, decoration: bizInput(context, 'Connection ID')),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          style: secondaryButtonStyle(context),
-          onPressed: () async {
-            if (_storeId.text.trim().isEmpty) return;
-            final result = await runBusy(context, () => EcosystemApi.syncStore(_storeId.text.trim()));
-            if (mounted) setState(() => _result = result);
-          },
-          child: const Text('Sync'),
-        ),
-        const SizedBox(height: 12),
-        _Result(_result),
-      ]),
-    );
-  }
-}
-
 class CargoPage extends StatefulWidget {
-  const CargoPage({super.key, this.history = false, this.addresses = false});
+  const CargoPage({super.key, this.history = false, this.addresses = false, this.mapsConfig});
   final bool history;
   final bool addresses;
+
+  /// Fixed map settings for previews and tests; when null the page asks the server.
+  final FarmMapsConfig? mapsConfig;
   @override
   State<CargoPage> createState() => _CargoPageState();
 }
@@ -558,6 +479,81 @@ class _CargoPageState extends State<CargoPage> {
   Map<String, dynamic>? _detail;
   List<Map<String, dynamic>> _shipments = const [];
   String? _keyUsed;
+  FarmMapsConfig _maps = FarmMapsConfig.off;
+  FarmPlace? _pickupPlace;
+  FarmPlace? _dropPlace;
+
+  @override
+  void initState() {
+    super.initState();
+    final fixed = widget.mapsConfig;
+    if (fixed != null) {
+      _maps = fixed;
+      return;
+    }
+    MapsApi.config().then((c) {
+      if (mounted) setState(() => _maps = c);
+    });
+  }
+
+  Map<String, dynamic> get _points => cargoPointsBody(
+        pickupLat: _pickupPlace?.lat,
+        pickupLng: _pickupPlace?.lng,
+        deliveryLat: _dropPlace?.lat,
+        deliveryLng: _dropPlace?.lng,
+      );
+
+  Future<void> _pick({required bool pickup}) async {
+    final place = await pushPage<FarmPlace>(
+      context,
+      AddressPickerPage(
+        title: pickup ? 'Pickup point' : 'Delivery point',
+        initial: pickup ? _pickupPlace : _dropPlace,
+      ),
+    );
+    if (place == null || !mounted) return;
+    setState(() {
+      if (pickup) {
+        _pickupPlace = place;
+        _pickup.text = place.address;
+      } else {
+        _dropPlace = place;
+        _dropoff.text = place.address;
+      }
+      // A new point changes the price, so the old quote and key are dropped.
+      _quote = null;
+      _keyUsed = null;
+    });
+  }
+
+  Widget _addressField(TextEditingController c, String label, {required bool pickup}) {
+    final field = TextField(
+      controller: c,
+      onChanged: (_) {
+        if (pickup ? _pickupPlace != null : _dropPlace != null) {
+          setState(() {
+            if (pickup) {
+              _pickupPlace = null;
+            } else {
+              _dropPlace = null;
+            }
+            _quote = null;
+          });
+        }
+      },
+      decoration: bizInput(context, label),
+    );
+    if (!_maps.enabled) return field;
+    return Row(children: [
+      Expanded(child: field),
+      const SizedBox(width: 8),
+      IconButton.outlined(
+        tooltip: 'Pick on the map',
+        onPressed: () => _pick(pickup: pickup),
+        icon: const Icon(Icons.map_outlined),
+      ),
+    ]);
+  }
 
   @override
   void dispose() {
@@ -576,9 +572,11 @@ class _CargoPageState extends State<CargoPage> {
     return BizScaffold(
       title: 'FARM Cargo',
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text(widget.history
-            ? 'Quotes use configured zone rates. History and the event timeline come from this server. There is no live map and no arrival time unless the server sends one.'
-            : 'Quotes use configured zone rates only. There is no live map and no courier tracking.'),
+        Text(_maps.enabled
+            ? 'Quotes use configured zone rates. Pick both points on the map to add the road distance and an arrival time.'
+            : widget.history
+                ? 'Quotes use configured zone rates. History and the event timeline come from this server. There is no live map and no arrival time unless the server sends one.'
+                : 'Quotes use configured zone rates only. There is no live map and no courier tracking.'),
         const SizedBox(height: 12),
         TextField(controller: _from, decoration: bizInput(context, 'From zone')),
         const SizedBox(height: 8),
@@ -589,11 +587,22 @@ class _CargoPageState extends State<CargoPage> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: bizInput(context, 'Weight (kg)'),
         ),
-        if (widget.addresses) ...[
+        if (widget.addresses || _maps.enabled) ...[
           const SizedBox(height: 8),
-          TextField(controller: _pickup, decoration: bizInput(context, 'Pickup address (optional)')),
+          _addressField(_pickup, 'Pickup address (optional)', pickup: true),
           const SizedBox(height: 8),
-          TextField(controller: _dropoff, decoration: bizInput(context, 'Delivery address (optional)')),
+          _addressField(_dropoff, 'Delivery address (optional)', pickup: false),
+        ],
+        if (_maps.enabled && (_pickupPlace != null || _dropPlace != null)) ...[
+          const SizedBox(height: 12),
+          FarmMapView(
+            config: _maps,
+            height: 200,
+            markers: [
+              if (_pickupPlace != null) FarmMarker(_pickupPlace!.point, Icons.trip_origin, 'Pickup'),
+              if (_dropPlace != null) FarmMarker(_dropPlace!.point, Icons.flag, 'Delivery'),
+            ],
+          ),
         ],
         const SizedBox(height: 12),
         ElevatedButton(
@@ -606,7 +615,12 @@ class _CargoPageState extends State<CargoPage> {
             }
             final result = await runBusy(
               context,
-              () => EcosystemApi.cargoQuote(fromZone: _from.text.trim(), toZone: _to.text.trim(), weightKg: weight),
+              () => EcosystemApi.cargoQuote(
+                fromZone: _from.text.trim(),
+                toZone: _to.text.trim(),
+                weightKg: weight,
+                points: _points,
+              ),
             );
             if (mounted) setState(() => _quote = result);
           },
@@ -639,8 +653,9 @@ class _CargoPageState extends State<CargoPage> {
                   weightKg: weight,
                   idempotencyKey: _keyUsed!,
                   auth: auth.authFields(),
-                  pickupAddress: widget.addresses ? _pickup.text.trim() : null,
-                  deliveryAddress: widget.addresses ? _dropoff.text.trim() : null,
+                  pickupAddress: widget.addresses || _maps.enabled ? _pickup.text.trim() : null,
+                  deliveryAddress: widget.addresses || _maps.enabled ? _dropoff.text.trim() : null,
+                  points: _points,
                 ),
                 success: 'Booked',
               );
