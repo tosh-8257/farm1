@@ -22,6 +22,8 @@ export '/pages/otppage/otppage_widget.dart' show OtppageWidget;
 export '/pages/registerpage/registerpage_widget.dart' show RegisterpageWidget;
 export '/pages/depositpage/depositpage_widget.dart' show DepositpageWidget;
 export '/pages/withdrawpage/withdrawpage_widget.dart' show WithdrawpageWidget;
+export '/pages/onchain_withdraw/onchain_withdraw_page.dart'
+    show OnchainWithdrawPage, BusinessOnchainPayoutPage;
 export '/pages/forgot_password_page/forgot_password_page_widget.dart'
     show ForgotPasswordPageWidget;
 export '/pages/reset_password_page/reset_password_page_widget.dart'

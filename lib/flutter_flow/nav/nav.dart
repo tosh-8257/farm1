@@ -478,6 +478,11 @@ GoRouter createRouter(
       builder: (context, params) => const WithdrawpageWidget(),
     ),
     FFRoute(
+      name: OnchainWithdrawPage.routeName,
+      path: OnchainWithdrawPage.routePath,
+      builder: (context, params) => const OnchainWithdrawPage(),
+    ),
+    FFRoute(
       name: ForgotPasswordPageWidget.routeName,
       path: ForgotPasswordPageWidget.routePath,
       builder: (context, params) => const ForgotPasswordPageWidget(),

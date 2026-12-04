@@ -22,6 +22,7 @@ import '/services/transaction_receipt_service.dart';
 import '/utils/transaction_history_utils.dart';
 import '/widgets/searchable_crypto_picker.dart';
 import '/utils/user_error_message.dart';
+import '/pages/onchain_withdraw/onchain_withdraw_page.dart';
 
 class WithdrawpageWidget extends StatefulWidget {
   const WithdrawpageWidget({super.key});
@@ -188,7 +189,6 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
     _fetchHistory();
     _fetchPaystackDestinations();
     _startHistoryPolling();
-    _fetchCryptoWithdrawalMinimum();
   }
 
   @override
@@ -868,10 +868,21 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
 
     return GestureDetector(
       onTap: () {
-        setState(() => selectedMethod = method);
         if (method == 'CRYPTO') {
-          _fetchCryptoNetworks();
+          // NOWPayments crypto payouts are retired. Crypto withdrawals go
+          // on chain (ALGO, FARM or USDC on Algorand) on their own screen.
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(
+                builder: (_) => OnchainWithdrawPage(available: walletBalance),
+              ))
+              .then((_) {
+            if (!mounted) return;
+            _fetchWallet();
+            _fetchHistory();
+          });
+          return;
         }
+        setState(() => selectedMethod = method);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -1358,8 +1369,8 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                     context,
                     method: 'CRYPTO',
                     icon: Icons.currency_bitcoin,
-                    title: 'Crypto Wallet',
-                    subtitle: 'NOWPayments payout with admin approval',
+                    title: 'Crypto on Algorand',
+                    subtitle: 'ALGO, FARM or USDC to an Algorand address',
                   ),
 
                   const SizedBox(height: 20),

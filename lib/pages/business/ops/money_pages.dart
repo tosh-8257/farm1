@@ -7,6 +7,7 @@ import '/backend/api_requests/chain_wallet_api.dart';
 import '/pages/chain_wallet/wallet_address_page.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'payout_attempt_key.dart';
+import '/pages/onchain_withdraw/onchain_withdraw_page.dart';
 
 class BusinessWalletPage extends StatefulWidget {
   const BusinessWalletPage({super.key});
@@ -472,6 +473,14 @@ class _RequestPayoutState extends State<RequestPayoutPage> {
                 style: TextStyle(fontSize: 12, color: mutedColor(context))),
             const SizedBox(height: 24),
             ElevatedButton(style: primaryButtonStyle(context), onPressed: _submit, child: const Text('Continue')),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('biz-onchain-payout'),
+              icon: const Icon(Icons.link),
+              label: const Text('Pay out on chain (ALGO, FARM or USDC)'),
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const BusinessOnchainPayoutPage())),
+            ),
           ]),
         ),
       );
