@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -28,6 +30,14 @@ class _BiometricUnlockPageWidgetState extends State<BiometricUnlockPageWidget> {
   String statusMessage = 'Checking biometric session...';
   String? errorMessage;
 
+  /// Biometrics already passed in this visit; retries renew the session
+  /// without prompting the fingerprint again.
+  bool _biometricPassed = false;
+  Timer? _retryTimer;
+  int _autoRetries = 0;
+  static const int _maxAutoRetries = 6;
+  static const Duration _autoRetryDelay = Duration(seconds: 5);
+
   @override
   void initState() {
     super.initState();
@@ -36,10 +46,25 @@ class _BiometricUnlockPageWidgetState extends State<BiometricUnlockPageWidget> {
     });
   }
 
-  Future<void> _attemptUnlock() async {
-    setState(() {
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
+
+  void _update(VoidCallback change) {
+    if (!mounted) return;
+    setState(change);
+  }
+
+  Future<void> _attemptUnlock({bool automatic = false}) async {
+    _retryTimer?.cancel();
+    if (!automatic) _autoRetries = 0;
+    _update(() {
       isLoading = true;
-      statusMessage = 'Unlocking with biometrics...';
+      statusMessage = _biometricPassed
+          ? 'Renewing your session...'
+          : 'Unlocking with biometrics...';
       errorMessage = null;
     });
 
@@ -51,36 +76,65 @@ class _BiometricUnlockPageWidgetState extends State<BiometricUnlockPageWidget> {
         return;
       }
 
-      final shouldLock = await biometricLockService.shouldRequireUnlock();
-      if (!shouldLock) {
-        _navigateToDestination();
-        return;
-      }
-
-      final unlocked = await biometricLockService.authenticateAndMarkVerified(
-        localizedReason:
-            'Confirm your identity to unlock your FARM session.',
-      );
-
-      if (!unlocked) {
-        throw Exception('Biometric verification failed.');
+      if (!_biometricPassed) {
+        final shouldLock = await biometricLockService.shouldRequireUnlock();
+        if (shouldLock) {
+          final unlocked =
+              await biometricLockService.authenticateAndMarkVerified(
+            localizedReason:
+                'Confirm your identity to unlock your FARM session.',
+          );
+          if (!unlocked) {
+            throw Exception('Biometric verification failed.');
+          }
+        }
+        _biometricPassed = true;
       }
 
       final renewed = await BiometricSession.renewStoredSession();
       if (!renewed) {
+        if (BiometricSession.lastFailureWasTransient) {
+          _scheduleAutoRetry();
+          return;
+        }
         throw Exception(
-          'Your session could not be renewed. Try again, or sign in with your phone code.',
+          'Your session has ended on the server. Sign in again to continue.',
         );
       }
 
       _navigateToDestination();
     } catch (e) {
-      setState(() {
+      _update(() {
         isLoading = false;
         errorMessage = userErrorMessage(e);
         statusMessage = 'Unable to unlock with biometrics.';
       });
     }
+  }
+
+  /// A network or server hiccup must not send a biometric user to the
+  /// password screen. Stay here and retry quietly.
+  void _scheduleAutoRetry() {
+    if (!mounted) return;
+    if (_autoRetries >= _maxAutoRetries) {
+      _update(() {
+        isLoading = false;
+        statusMessage = 'Waiting for a connection.';
+        errorMessage =
+            'We could not reach FARM. Check your connection and tap Retry.';
+      });
+      return;
+    }
+    _autoRetries++;
+    _update(() {
+      isLoading = true;
+      statusMessage = 'Connection problem. Retrying...';
+      errorMessage = null;
+    });
+    _retryTimer = Timer(
+      _autoRetryDelay,
+      () => _attemptUnlock(automatic: true),
+    );
   }
 
   void _navigateToDestination() {

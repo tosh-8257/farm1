@@ -49,7 +49,25 @@ class FFAppState extends ChangeNotifier {
     _instance = FFAppState._internal();
   }
 
+  /// Background keystore writes must never surface as an uncaught async
+  /// error (that reached the crash handler and could close the app).
+  static Future<void> _persist(Future<void> write) => write.catchError(
+        (Object e) => debugPrint('[FFAppState] secure write failed: $e'),
+      );
+
   Future<void> initializePersistedState() async {
+    await _restorePersistedState();
+    if (!_isLoggedIn && SecureStorageService.hadUnreadableAuthValue) {
+      // The keystore was not ready (common right after a cold start or an
+      // OS process restore). An unreadable token is not a signed-out user:
+      // try once more before showing the login screen.
+      debugPrint('[AUTH STARTUP] Secure storage unreadable; retrying restore');
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      await _restorePersistedState();
+    }
+  }
+
+  Future<void> _restorePersistedState() async {
     final prefs = await SharedPreferences.getInstance();
     final normalizedStoredRole =
         (await AuthSessionStore.readActiveRole() ?? '').toLowerCase();
@@ -204,7 +222,7 @@ class FFAppState extends ChangeNotifier {
     if (_accessToken == value) return;
     _accessToken = value;
     notifyListeners();
-    unawaited(SecureStorageService.writeAccessToken(value));
+    unawaited(_persist(SecureStorageService.writeAccessToken(value)));
   }
 
   String get authToken => _accessToken;
@@ -246,7 +264,7 @@ class FFAppState extends ChangeNotifier {
     if (_refreshToken == value) return;
     _refreshToken = value;
     notifyListeners();
-    unawaited(SecureStorageService.writeRefreshToken(value));
+    unawaited(_persist(SecureStorageService.writeRefreshToken(value)));
   }
 
   String _userId = '';
@@ -255,7 +273,7 @@ class FFAppState extends ChangeNotifier {
     if (_userId == value) return;
     _userId = value;
     notifyListeners();
-    unawaited(SecureStorageService.writeUserId(value));
+    unawaited(_persist(SecureStorageService.writeUserId(value)));
     // Offline screen cache is per user.
     unawaited(OfflineCache.ensureScope(value));
   }
@@ -331,7 +349,7 @@ class FFAppState extends ChangeNotifier {
     if (_isLoggedIn == value) return;
     _isLoggedIn = value;
     notifyListeners();
-    unawaited(SecureStorageService.writeIsLoggedIn(value));
+    unawaited(_persist(SecureStorageService.writeIsLoggedIn(value)));
   }
 
   bool _biometricsEnabled = false;
@@ -470,7 +488,7 @@ class FFAppState extends ChangeNotifier {
     if (_role == value) return;
     _role = value;
     notifyListeners();
-    unawaited(SecureStorageService.writeRole(value));
+    unawaited(_persist(SecureStorageService.writeRole(value)));
   }
 
   bool get isUser => _role.toLowerCase() == 'user';

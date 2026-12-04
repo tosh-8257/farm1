@@ -1,3 +1,6 @@
+// Web-only file behind a conditional import; package:web migration is tracked
+// separately so this stays a no-risk change.
+// ignore: deprecated_member_use
 import 'dart:html' as html;
 
 String getBrowserPlatformLabel() {

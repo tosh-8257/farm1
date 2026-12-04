@@ -775,6 +775,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
                           await _checkRegistrationAvailability();
                       if (!mounted) return;
                       if (!registrationAvailable) {
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
@@ -801,6 +802,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
 
                         if (!mounted) return;
 
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -813,6 +815,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
                         Future.delayed(
                           const Duration(seconds: 1),
                           () {
+                            if (!context.mounted) return;
                             context.pushNamed('loginpage');
                           },
                         );
@@ -845,6 +848,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
                           }
 
                           if (!mounted) return;
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -865,6 +869,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
                             : 'auth.registration_failed'.tr();
 
                         if (!mounted) return;
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(message),

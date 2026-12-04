@@ -53,11 +53,14 @@ class _RequestMoneyWidgetState extends State<RequestMoneyWidget> {
           'expires_at': expiresAt,
         },
       );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('common.request_created'.tr())),
       );
+      if (!mounted) return;
       Navigator.of(context).pop();
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('common.failed'.tr())),
       );

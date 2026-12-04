@@ -298,6 +298,72 @@ class BizTile extends StatelessWidget {
       );
 }
 
+/// The square Business tool box: icon over a short label. Every tool in the
+/// Business hub and the Merchant Portal uses this, in a [BizToolGrid].
+class BizToolTile extends StatelessWidget {
+  const BizToolTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.semanticHint,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Longer description read by screen readers only.
+  final String? semanticHint;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        hint: semanticHint,
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: BizCard(
+            padding: const EdgeInsets.all(10),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, color: fgColor(context)),
+              const SizedBox(height: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: fgColor(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Three-column grid of [BizToolTile]s, the Business tools layout.
+class BizToolGrid extends StatelessWidget {
+  const BizToolGrid({super.key, required this.tiles});
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) => GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        children: tiles,
+      );
+}
+
 class KeyValue extends StatelessWidget {
   const KeyValue(this.k, this.v, {super.key});
   final String k;

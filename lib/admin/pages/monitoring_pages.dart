@@ -95,7 +95,7 @@ class _ProjectsReviewPageState extends State<ProjectsReviewPage> {
     final notes = await _notes(c, '${_actionLabels[action]}: ${p['project_name'] ?? 'project'}', required: action == 'request_info' || action == 'reject');
     if (notes == null || !c.mounted) return;
     final r = await runBusy(c, () => _post('/admin/projects/${p['id']}/review', {'action': action, if (notes.isNotEmpty) 'notes': notes}), success: 'Done');
-    if (r != null) setState(() => _gen++);
+    if (r != null && mounted) setState(() => _gen++);
   }
 
   @override
@@ -198,7 +198,7 @@ class _TokenizationReviewPageState extends State<TokenizationReviewPage> {
                               final n = await _notes(c, 'Reject tokenization', required: true);
                               if (n == null || !c.mounted) return;
                               final r = await runBusy(c, () => _post('/admin/tokenization/${t['id']}/reject', {'notes': n}), success: 'Rejected');
-                              if (r != null) setState(() => _gen++);
+                              if (r != null && mounted) setState(() => _gen++);
                             },
                             child: const Text('Reject'),
                           ),
@@ -214,7 +214,7 @@ class _TokenizationReviewPageState extends State<TokenizationReviewPage> {
                                   confirm: 'Approve & mint')) return;
                               if (!c.mounted) return;
                               final r = await runBusy(c, () => _post('/admin/tokenization/${t['id']}/approve'), success: 'Submitted');
-                              if (r != null) setState(() => _gen++);
+                              if (r != null && mounted) setState(() => _gen++);
                             },
                             child: const Text('Approve & mint'),
                           ),

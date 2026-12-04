@@ -357,6 +357,7 @@ class _PartnerPortalPageState extends State<PartnerPortalPage> {
 
   Future<void> _load() async {
     final jobs = await runBusy(context, EcosystemApi.partnerJobs);
+    if (!mounted) return;
     final earnings = await runBusy(context, EcosystemApi.partnerEarnings);
     if (!mounted) return;
     setState(() {

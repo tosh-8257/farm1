@@ -212,7 +212,7 @@ class _DetailState extends State<_BusinessReviewDetail> {
     final text = notes.text.trim();
     notes.dispose();
     if (ok != true) return;
-    setState(() => _busy = true);
+    if (mounted) setState(() => _busy = true);
     try {
       await BusinessOpsApi.adminReview(widget.id, decision, text);
       if (!mounted) return;

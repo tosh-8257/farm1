@@ -39,6 +39,7 @@ class AdminSidebar extends StatelessWidget {
                   }
                   if (context.mounted) {
                     await AppLocaleService.resetToEnglish(context);
+                    if (!context.mounted) return;
                     AuthNavigation.replaceAllWithBuilder(
                       context,
                       (_) => LoginpageWidget(),

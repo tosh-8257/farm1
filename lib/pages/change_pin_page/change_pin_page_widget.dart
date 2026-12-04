@@ -131,6 +131,7 @@ class _ChangePinPageWidgetState
         confirmPin: confirmPin,
       );
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -139,8 +140,10 @@ class _ChangePinPageWidgetState
         ),
       );
 
+      if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -151,14 +154,14 @@ class _ChangePinPageWidgetState
       // If error message indicates old pin wrong, reset old pin
       final err = e.toString().toLowerCase();
       if (err.contains('old pin')) {
-        setState(() {
+        if (mounted) setState(() {
           oldPin = '';
           step2 = false;
         });
       }
     }
 
-    setState(() {
+    if (mounted) setState(() {
       isLoading = false;
     });
   }

@@ -600,9 +600,9 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
 
                 double? amount;
                 if (deposit['amount_farm'] != null) {
-                  amount = (deposit['amount_farm'] as num).toDouble();
+                  amount = double.tryParse('${deposit['amount_farm']}');
                 } else if (deposit['amount'] != null) {
-                  amount = (deposit['amount'] as num).toDouble();
+                  amount = double.tryParse('${deposit['amount']}');
                 }
 
                 double? fee;
@@ -661,6 +661,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                             Future.delayed(
                               const Duration(milliseconds: 300),
                               () {
+                                if (!context.mounted) return;
                                 if (mounted) context.go('/dashboard');
                               },
                             );

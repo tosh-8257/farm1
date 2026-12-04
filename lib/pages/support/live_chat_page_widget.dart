@@ -477,6 +477,7 @@ class _LiveChatPageWidgetState extends State<LiveChatPageWidget> {
                               }
                             } catch (error) {
                               if (sheetContext.mounted) {
+                                if (!mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content:

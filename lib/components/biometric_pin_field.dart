@@ -74,7 +74,7 @@ class _BiometricPinFieldState extends State<BiometricPinField> {
         return authResult;
       }
 
-      setState(() => _pinEntryEnabled = true);
+      if (mounted) setState(() => _pinEntryEnabled = true);
       widget.onPinFallback?.call();
       widget.focusNode.requestFocus();
       return authResult;

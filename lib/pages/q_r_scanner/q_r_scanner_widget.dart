@@ -284,7 +284,9 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                       balanceLoading = false;
                                     });
                                   }
+                                  if (!sheetContext.mounted) return;
                                   Navigator.of(sheetContext).pop();
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content: Text(
@@ -292,6 +294,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                   );
                                 } catch (e) {
                                   if (!mounted) return;
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
@@ -387,6 +390,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                       );
                                     } else {
                                       if (pin.isEmpty) {
+                                        if (!context.mounted) return;
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           const SnackBar(
@@ -428,7 +432,9 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                         balanceLoading = false;
                                       });
                                     }
+                                    if (!sheetContext.mounted) return;
                                     Navigator.of(sheetContext).pop();
+                                    if (!context.mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text('Transfer successful'),
@@ -436,6 +442,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                     );
                                   } catch (e) {
                                     if (!mounted) return;
+                                    if (!context.mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
@@ -444,8 +451,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                       ),
                                     );
                                   } finally {
-                                    if (!mounted) return;
-                                    setState(
+                                    if (mounted) setState(
                                         () => isSubmittingTransfer = false);
                                   }
                                 },

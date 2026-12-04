@@ -61,6 +61,7 @@ class _DeleteAccountPageWidgetState extends State<DeleteAccountPageWidget> {
         SnackBar(content: Text('settings.delete_success'.tr())),
       );
       await AppLocaleService.resetToEnglish(context);
+      if (!mounted) return;
       context.goNamed('loginpage');
     } catch (e) {
       if (!mounted) return;

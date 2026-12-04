@@ -102,7 +102,7 @@ class _GrowthTrackingPageWidgetState extends State<GrowthTrackingPageWidget> {
 
       if (_selectedPeriod == 'daily') {
         for (final e in entries) {
-          values.add(e['value'] as double);
+          values.add((e['value'] as num).toDouble());
           labels.add(DateFormat('MM-dd').format(e['date'] as DateTime));
         }
       } else if (_selectedPeriod == 'weekly') {
@@ -110,7 +110,7 @@ class _GrowthTrackingPageWidgetState extends State<GrowthTrackingPageWidget> {
         var accum = 0.0;
         var dayCount = 0;
         for (var i = 0; i < entries.length; i++) {
-          accum += entries[i]['value'] as double;
+          accum += (entries[i]['value'] as num).toDouble();
           dayCount++;
           if (dayCount == 7 || i == entries.length - 1) {
             weekIndex++;
@@ -136,7 +136,7 @@ class _GrowthTrackingPageWidgetState extends State<GrowthTrackingPageWidget> {
           buckets[bucketIndex].add(e);
         }
         for (var i = 0; i < 4; i++) {
-          final sum = buckets[i].fold<double>(0.0, (p, c) => p + (c['value'] as double));
+          final sum = buckets[i].fold<double>(0.0, (p, c) => p + (c['value'] as num).toDouble());
           values.add(sum);
           labels.add('Week ${i + 1}');
         }
@@ -145,7 +145,7 @@ class _GrowthTrackingPageWidgetState extends State<GrowthTrackingPageWidget> {
         for (final e in entries) {
           final d = e['date'] as DateTime;
           final y = d.year;
-          byYear[y] = (byYear[y] ?? 0) + (e['value'] as double);
+          byYear[y] = (byYear[y] ?? 0) + ((e['value'] as num).toDouble());
         }
         final sortedYears = byYear.keys.toList()..sort();
         for (final y in sortedYears) {

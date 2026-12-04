@@ -40,6 +40,7 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
 
     String? pin;
     if (authResult.biometricUsed != true) {
+      if (!mounted) return;
       final ok = await showModalBottomSheet<bool>(
           context: context,
           isScrollControlled: true,
@@ -77,6 +78,7 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
       pin = pinCtrl.text.trim();
       pinCtrl.dispose();
       if (pin.isEmpty) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('common.pin_required'.tr())));
         return;
@@ -100,10 +102,12 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
         walletTimeoutSeconds: 5,
         transactionsTimeoutSeconds: 5,
       );
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(res['message'] ?? 'Paid')));
-      setState(() => _load());
+      if (mounted) setState(() => _load());
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('common.failed'.tr())));
     }
@@ -113,10 +117,12 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
     try {
       final res = await ApiService.request(
           method: 'POST', path: '/payment-requests/$requestId/reject');
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(res['message'] ?? 'Declined')));
-      setState(() => _load());
+      if (mounted) setState(() => _load());
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('common.failed'.tr())));
     }
@@ -145,11 +151,14 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
               itemCount: list.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (context, i) {
-                final r = list[i] as Map<String, dynamic>;
-                final requester = r['users_requester'] ?? {};
+                final r = list[i] is Map
+                    ? Map<String, dynamic>.from(list[i] as Map)
+                    : <String, dynamic>{};
+                final requester =
+                    r['users_requester'] is Map ? r['users_requester'] as Map : const {};
                 return ListTile(
-                  title: Text(requester['username'] ?? 'User'),
-                  subtitle: Text('${(r['amount'] as num).toString()} FARM'),
+                  title: Text('${requester['username'] ?? 'User'}'),
+                  subtitle: Text('${r['amount'] ?? 0} FARM'),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     TextButton(
                         onPressed: () => _decline(r['id']),

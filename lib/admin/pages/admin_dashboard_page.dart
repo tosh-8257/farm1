@@ -238,6 +238,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 } catch (_) {}
                 if (!mounted) return;
                 await AppLocaleService.resetToEnglish(context);
+                if (!mounted) return;
                 AuthNavigation.replaceAllWithBuilder(
                   context,
                   (_) => LoginpageWidget(),
@@ -251,7 +252,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.12),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),

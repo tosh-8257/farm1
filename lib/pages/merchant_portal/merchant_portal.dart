@@ -34,14 +34,18 @@ class MerchantPortalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final areas = <(MerchantArea, Widget)>[
-      (merchantPortalAreas[0], const MerchantDashboardWidget()),
-      (merchantPortalAreas[1], const MerchantSalesWidget()),
-      (const MerchantArea('Dropshipping sales', 'Orders, commission, and seller net from this server.'), const DropshipSalesPage()),
-      (merchantPortalAreas[2], const MerchantDashboardWidget()),
-      (merchantPortalAreas[3], const ProfileSettingsWidget()),
-      (merchantPortalAreas[4], const UserNotificationsPageWidget()),
-      (merchantPortalAreas[5], const SupportHelpCenterPageWidget()),
+    final areas = <(MerchantArea, IconData, Widget)>[
+      (merchantPortalAreas[0], Icons.dashboard_outlined, const MerchantDashboardWidget()),
+      (merchantPortalAreas[1], Icons.receipt_long_outlined, const MerchantSalesWidget()),
+      (
+        const MerchantArea('Dropshipping sales', 'Orders, commission, and seller net from this server.'),
+        Icons.insights_outlined,
+        const DropshipSalesPage(),
+      ),
+      (merchantPortalAreas[2], Icons.qr_code_2_rounded, const MerchantDashboardWidget()),
+      (merchantPortalAreas[3], Icons.verified_user_outlined, const ProfileSettingsWidget()),
+      (merchantPortalAreas[4], Icons.notifications_none_rounded, const UserNotificationsPageWidget()),
+      (merchantPortalAreas[5], Icons.help_outline_rounded, const SupportHelpCenterPageWidget()),
     ];
     return BizScaffold(
       title: 'Merchant Portal',
@@ -50,17 +54,19 @@ class MerchantPortalPage extends StatelessWidget {
           'QR sales still settle to your personal wallet. Fees are unchanged.',
           style: TextStyle(color: mutedColor(context)),
         ),
-        const SizedBox(height: 12),
-        for (final area in areas)
-          BizTile(
-            title: area.$1.title,
-            subtitle: area.$1.detail,
-            onTap: () => pushPage(context, area.$2),
-          ),
-        const SizedBox(height: 8),
-        Text(merchantPortalAreas[6].title, style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
-        Text(merchantPortalAreas[6].detail, style: TextStyle(color: mutedColor(context), fontSize: 12)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
+        Text('Tools', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
+        const SizedBox(height: 10),
+        BizToolGrid(tiles: [
+          for (final area in areas)
+            BizToolTile(
+              icon: area.$2,
+              label: area.$1.title,
+              semanticHint: area.$1.detail,
+              onTap: () => pushPage(context, area.$3),
+            ),
+        ]),
+        const SizedBox(height: 20),
         EcosystemTools(preview: previewFlags),
       ]),
     );

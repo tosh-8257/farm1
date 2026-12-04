@@ -127,6 +127,7 @@ class _MerchantPaymentWidgetState extends State<MerchantPaymentWidget> {
     Map<String, String>? details;
 
     try {
+      if (!mounted) return;
       details = await showDialog<Map<String, String>>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(

@@ -151,8 +151,17 @@ class RefreshManager {
         final effectiveRefreshToken =
             newRefreshToken.isNotEmpty ? newRefreshToken : refreshToken;
         FFAppState().refreshToken = effectiveRefreshToken;
-        await SecureStorageService.writeAccessToken(newAccessToken);
-        await SecureStorageService.writeRefreshToken(effectiveRefreshToken);
+        // Persist the rotated refresh token before anything else. The server
+        // already revoked the old one, so losing this write would strand a
+        // biometric user. A write that still fails after retries is logged,
+        // but the refresh itself succeeded and must not be reported as a
+        // failure (that used to bounce the unlock screen to SMS login).
+        try {
+          await SecureStorageService.writeRefreshToken(effectiveRefreshToken);
+          await SecureStorageService.writeAccessToken(newAccessToken);
+        } catch (e) {
+          debugPrint('[RefreshManager] Could not persist rotated tokens: $e');
+        }
 
         // Persist refreshed tokens into role-specific session store so that
         // admin/superadmin sessions and other persisted sessions are kept
@@ -301,16 +310,6 @@ class RefreshManager {
     final lower = message.toLowerCase();
     return lower.contains('already in progress') ||
         lower.contains('retry with the latest');
-  }
-
-  String _errorMessage(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      if (decoded is Map && decoded['message'] is String) {
-        return decoded['message'] as String;
-      }
-    } catch (_) {}
-    return body;
   }
 
   bool _tokenNeedsRefresh() {

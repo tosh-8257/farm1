@@ -47,7 +47,7 @@ class _KycManagementPageState extends State<KycManagementPage>
     try {
       final res =
           await AdminApiService.getKycQueue(page: _page, status: _status);
-      setState(() => _queue = res['data'] ?? []);
+      if (mounted) setState(() => _queue = res['data'] ?? []);
     } catch (e) {
       if (mounted && _queue.isEmpty) {
         setState(() => _error = userErrorMessage(e));
@@ -631,7 +631,7 @@ class _KycManagementPageState extends State<KycManagementPage>
           width: 104,
           child: Text('$label:',
               style: GoogleFonts.plusJakartaSans(
-                  color: context.onBackground.withOpacity(0.87),
+                  color: context.onBackground.withValues(alpha: 0.87),
                   fontSize: 12,
                   fontWeight: FontWeight.w600)),
         ),

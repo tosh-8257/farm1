@@ -388,16 +388,20 @@ class _HookDetailState extends State<WebhookDetailPage> {
                 _key.currentState?.reload();
               } else if (v == 'toggle') {
                 final r = await runBusy(context, () => DeveloperApi.updateWebhook(id, {'is_active': e['is_active'] != true}));
-                if (r != null) setState(() => e = r);
+                if (r != null && mounted) setState(() => e = r);
               } else if (v == 'roll') {
                 final auth = await confirmWithPin(context, title: 'Replace signing secret', message: 'Your server must switch to the new secret.', biometricSupported: false);
                 if (auth?.pin == null || !mounted) return;
+                if (!context.mounted) return;
                 final r = await runBusy(context, () => DeveloperApi.rollSecret(id, auth!.pin!));
+                if (!context.mounted) return;
                 if (r != null && mounted) await _showSecret(context, 'New signing secret', '${r['signing_secret']}');
               } else if (v == 'delete') {
                 final auth = await confirmWithPin(context, title: 'Delete endpoint', message: 'Deliveries and logs for this endpoint are deleted too.', biometricSupported: false);
                 if (auth?.pin == null || !mounted) return;
+                if (!context.mounted) return;
                 final ok = await runBusy(context, () async { await DeveloperApi.deleteWebhook(id, auth!.pin!); return true; }, success: 'Endpoint deleted');
+                if (!context.mounted) return;
                 if (ok == true && mounted) Navigator.pop(context);
               }
             },

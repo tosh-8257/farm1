@@ -37,6 +37,7 @@ void main() {
     await FFAppState().initializePersistedState();
     RefreshManager().reset();
     AppErrorHandler.resetForTests();
+    BiometricSession.retryDelays = const [Duration.zero, Duration.zero];
   });
 
   test('an expired access token is not a live session', () {

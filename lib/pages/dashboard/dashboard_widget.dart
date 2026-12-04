@@ -263,6 +263,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
     }
     if (mounted) {
       await AppLocaleService.resetToEnglish(context);
+      if (!mounted) return;
       context.goNamed('loginpage');
     }
   }
@@ -298,7 +299,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
       final data = response['data'] as Map<String, dynamic>? ?? response;
       final kycStatus = data['kyc_status'] ?? data['kycStatus'];
       if (kycStatus is String) FFAppState().kycStatus = kycStatus;
-      setState(() {
+      if (mounted) setState(() {
         profileImageUrl = data['profile_image'];
       });
     } catch (e) {
@@ -706,6 +707,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                             if (!sheetAlive || !mounted) return;
                             setState(() => isBiometricChecking = false);
                             if (success) {
+                              if (!context.mounted) return;
                               Navigator.pop(context);
                             }
                             return;
@@ -759,6 +761,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                           if (!sheetAlive || !mounted) return;
                           setState(() => isBiometricChecking = false);
                           if (success) {
+                            if (!context.mounted) return;
                             Navigator.pop(context);
                           }
                           return;
@@ -792,6 +795,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                         );
 
                         if (success && sheetAlive && mounted) {
+                          if (!context.mounted) return;
                           Navigator.pop(context);
                         }
                       },

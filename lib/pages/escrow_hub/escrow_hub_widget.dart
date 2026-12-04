@@ -174,9 +174,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
         ),
       );
     } finally {
-      if (!mounted) return;
-
-      setState(() {
+      if (mounted) setState(() {
         isLoading = false;
       });
     }
@@ -292,6 +290,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
         );
       } else {
         final pinController = TextEditingController();
+        if (!mounted) return;
         final pin = await showDialog<String>(
           context: context,
           builder: (context) {
@@ -379,6 +378,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
 
             final mimeType = _disputeMimeType(selectedFile.name);
             if (mimeType == null) {
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Choose a supported photo or video file.'),
@@ -389,6 +389,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
 
             final bytes = await selectedFile.readAsBytes();
             if (bytes.isEmpty || bytes.length > 20 * 1024 * 1024) {
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Attachments must be smaller than 20 MB.'),
@@ -903,6 +904,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                                           amountController.text.trim()) ??
                                       0;
                                   if (amount <= 0) {
+                                    if (!context.mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                           content:
@@ -923,6 +925,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                                       0;
                                   final fee = createRule.feeFor(amount);
                                   if (available < amount + fee) {
+                                    if (!context.mounted) return;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
@@ -946,7 +949,9 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                                   if (!mounted) return;
                                   await _refreshAfterEscrowAction();
                                   if (!mounted) return;
+                                  if (!context.mounted) return;
                                   Navigator.pop(context);
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text(
@@ -955,6 +960,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                                   );
                                 } catch (e) {
                                   if (!mounted) return;
+                                  if (!context.mounted) return;
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                         content:
@@ -1010,6 +1016,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                           0;
 
                       if (available < amount + fee) {
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -1039,6 +1046,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                         );
                       } else {
                         if (pinController.text.trim().isEmpty) {
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text('Enter your transaction PIN')),
@@ -1058,8 +1066,10 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                       if (mounted) {
                         await _refreshAfterEscrowAction();
                         if (!mounted) return;
+                        if (!context.mounted) return;
                         Navigator.pop(context);
 
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
@@ -1070,6 +1080,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                       }
                     } catch (e) {
                       if (!mounted) return;
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(userErrorMessage(e)),

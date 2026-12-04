@@ -70,20 +70,20 @@ class _PinSetupPageWidgetState
       final data = Map<String, dynamic>.from(resp['data'] ?? resp);
       final remoteHasPin = data['has_pin'] ?? false;
       FFAppState().hasPin = remoteHasPin;
-      setState(() {
+      if (mounted) setState(() {
         hasPin = remoteHasPin;
         securityLoading = false;
       });
     } catch (e) {
       print('SECURITY FETCH ERROR: $e');
-      setState(() {
+      if (mounted) setState(() {
         securityLoading = false;
       });
     }
   }
 
   void onKeyPressed(String value) {
-    setState(() {
+    if (mounted) setState(() {
       if (!_isConfirming) {
         if (_pin.length < 4) {
           _pin += value;
@@ -101,7 +101,7 @@ class _PinSetupPageWidgetState
   }
 
   void onDelete() {
-    setState(() {
+    if (mounted) setState(() {
       if (_isConfirming && _confirmPin.isNotEmpty) {
         _confirmPin = _confirmPin.substring(
           0,
@@ -159,6 +159,7 @@ class _PinSetupPageWidgetState
 
       await ApiService.setPin(pin: _pin.trim(), confirmPin: _confirmPin.trim());
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('PIN set successfully'),
@@ -166,14 +167,16 @@ class _PinSetupPageWidgetState
       );
 
       FFAppState().hasPin = true;
-      setState(() {
+      if (mounted) setState(() {
         hasPin = true;
       });
 
+      if (!mounted) return;
       context.pop(true);
     } catch (e) {
       print(e);
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(
         SnackBar(
