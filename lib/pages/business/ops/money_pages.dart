@@ -6,6 +6,7 @@ import 'ops_ui.dart';
 import '/backend/api_requests/chain_wallet_api.dart';
 import '/pages/chain_wallet/wallet_address_page.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'payout_attempt_key.dart';
 
 class BusinessWalletPage extends StatefulWidget {
   const BusinessWalletPage({super.key});
@@ -390,6 +391,8 @@ class _RequestPayoutState extends State<RequestPayoutPage> {
   final _name = TextEditingController();
   final _number = TextEditingController();
   String _method = 'bank_transfer';
+  // Same key for retries of the same payout, so a repeat never pays twice.
+  final _attempt = PayoutAttemptKey();
 
   @override
   void dispose() {
@@ -406,16 +409,26 @@ class _RequestPayoutState extends State<RequestPayoutPage> {
         title: 'Confirm payout',
         message: 'Send ${money(amount)} to ${_name.text.trim()} (${_number.text.trim()})?');
     if (auth == null || !mounted) return;
+    final key = _attempt.keyFor(
+      amount: amount,
+      method: _method,
+      accountName: _name.text,
+      accountNumber: _number.text,
+    );
     final ok = await runBusy(context, () async {
-      await BusinessOpsApi.requestPayout(withPaymentAuth({
-        'amount': amount,
-        'method': _method == 'mobile_money' ? 'MOBILE_MONEY' : 'BANK_TRANSFER',
-        'account_name': _name.text.trim(),
-        if (_method == 'mobile_money') 'phone_number': _number.text.trim().replaceAll(' ', ''),
-        if (_method != 'mobile_money') 'account_number': _number.text.trim(),
-      }, auth));
+      await BusinessOpsApi.requestPayout(withPaymentAuth(
+        businessPayoutBody(
+          amount: amount,
+          mobileMoney: _method == 'mobile_money',
+          accountName: _name.text,
+          number: _number.text,
+          idempotencyKey: key,
+        ),
+        auth,
+      ));
       return true;
     }, success: 'Payout sent');
+    if (ok == true) _attempt.clear();
     if (ok == true && mounted) Navigator.pop(context, true);
   }
 
