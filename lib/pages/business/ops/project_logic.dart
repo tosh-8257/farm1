@@ -13,6 +13,124 @@ const submitForTokenizationLabel = 'Submit for tokenization';
 /// Owners can discard only their own draft. Submitted and later states stay.
 bool projectCanDiscard(String status) => status == 'draft';
 
+/// The drafts in a project list that the owner could clear.
+List<Map<String, dynamic>> draftProjects(List<Map<String, dynamic>> projects) =>
+    projects.where((p) => projectCanDiscard('${p['status'] ?? ''}')).toList();
+
+/// Message after "Clear drafts": how many went, and why any stayed.
+String clearDraftsResult(Map<dynamic, dynamic> r) {
+  final cleared = int.tryParse('${r['cleared'] ?? 0}') ?? 0;
+  final skipped = ((r['skipped'] as List?) ?? const []).length;
+  final head = cleared == 0
+      ? 'No drafts cleared'
+      : cleared == 1
+          ? '1 draft cleared'
+          : '$cleared drafts cleared';
+  if (skipped == 0) return head;
+  return '$head. $skipped kept because ${skipped == 1 ? 'it is' : 'they are'} linked to funds, investments or a token.';
+}
+
+/// Rejected and cancelled projects end there; the owner copies them into a
+/// new draft to try again.
+bool projectCanCopy(String status) => status == 'rejected' || status == 'cancelled';
+
+/// One step of the owner's progress tracker (from the API's `track`).
+class ProjectTrackStep {
+  const ProjectTrackStep(this.label, this.state);
+  final String label;
+  /// done | current | todo
+  final String state;
+}
+
+const _trackOrder = ['draft', 'submitted', 'approved', 'listed', 'funded', 'closed'];
+const _trackLabels = {
+  'draft': 'Draft',
+  'submitted': 'Under review',
+  'approved': 'Approved',
+  'listed': 'Listed',
+  'funded': 'Funded',
+  'closed': 'Round closed',
+};
+
+/// Steps from the server's `track`, or worked out from the status for an
+/// older backend. Rejected / cancelled / discarded leave every step todo.
+List<ProjectTrackStep> projectTrackSteps(Map<dynamic, dynamic> project) {
+  final track = project['track'];
+  if (track is Map && track['steps'] is List) {
+    return (track['steps'] as List)
+        .whereType<Map>()
+        .map((s) => ProjectTrackStep('${s['label']}', '${s['state']}'))
+        .toList();
+  }
+  var status = '${project['status'] ?? 'draft'}';
+  if (status == 'open') status = 'listed';
+  final at = status == 'more_info_required' ? 1 : _trackOrder.indexOf(status);
+  return [
+    for (var i = 0; i < _trackOrder.length; i++)
+      ProjectTrackStep(
+        i == 1 && status == 'more_info_required' ? 'More info needed' : _trackLabels[_trackOrder[i]]!,
+        at < 0
+            ? 'todo'
+            : i < at || (status == 'closed' && i == at)
+                ? 'done'
+                : i == at
+                    ? 'current'
+                    : 'todo',
+      ),
+  ];
+}
+
+/// What the owner sees under the status: the server's next step, or a
+/// plain explanation for every status (never "Draft" for a funded project).
+String projectNextStep(Map<dynamic, dynamic> project) {
+  final track = project['track'];
+  if (track is Map && '${track['next_step'] ?? ''}'.trim().isNotEmpty) {
+    return '${track['next_step']}';
+  }
+  final reason = '${project['review_notes'] ?? ''}'.trim();
+  switch ('${project['status'] ?? ''}') {
+    case '':
+    case 'draft':
+      return 'Draft. Finish every step, then submit for review. Tokenization is the last action.';
+    case 'more_info_required':
+      return reason.isEmpty
+          ? 'FARM needs more information. Edit the project and submit it again.'
+          : 'FARM needs more information: $reason. Edit the project and submit it again.';
+    case 'submitted':
+    case 'under_review':
+    case 'in_review':
+      return 'FARM is reviewing this project before it can be listed.';
+    case 'approved':
+      return 'Approved. FARM lists it on the marketplace next.';
+    case 'listed':
+    case 'open':
+      return 'Open for investment. Post updates to keep investors informed.';
+    case 'funded':
+      return 'Target reached. FARM closes the round, then you request milestone releases.';
+    case 'closed':
+      return 'Round closed. Request each milestone release with evidence of progress.';
+    case 'rejected':
+      return reason.isEmpty
+          ? 'Rejected. Copy it into a new draft to fix and resubmit.'
+          : 'Rejected: $reason. Copy it into a new draft to fix and resubmit.';
+    case 'cancelled':
+      return 'Cancelled. Investors were refunded their share of held funds and the consolidation reserve.';
+    case 'discarded':
+      return 'Discarded draft.';
+    default:
+      return '';
+  }
+}
+
+/// Server field names from `track.missing` in plain words.
+String projectGapLabel(String gap) {
+  if (gap.startsWith('document:')) {
+    final k = gap.substring(9);
+    return 'Document: ${k.replaceAll('_', ' ')}';
+  }
+  return gap.replaceAll('_', ' ');
+}
+
 /// The application is complete when the server would accept a review submit:
 /// narrative, funding, milestones that add up, and the required documents.
 bool projectApplicationComplete(Map<dynamic, dynamic> project) {
@@ -135,3 +253,39 @@ String projectLifecycleLabel(String status) {
       return status.replaceAll('_', ' ');
   }
 }
+
+
+/// Admin review actions per project status (the server enforces the same
+/// table). Reject and request-info need a reason.
+const adminProjectActions = <String, List<String>>{
+  'submitted': ['request_info', 'approve', 'reject'],
+  'more_info_required': ['reject'],
+  'approved': ['list', 'reject', 'cancel'],
+  'listed': ['unlist', 'close', 'cancel'],
+  'open': ['unlist', 'close', 'cancel'],
+  'funded': ['close', 'cancel'],
+};
+const adminProjectActionLabels = {
+  'request_info': 'Request info',
+  'approve': 'Approve',
+  'reject': 'Reject',
+  'list': 'List on marketplace',
+  'unlist': 'Unlist',
+  'close': 'Close round',
+  'cancel': 'Cancel & refund',
+};
+bool adminActionNeedsReason(String action) => action == 'request_info' || action == 'reject' || action == 'cancel';
+
+/// Consolidation reserve still held for a project (15% taken at round close).
+double consolidationReserveLeft(Map<dynamic, dynamic> p) {
+  double n(String k) => double.tryParse('${p[k] ?? 0}') ?? 0;
+  final left = n('consolidation_fee') - n('consolidation_refunded') - n('consolidation_released') - n('consolidation_bought_back');
+  return left > 0 ? left : 0;
+}
+
+/// Admin can refund the reserve for a loss, or release it to FARM, once the
+/// round has closed and while some reserve is left.
+bool adminCanSettleReserve(Map<dynamic, dynamic> p) =>
+    '${p['consolidation_fee_at'] ?? ''}'.isNotEmpty &&
+    ['funded', 'closed'].contains('${p['status']}') &&
+    consolidationReserveLeft(p) > 0.005;

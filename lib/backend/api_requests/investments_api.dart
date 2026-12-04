@@ -66,6 +66,13 @@ class InvestmentsApi {
   /// Drafts only. The server rejects anything that has left draft.
   static Future<void> discardProject(String id) =>
       _call('DELETE', '/business/projects/$id');
+  /// Clears every draft of my business. Drafts with funds, investments or a
+  /// token record are skipped by the server and reported back.
+  static Future<Map<String, dynamic>> clearDrafts() async =>
+      _d(await _call('DELETE', '/business/projects/drafts'));
+  /// Copies a project (e.g. a rejected one) into a new draft.
+  static Future<Map<String, dynamic>> duplicateProject(String id) async =>
+      _d(await _call('POST', '/business/projects/$id/duplicate'));
   static Future<Map<String, dynamic>> postUpdate(String id, String title, String body) async =>
       _d(await _call('POST', '/business/projects/$id/updates', {'title': title, 'body': body}));
   // Phase 5: Algorand tokenization (backend decides everything; disabled until configured)
