@@ -1,3 +1,4 @@
+import '/pages/business_intelligence/business_intelligence_page.dart';
 import '/components/farm_coin_icon.dart';
 import 'package:flutter/material.dart';
 import '/backend/api_requests/business_ops_api.dart';
@@ -43,6 +44,7 @@ class _BusinessHubState extends State<BusinessHub> {
       ('payouts:read', Icons.north_east_rounded, 'Payouts', () => const PayoutsPage()),
       ('escrow:read', Icons.verified_user_outlined, 'Escrow', () => const BusinessEscrowsPage()),
       ('analytics:read', Icons.insights_outlined, 'Analytics', () => const AnalyticsPage()),
+      ('analytics:read', Icons.query_stats_rounded, 'Business Intelligence', () => const BusinessIntelligencePage(scope: BiScope.business)),
       ('team:read', Icons.groups_outlined, 'Team', () => const TeamPage()),
       ('profile:read', Icons.storefront_outlined, 'Business profile', () => const BusinessProfilePage()),
       ('developers:read', Icons.code_rounded, 'Developer API', () => const DeveloperHomePage()),

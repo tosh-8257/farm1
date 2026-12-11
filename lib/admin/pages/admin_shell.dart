@@ -18,6 +18,7 @@ import 'business_review_page.dart';
 import 'payouts_page.dart';
 import 'travel_review_page.dart';
 import 'monitoring_pages.dart';
+import 'commerce_admin_page.dart';
 import '../services/admin_api_service.dart';
 import '/services/auth/auth_service.dart';
 import '/core/localization/app_locale_service.dart';
@@ -105,6 +106,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     _NavItem(icon: Icons.agriculture_rounded, label: 'Projects'),
     _NavItem(icon: Icons.token_rounded, label: 'Tokenization'),
     _NavItem(icon: Icons.monitor_heart_rounded, label: 'Payments monitor'),
+    _NavItem(icon: Icons.local_shipping_rounded, label: 'Commerce and Cargo'),
   ];
 
   void _goToDashboard() {
@@ -130,6 +132,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         ProjectsReviewPage(onGoBack: _goToDashboard),
         TokenizationReviewPage(onGoBack: _goToDashboard),
         PaymentsMonitorPage(onGoBack: _goToDashboard),
+        CommerceAdminPage(onGoBack: _goToDashboard),
       ];
 
   Widget _buildCurrentPage() {

@@ -17,10 +17,69 @@ String _key() {
   return List.generate(24, (_) => r.nextInt(36).toRadixString(36)).join();
 }
 
-/// Entry points that stay hidden until the matching backend phase answers.
+/// One module inside Commerce and Cargo (Dropshipping, Supplier Management,
+/// Store Integrations, Logistics, Financial Operations, or QR Collection).
+class CommerceModule {
+  const CommerceModule(this.title, this.tiles);
+  final String title;
+  final List<(String, IconData, Widget Function())> tiles;
+}
+
+/// Commerce and Cargo information architecture. Pure, so tests can check
+/// which modules appear for which server flags. [qrCollection] puts the
+/// Merchant Portal QR collection screen first; its backend is unchanged.
+List<CommerceModule> commerceModules(
+  EcosystemFlags flags, {
+  Widget Function()? qrCollection,
+}) {
+  final modules = <CommerceModule>[
+    if (qrCollection != null)
+      CommerceModule('QR Collection', [
+        ('QR collection', Icons.qr_code_2_rounded, qrCollection),
+      ]),
+    CommerceModule('Dropshipping', [
+      if (flags.dropship || flags.catalogue || flags.orders)
+        (
+          'Catalogue and orders',
+          Icons.storefront_outlined,
+          () => DropshipPage(catalogue: flags.catalogue, orders: flags.orders),
+        ),
+      if (flags.orders || flags.dropship)
+        ('Sales and commission', Icons.insights_outlined, () => const DropshipSalesPage()),
+    ]),
+    CommerceModule('Supplier Management', [
+      if (flags.dropship) ('Supplier', Icons.inventory_2_outlined, () => const SupplierPage()),
+    ]),
+    CommerceModule('Store Integrations', [
+      if (flags.stores) ('Store connections', Icons.shopping_bag_outlined, () => StoreConnectionsPage(flags: flags)),
+    ]),
+    CommerceModule('Logistics', [
+      if (flags.cargo || flags.cargoList)
+        (
+          'FARM Cargo',
+          Icons.local_shipping_outlined,
+          () => CargoPage(history: flags.cargoList, addresses: flags.cargoList),
+        ),
+      if (flags.partnerPortal || flags.partnerApply)
+        ('Partner portal', Icons.work_outline, () => PartnerPortalPage()),
+      if (flags.dispatch || flags.partnerApply)
+        ('Delivery partner', Icons.badge_outlined, () => PartnerPage(apply: flags.partnerApply)),
+      if (flags.cargoAdmin) ('Cargo rates', Icons.tune, () => const CargoAdminPage()),
+    ]),
+    CommerceModule('Financial Operations', [
+      if (flags.settlement) ('Settlements', Icons.account_balance_outlined, () => const SettlementPage()),
+    ]),
+  ];
+  return modules.where((m) => m.tiles.isNotEmpty).toList();
+}
+
+/// Commerce and Cargo, grouped by module. Server-gated tiles stay hidden until
+/// the matching backend phase answers. QR collection (Merchant Portal) always
+/// shows when passed in.
 class EcosystemTools extends StatefulWidget {
-  const EcosystemTools({super.key, this.preview});
+  const EcosystemTools({super.key, this.preview, this.qrCollection});
   final EcosystemFlags? preview;
+  final Widget Function()? qrCollection;
 
   @override
   State<EcosystemTools> createState() => _EcosystemToolsState();
@@ -45,39 +104,28 @@ class _EcosystemToolsState extends State<EcosystemTools> {
 
   @override
   Widget build(BuildContext context) {
-    final flags = _flags;
-    if (flags == null || !flags.any) return const SizedBox.shrink();
-    final tiles = <(String, IconData, Widget)>[
-      if (flags.dropship || flags.catalogue || flags.orders)
-        (
-          'Dropshipping',
-          Icons.storefront_outlined,
-          DropshipPage(catalogue: flags.catalogue, orders: flags.orders),
-        ),
-      if (flags.orders || flags.dropship) ('Dropshipping sales', Icons.insights_outlined, const DropshipSalesPage()),
-      if (flags.dropship) ('Supplier', Icons.inventory_2_outlined, const SupplierPage()),
-      if (flags.stores) ('Store connections', Icons.shopping_bag_outlined, StoreConnectionsPage(flags: flags)),
-      if (flags.cargo || flags.cargoList)
-        ('FARM Cargo', Icons.local_shipping_outlined, CargoPage(history: flags.cargoList, addresses: flags.cargoList)),
-      if (flags.partnerPortal || flags.partnerApply)
-        ('Partner portal', Icons.work_outline, PartnerPortalPage()),
-      if (flags.dispatch || flags.partnerApply) ('Delivery partner', Icons.badge_outlined, PartnerPage(apply: flags.partnerApply)),
-      if (flags.cargoAdmin) ('Cargo rates', Icons.tune, const CargoAdminPage()),
-      if (flags.settlement) ('Settlements', Icons.account_balance_outlined, const SettlementPage()),
-    ];
+    final flags = _flags ?? EcosystemFlags.hidden;
+    final modules = commerceModules(flags, qrCollection: widget.qrCollection);
+    if (modules.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Commerce and cargo', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
-        const SizedBox(height: 10),
-        BizToolGrid(tiles: [
-          for (final tile in tiles)
-            BizToolTile(
-              icon: tile.$2,
-              label: tile.$1,
-              onTap: () => pushPage(context, tile.$3),
-            ),
-        ]),
+        Text('Commerce and Cargo',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fgColor(context))),
+        for (final m in modules) ...[
+          const SizedBox(height: 12),
+          Text(m.title,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mutedColor(context))),
+          const SizedBox(height: 8),
+          BizToolGrid(tiles: [
+            for (final tile in m.tiles)
+              BizToolTile(
+                icon: tile.$2,
+                label: tile.$1,
+                onTap: () => pushPage(context, tile.$3()),
+              ),
+          ]),
+        ],
       ]),
     );
   }
