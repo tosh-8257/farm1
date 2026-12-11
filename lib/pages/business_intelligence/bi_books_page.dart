@@ -18,7 +18,15 @@ const biEntryKinds = <String, String>{
   'loan_repayment': 'Loan repayment',
   'capital': 'Owner put money in',
   'draw': 'Owner took money out',
+  'customer_refund': 'Refund to a customer',
+  'supplier_refund': 'Refund from a supplier',
+  'transfer': 'Move money (cash ↔ bank ↔ wallet)',
+  'farm_income': 'FΛЯM sale (automatic)',
 };
+
+/// Kinds a person can add by hand (FΛЯM sales are posted automatically).
+List<MapEntry<String, String>> get biManualKinds =>
+    biEntryKinds.entries.where((e) => e.key != 'farm_income').toList();
 
 const biMethods = <String, String>{'cash': 'Cash', 'bank': 'Bank', 'wallet': 'FΛЯM wallet'};
 
@@ -54,14 +62,30 @@ class _BiBooksPageState extends State<BiBooksPage> {
   Future<Map<String, dynamic>> _load() async {
     Future<dynamic> g(String p) async =>
         (await ApiService.request(method: 'GET', path: biBooksPath(widget.scope, p)))['data'];
+    // Post completed FΛЯM sales into the books first (idempotent on the server).
+    try {
+      await ApiService.request(method: 'POST', path: biBooksPath(widget.scope, 'sync'), body: const {});
+    } catch (_) {}
     final r = await Future.wait([
       g('balance-sheet'),
       g('cash-flow'),
       g('monthly'),
       g('entries'),
       g('accounts'),
+      g('receivables'),
+      g('payables'),
+      g('tax-summary'),
     ]);
-    return {'bs': r[0], 'cf': r[1], 'monthly': r[2], 'entries': r[3], 'accounts': r[4]};
+    return {
+      'bs': r[0],
+      'cf': r[1],
+      'monthly': r[2],
+      'entries': r[3],
+      'accounts': r[4],
+      'ar': r[5],
+      'ap': r[6],
+      'tax': r[7],
+    };
   }
 
   Future<void> _add(List<Map<String, dynamic>> accounts) async {
@@ -160,6 +184,30 @@ class _BooksBody extends StatelessWidget {
         ]),
       ),
       const SizedBox(height: 12),
+      BizCard(
+        key: const Key('books-ar-ap'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Money owed', style: bold),
+          const SizedBox(height: 8),
+          KeyValue('Customers owe you', money(_m('ar')['total'])),
+          for (final r in _l(_m('ar')['rows'])) KeyValue('  ${r['counterparty']}', money(r['open'])),
+          KeyValue('You owe suppliers', money(_m('ap')['total'])),
+          for (final r in _l(_m('ap')['rows'])) KeyValue('  ${r['counterparty']}', money(r['open'])),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      BizCard(
+        key: const Key('books-tax'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Tax summary (this month)', style: bold),
+          const SizedBox(height: 8),
+          KeyValue('Sales incl. VAT', money(_m('tax')['sales_incl_vat'])),
+          KeyValue('VAT (${_m('tax')['vat_rate_pct'] ?? 0}%)', money(_m('tax')['output_vat'])),
+          KeyValue('Taxes paid', money(_m('tax')['taxes_paid'])),
+          if (_m('tax')['note'] != null) Text('${_m('tax')['note']}', style: muted),
+        ]),
+      ),
+      const SizedBox(height: 12),
       Text('Recent records', style: bold),
       const SizedBox(height: 4),
       Text('Download a CSV from /business-intelligence/books/export.csv.', style: muted),
@@ -194,6 +242,8 @@ class BiEntrySheet extends StatefulWidget {
 class _BiEntrySheetState extends State<BiEntrySheet> {
   String _kind = 'income';
   String _method = 'cash';
+  String _toMethod = 'bank';
+  final _party = TextEditingController();
   String? _category;
   final _amount = TextEditingController();
   final _memo = TextEditingController();
@@ -205,6 +255,7 @@ class _BiEntrySheetState extends State<BiEntrySheet> {
   void dispose() {
     _amount.dispose();
     _memo.dispose();
+    _party.dispose();
     super.dispose();
   }
 
@@ -226,6 +277,8 @@ class _BiEntrySheetState extends State<BiEntrySheet> {
           'kind': _kind,
           'amount': amt,
           if (biNeedsMethod(_kind)) 'method': _method,
+          if (_kind == 'transfer') 'to_method': _toMethod,
+          if (_party.text.trim().isNotEmpty) 'counterparty': _party.text.trim(),
           if (_category != null && biCategoryType(_kind) != null) 'category': _category,
           if (_memo.text.trim().isNotEmpty) 'memo': _memo.text.trim(),
           'idempotency_key': _key,
@@ -251,7 +304,7 @@ class _BiEntrySheetState extends State<BiEntrySheet> {
         DropdownButtonFormField<String>(
           initialValue: _kind,
           decoration: const InputDecoration(labelText: 'Type'),
-          items: [for (final e in biEntryKinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+          items: [for (final e in biManualKinds) DropdownMenuItem(value: e.key, child: Text(e.value))],
           onChanged: (v) => setState(() {
             _kind = v ?? 'income';
             _category = null;
@@ -271,10 +324,19 @@ class _BiEntrySheetState extends State<BiEntrySheet> {
         if (biNeedsMethod(_kind))
           DropdownButtonFormField<String>(
             initialValue: _method,
-            decoration: const InputDecoration(labelText: 'Paid by'),
+            decoration: InputDecoration(labelText: _kind == 'transfer' ? 'From' : 'Paid by'),
             items: [for (final e in biMethods.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
             onChanged: (v) => setState(() => _method = v ?? 'cash'),
           ),
+        if (_kind == 'transfer')
+          DropdownButtonFormField<String>(
+            initialValue: _toMethod,
+            decoration: const InputDecoration(labelText: 'To'),
+            items: [for (final e in biMethods.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+            onChanged: (v) => setState(() => _toMethod = v ?? 'bank'),
+          ),
+        if (const {'invoice', 'invoice_payment', 'bill', 'bill_payment'}.contains(_kind))
+          TextField(controller: _party, decoration: const InputDecoration(labelText: 'Customer or supplier name')),
         TextField(
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
