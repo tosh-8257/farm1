@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '/app_state.dart';
@@ -27,6 +29,9 @@ class BiometricSession {
   /// timeout, server error). The unlock screen keeps the user on unlock.
   static bool lastFailureWasTransient = false;
 
+  /// Remaining access-token life that lets unlock skip the refresh call.
+  static Duration fastPathMargin = const Duration(minutes: 2);
+
   static Future<bool> renewStoredSession() async {
     final state = FFAppState();
     lastFailureWasTransient = false;
@@ -36,6 +41,22 @@ class BiometricSession {
       return false;
     }
 
+    // Fast path: the access token is still good for a while, so unlock
+    // needs no network round trip. Renewal continues in the background and
+    // never signs the user out (endSession: false).
+    if (!state.needsBiometricReauth &&
+        accessTokenValidFor(state.accessToken, fastPathMargin)) {
+      state.isLoggedIn = true;
+      debugPrint('[BiometricSession] Access token still valid; unlocked without a network call.');
+      unawaited(
+        RefreshManager()
+            .refreshIfNeeded(endSession: false)
+            .catchError((Object _) => false),
+      );
+      return true;
+    }
+
+    final sw = Stopwatch()..start();
     for (var attempt = 0; attempt <= retryDelays.length; attempt++) {
       var refreshed = false;
       try {
@@ -50,6 +71,7 @@ class BiometricSession {
       if (refreshed && accessTokenIsLive(state.accessToken)) {
         state.isLoggedIn = true;
         state.needsBiometricReauth = false;
+        debugPrint('[BiometricSession] Renewed in ${sw.elapsedMilliseconds} ms (attempt ${attempt + 1}).');
         return true;
       }
       // The server rejected this refresh token outright. Retrying the same

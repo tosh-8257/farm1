@@ -18,6 +18,7 @@ class RefreshManager {
   RefreshManager._internal();
 
   static const int _expiryThresholdSeconds = 5 * 60;
+  static Duration refreshTimeout = const Duration(seconds: 45);
   http.Client _client = http.Client();
   static const int _initialBackoffSeconds = 1;
   static const int _maxBackoffSeconds = 30;
@@ -123,7 +124,10 @@ class RefreshManager {
               if (deviceId != null) 'device_id': deviceId,
             }),
           )
-          .timeout(const Duration(seconds: 10));
+          // A sleeping Render instance needs about a minute to answer. A 10 s
+          // timeout abandoned the request and started over, so a cold start
+          // cost several timeouts plus retry delays. Wait longer instead.
+          .timeout(refreshTimeout);
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = response.body.isNotEmpty
@@ -156,33 +160,44 @@ class RefreshManager {
         // biometric user. A write that still fails after retries is logged,
         // but the refresh itself succeeded and must not be reported as a
         // failure (that used to bounce the unlock screen to SMS login).
-        try {
-          await SecureStorageService.writeRefreshToken(effectiveRefreshToken);
-          await SecureStorageService.writeAccessToken(newAccessToken);
-        } catch (e) {
-          debugPrint('[RefreshManager] Could not persist rotated tokens: $e');
+        // The secure-storage writes and the role session save are
+        // independent, so they run together instead of one after another
+        // (each keystore write is a slow platform-channel call on Android).
+        Future<void> persistTokens() async {
+          try {
+            await Future.wait([
+              SecureStorageService.writeRefreshToken(effectiveRefreshToken),
+              SecureStorageService.writeAccessToken(newAccessToken),
+            ]);
+          } catch (e) {
+            debugPrint('[RefreshManager] Could not persist rotated tokens: $e');
+          }
         }
 
         // Persist refreshed tokens into role-specific session store so that
         // admin/superadmin sessions and other persisted sessions are kept
         // in sync with the in-memory token state.
-        try {
-          var role = FFAppState().role.trim();
-          if (role.isEmpty) {
-            role = (await AuthSessionStore.readActiveRole() ?? '').trim();
-            if (role.isNotEmpty) FFAppState().role = role;
+        Future<void> persistRoleSession() async {
+          try {
+            var role = FFAppState().role.trim();
+            if (role.isEmpty) {
+              role = (await AuthSessionStore.readActiveRole() ?? '').trim();
+              if (role.isNotEmpty) FFAppState().role = role;
+            }
+            if (role.isNotEmpty) {
+              await AuthSessionStore.saveRoleSession(
+                role: role,
+                accessToken: newAccessToken,
+                refreshToken: effectiveRefreshToken,
+                userId: FFAppState().userId,
+              );
+            }
+          } catch (e) {
+            debugPrint('[RefreshManager] Failed to persist refreshed tokens: $e');
           }
-          if (role.isNotEmpty) {
-            await AuthSessionStore.saveRoleSession(
-              role: role,
-              accessToken: newAccessToken,
-              refreshToken: effectiveRefreshToken,
-              userId: FFAppState().userId,
-            );
-          }
-        } catch (e) {
-          debugPrint('[RefreshManager] Failed to persist refreshed tokens: $e');
         }
+
+        await Future.wait([persistTokens(), persistRoleSession()]);
 
         if (!accessTokenIsLive(newAccessToken)) {
           debugPrint(
