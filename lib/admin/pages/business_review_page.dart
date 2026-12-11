@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '/backend/api_requests/business_ops_api.dart';
@@ -122,7 +123,7 @@ class _BusinessReviewPageState extends State<BusinessReviewPage> {
             },
             child: Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black12)),
+              decoration: glassify(context, BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black12))),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -192,7 +193,7 @@ class _DetailState extends State<_BusinessReviewDetail> {
   Widget _section(String title, List<Widget> children) => Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black12)),
+        decoration: glassify(context, BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black12))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.black)),
           const SizedBox(height: 8),

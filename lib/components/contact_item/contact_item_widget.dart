@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -67,10 +68,10 @@ class _ContactItemWidgetState extends State<ContactItemWidget> {
                   Container(
                     width: 48.0,
                     height: 48.0,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: FlutterFlowTheme.of(context).secondaryBackground,
                       shape: BoxShape.circle,
-                    ),
+                    )),
                     alignment: const AlignmentDirectional(0.0, 0.0),
                     child: Text(
                       valueOrDefault<String>(
@@ -180,10 +181,10 @@ class _ContactItemWidgetState extends State<ContactItemWidget> {
           ),
           Container(
             height: 1.0,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: FlutterFlowTheme.of(context).alternate,
               shape: BoxShape.rectangle,
-            ),
+            )),
           ),
         ],
       ),

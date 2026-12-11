@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import 'scan_overlay_corner_model.dart';
 export 'scan_overlay_corner_model.dart';
@@ -46,14 +47,14 @@ class _ScanOverlayCornerWidgetState extends State<ScanOverlayCornerWidget> {
     return Container(
       width: 120.0,
       height: 120.0,
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         borderRadius: BorderRadius.circular(widget.radius),
         color: Colors.transparent,
         border: Border(
           top: BorderSide(color: widget.border_side, width: 6.0),
           left: BorderSide(color: widget.border_side, width: 6.0),
         ),
-      ),
+      )),
     );
   }
 }

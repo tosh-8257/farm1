@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,7 +52,7 @@ class _QuickAction3WidgetState extends State<QuickAction3Widget> {
         Container(
           width: 64.0,
           height: 64.0,
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: FlutterFlowTheme.of(context).secondaryBackground,
             borderRadius: BorderRadius.circular(20.0),
             shape: BoxShape.rectangle,
@@ -59,7 +60,7 @@ class _QuickAction3WidgetState extends State<QuickAction3Widget> {
               color: FlutterFlowTheme.of(context).alternate,
               width: 1.0,
             ),
-          ),
+          )),
           alignment: const AlignmentDirectional(0.0, 0.0),
           child: widget.icon!,
         ),

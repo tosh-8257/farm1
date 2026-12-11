@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:farm/core/glass.dart';
 
 import '/backend/services/api_service.dart';
 import '/backend/api_requests/fees_api.dart';
@@ -739,7 +740,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                         if (suggestionUsers.isNotEmpty)
                           Container(
                             margin: const EdgeInsets.only(top: 12),
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               borderRadius: BorderRadius.circular(18),
                               color: FlutterFlowTheme.of(context)
                                   .secondaryBackground,
@@ -748,7 +749,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                                     .secondaryText
                                     .withAlpha(41),
                               ),
-                            ),
+                            )),
                             child: Column(
                               children: suggestionUsers.map((u) {
                                 final user = u is Map
@@ -812,11 +813,11 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                     if (amount > 0)
                       Container(
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color: context.surface,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: context.borderColor),
-                        ),
+                        )),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1129,7 +1130,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
         padding: const EdgeInsets.symmetric(
           horizontal: 14,
         ),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: isSelected
               ? FlutterFlowTheme.of(context).primaryText
               : FlutterFlowTheme.of(context).secondaryBackground,
@@ -1137,7 +1138,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
           border: Border.all(
             color: FlutterFlowTheme.of(context).alternate,
           ),
-        ),
+        )),
         alignment: Alignment.center,
         child: Text(
           label,
@@ -1281,10 +1282,10 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(context).primaryText,
                             borderRadius: BorderRadius.circular(20),
-                          ),
+                          )),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

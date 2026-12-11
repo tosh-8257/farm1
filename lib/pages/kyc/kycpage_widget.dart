@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:didit_sdk/sdk_flutter.dart';
 import 'package:flutter/material.dart';
@@ -258,11 +259,11 @@ class _KycpageWidgetState extends State<KycpageWidget> {
     }
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: theme.secondaryBackground,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color),
-      ),
+      )),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -335,10 +336,10 @@ class _KycpageWidgetState extends State<KycpageWidget> {
               ),
               Container(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: theme.secondaryBackground,
                   borderRadius: BorderRadius.circular(24),
-                ),
+                )),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -379,11 +380,11 @@ class _KycpageWidgetState extends State<KycpageWidget> {
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: theme.error.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: theme.error),
-                  ),
+                  )),
                   child: Row(
                     children: [
                       Icon(Icons.warning_amber_rounded, color: theme.error),

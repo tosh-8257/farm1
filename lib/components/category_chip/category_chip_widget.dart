@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -45,7 +46,7 @@ class _CategoryChipWidgetState extends State<CategoryChipWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: widget.selected
             ? FlutterFlowTheme.of(context).primary
             : FlutterFlowTheme.of(context).secondaryBackground,
@@ -57,7 +58,7 @@ class _CategoryChipWidgetState extends State<CategoryChipWidget> {
               : FlutterFlowTheme.of(context).alternate,
           width: widget.selected ? 1.0 : 1.0,
         ),
-      ),
+      )),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(24.0, 8.0, 24.0, 8.0),
         child: Container(

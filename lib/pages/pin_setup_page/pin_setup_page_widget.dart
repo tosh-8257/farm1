@@ -1,5 +1,6 @@
 
 import '/components/pin_digit_box_widget.dart';
+import 'package:farm/core/glass.dart';
 import '/components/security_note_widget.dart';
 
 
@@ -194,11 +195,11 @@ class _PinSetupPageWidgetState
       child: Container(
         width: 70,
         height: 70,
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: context.background,
           borderRadius:
               BorderRadius.circular(18),
-        ),
+        )),
         alignment: Alignment.center,
         child: Text(
           number,
@@ -218,11 +219,11 @@ class _PinSetupPageWidgetState
       child: Container(
         width: 70,
         height: 70,
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: context.isDarkMode ? context.background : Colors.black,
           borderRadius:
               BorderRadius.circular(18),
-        ),
+        )),
         child: Icon(
           Icons.backspace_outlined,
           color: Colors.white,
@@ -287,13 +288,13 @@ class _PinSetupPageWidgetState
                 Container(
                   width: context.responsiveValue(80),
                   height: context.responsiveValue(80),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: context.background,
                     borderRadius:
                         BorderRadius.circular(
                       24,
                     ),
-                  ),
+                  )),
                   child: Icon(
                     Icons.lock_outline,
                     color: context.onSurface,

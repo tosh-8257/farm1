@@ -1,4 +1,5 @@
 import '/components/tap_pay_entry.dart';
+import 'package:farm/core/glass.dart';
 import '/backend/api_requests/fees_api.dart';
 import '/components/fee_line.dart';
 import '/backend/services/api_service.dart';
@@ -1190,10 +1191,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: FlutterFlowTheme.of(context).secondaryBackground,
-        ),
+        )),
         child: Row(
           children: [
             if (_selectedTransactions.isNotEmpty)
@@ -1210,10 +1211,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
             Container(
               width: 52,
               height: 52,
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 shape: BoxShape.circle,
                 color: outgoing ? Colors.red.shade100 : Colors.green.shade100,
-              ),
+              )),
               child: Icon(
                 outgoing ? Icons.arrow_upward : Icons.arrow_downward,
                 color: outgoing ? Colors.red : Colors.green,
@@ -1279,11 +1280,11 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: FlutterFlowTheme.of(context).secondaryBackground,
           border: Border.all(color: Colors.orange.shade100),
-        ),
+        )),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1304,10 +1305,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                 Container(
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.orange.shade100,
-                  ),
+                  )),
                   child: Icon(
                     Icons.call_received,
                     color: Colors.orange.shade700,
@@ -1419,11 +1420,11 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: FlutterFlowTheme.of(context).secondaryBackground,
           border: Border.all(color: statusColor.withValues(alpha: 0.28)),
-        ),
+        )),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1432,10 +1433,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                 Container(
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     shape: BoxShape.circle,
                     color: statusColor.withValues(alpha: 0.14),
-                  ),
+                  )),
                   child: Icon(
                     Icons.call_made,
                     color: statusColor,
@@ -1486,10 +1487,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(999),
-                  ),
+                  )),
                   child: Text(
                     statusLabel,
                     style: TextStyle(
@@ -1597,12 +1598,12 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                   Container(
                     width: 56,
                     height: 56,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       shape: BoxShape.circle,
                       color: incoming
                           ? Colors.orange.shade100
                           : Colors.blue.shade100,
-                    ),
+                    )),
                     child: Icon(
                       incoming ? Icons.call_received : Icons.call_made,
                       color: incoming
@@ -1647,10 +1648,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(999),
-                    ),
+                    )),
                     child: Text(
                       status.toUpperCase(),
                       style: const TextStyle(
@@ -1663,10 +1664,10 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
               if (description.isNotEmpty)
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: theme.secondaryBackground,
                     borderRadius: BorderRadius.circular(16),
-                  ),
+                  )),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1874,7 +1875,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(28),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     borderRadius: BorderRadius.circular(
                                       28,
                                     ),
@@ -1891,7 +1892,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                         offset: const Offset(0, 8),
                                       ),
                                     ],
-                                  ),
+                                  )),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -1940,7 +1941,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                           padding: const EdgeInsets.all(
                                             18,
                                           ),
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             borderRadius: BorderRadius.circular(
                                               18,
                                             ),
@@ -1959,7 +1960,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                                 offset: const Offset(0, 6),
                                               ),
                                             ],
-                                          ),
+                                          )),
                                           child: Center(
                                             child: Text(
                                               'Send',
@@ -1990,7 +1991,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                           padding: const EdgeInsets.all(
                                             18,
                                           ),
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             borderRadius: BorderRadius.circular(
                                               18,
                                             ),
@@ -2009,7 +2010,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                                 offset: const Offset(0, 6),
                                               ),
                                             ],
-                                          ),
+                                          )),
                                           child: Center(
                                             child: Text(
                                               'Receive',
@@ -2074,7 +2075,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                           margin: const EdgeInsets.only(
                                             top: 12,
                                           ),
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             borderRadius: BorderRadius.circular(
                                               18,
                                             ),
@@ -2086,7 +2087,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                                       .secondaryText
                                                       .withAlpha(41),
                                             ),
-                                          ),
+                                          )),
                                           child: Column(
                                             children: userSuggestions
                                                 .map(
@@ -2235,13 +2236,13 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                       ),
                                       Container(
                                         padding: const EdgeInsets.all(24),
-                                        decoration: BoxDecoration(
+                                        decoration: glassify(context, BoxDecoration(
                                           borderRadius: BorderRadius.circular(
                                             24,
                                           ),
                                           color: FlutterFlowTheme.of(context)
                                               .secondaryBackground,
-                                        ),
+                                        )),
                                         child: Column(
                                           children: [
                                             buildInfoRow(
@@ -2298,7 +2299,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                 else
                                   Container(
                                     padding: const EdgeInsets.all(24),
-                                    decoration: BoxDecoration(
+                                    decoration: glassify(context, BoxDecoration(
                                       borderRadius: BorderRadius.circular(
                                         28,
                                       ),
@@ -2316,7 +2317,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                           offset: const Offset(0, 8),
                                         ),
                                       ],
-                                    ),
+                                    )),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
@@ -2374,7 +2375,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                             margin: const EdgeInsets.only(
                                               top: 12,
                                             ),
-                                            decoration: BoxDecoration(
+                                            decoration: glassify(context, BoxDecoration(
                                               borderRadius:
                                                   BorderRadius.circular(
                                                 18,
@@ -2388,7 +2389,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                                                         .secondaryText
                                                         .withAlpha(41),
                                               ),
-                                            ),
+                                            )),
                                             child: Column(
                                               children: userSuggestions
                                                   .map(

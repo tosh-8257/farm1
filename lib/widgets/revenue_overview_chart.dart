@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class RevenueOverviewChart extends StatelessWidget {
@@ -34,7 +35,7 @@ class RevenueOverviewChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: accent.withValues(alpha: 0.2)),
@@ -45,7 +46,7 @@ class RevenueOverviewChart extends StatelessWidget {
             offset: const Offset(0, 8),
           ),
         ],
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -79,10 +80,10 @@ class RevenueOverviewChart extends StatelessWidget {
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(16),
-                ),
+                )),
                 child: Text(
                   '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
                   style: GoogleFonts.plusJakartaSans(

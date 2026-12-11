@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -72,11 +73,11 @@ class _ProfileInfoTileWidgetState extends State<ProfileInfoTileWidget> {
                   Container(
                     width: 40.0,
                     height: 40.0,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: FlutterFlowTheme.of(context).secondaryBackground,
                       borderRadius: BorderRadius.circular(14.0),
                       shape: BoxShape.rectangle,
-                    ),
+                    )),
                     alignment: const AlignmentDirectional(0.0, 0.0),
                     child: widget.icon!,
                   ),
@@ -157,10 +158,10 @@ class _ProfileInfoTileWidgetState extends State<ProfileInfoTileWidget> {
           ),
           Container(
             height: 1.0,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: FlutterFlowTheme.of(context).alternate,
               shape: BoxShape.rectangle,
-            ),
+            )),
           ),
         ],
       ),

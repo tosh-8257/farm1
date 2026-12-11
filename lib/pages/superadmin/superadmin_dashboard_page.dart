@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 import 'dart:convert' as convert;
 
 import 'package:flutter/material.dart';
@@ -412,11 +413,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
 
   Widget _buildSystemUsersCard(Color cardColor, Color accent, Color muted) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white10),
-      ),
+      )),
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,10 +652,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                         borderRadius: BorderRadius.circular(16),
                         child: Container(
                           padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: Colors.red.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
-                          ),
+                          )),
                           child: Icon(
                             Icons.logout_rounded,
                             color: Colors.red,
@@ -686,10 +687,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: Colors.blue.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(16),
-                    ),
+                    )),
                     child: Icon(
                       Icons.account_balance_wallet_rounded,
                       color: Colors.blue,
@@ -711,10 +712,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: Colors.red.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(16),
-                      ),
+                      )),
                       child: Icon(
                         Icons.logout_rounded,
                         color: Colors.red,
@@ -738,11 +739,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white10),
-          ),
+          )),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -773,11 +774,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
   Widget _buildAddAdminSection(
       Map<String, dynamic> data, Color cardColor, Color accent, Color muted) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white10),
-      ),
+      )),
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,10 +811,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
               ),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
-                ),
+                )),
                 child: Icon(
                   Icons.admin_panel_settings_rounded,
                   color: accent,
@@ -1008,7 +1009,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white10),
@@ -1019,7 +1020,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
               offset: const Offset(0, 8),
             ),
           ],
-        ),
+        )),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1039,10 +1040,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                 ),
                 Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
-                  ),
+                  )),
                   child: Icon(Icons.trending_up, size: 14, color: accent),
                 ),
               ],
@@ -1106,7 +1107,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
           },
           child: Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: cardColor,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white10),
@@ -1117,7 +1118,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                   offset: const Offset(0, 8),
                 ),
               ],
-            ),
+            )),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1167,10 +1168,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                 ),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(16),
-                  ),
+                  )),
                   child: Icon(
                     Icons.account_balance_wallet_rounded,
                     color: accent,
@@ -1229,11 +1230,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
     final checkedAt = DateTime.tryParse('${rawChecked ?? ''}')?.toLocal();
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white24),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1251,11 +1252,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: overallColor.withValues(alpha: 0.15),
                   border: Border.all(color: overallColor.withValues(alpha: 0.6)),
                   borderRadius: BorderRadius.circular(12),
-                ),
+                )),
                 child: Text(
                   overall,
                   style: GoogleFonts.plusJakartaSans(
@@ -1318,10 +1319,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: statusColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
-          ),
+          )),
           child: Text(
             status,
             style: GoogleFonts.plusJakartaSans(
@@ -1340,11 +1341,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white12),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1558,11 +1559,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white12),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1750,11 +1751,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white10),
-        ),
+        )),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -1762,10 +1763,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                  ),
+                  )),
                   child: Icon(icon, color: accent, size: 18),
                 ),
                 const SizedBox(width: 12),
@@ -1781,10 +1782,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
-              ),
+              )),
               child: Text(
                 count,
                 style: GoogleFonts.plusJakartaSans(
@@ -1817,11 +1818,11 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
         ),
         const SizedBox(height: 14),
         Container(
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white10),
-          ),
+          )),
           child: activities.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(24),
@@ -1881,10 +1882,10 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
+                              decoration: glassify(context, BoxDecoration(
                                 color: Colors.white10,
                                 borderRadius: BorderRadius.circular(8),
-                              ),
+                              )),
                               child: Text(
                                 activity?['type'] ?? '',
                                 style: GoogleFonts.plusJakartaSans(

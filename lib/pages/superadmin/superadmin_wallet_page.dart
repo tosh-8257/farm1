@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -610,11 +611,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: cardColor,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white10),
-                  ),
+                  )),
                   child: Text(
                     'No withdrawal history available',
                     style: GoogleFonts.plusJakartaSans(color: Colors.white54),
@@ -641,11 +642,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: cardColor,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Colors.white10),
-                      ),
+                      )),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -682,12 +683,12 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: isComplete
                                       ? Colors.green.withValues(alpha: 0.15)
                                       : Colors.orange.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12),
-                                ),
+                                )),
                                 child: Text(
                                   status.toUpperCase(),
                                   style: GoogleFonts.plusJakartaSans(
@@ -718,7 +719,7 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
       Color accent, Color cardColor, Color muted) {
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         gradient: LinearGradient(
           colors: [
             accent.withValues(alpha: 0.1),
@@ -729,7 +730,7 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: accent.withValues(alpha: 0.3)),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -788,11 +789,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
       Color accent, Color cardColor, Color muted) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white10),
-      ),
+      )),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -819,10 +820,10 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
           ),
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
-            ),
+            )),
             child: Icon(Icons.account_balance_wallet_rounded,
                 color: accent, size: 24),
           ),
@@ -857,13 +858,13 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: isSelected ? accent : cardColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected ? accent : Colors.white10,
                   ),
-                ),
+                )),
                 child: Row(
                   children: [
                     Icon(
@@ -893,11 +894,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
   Widget _buildWithdrawalForm(Color accent, Color cardColor, Color muted) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white10),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -911,11 +912,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
             const SizedBox(height: 14),
           ] else if (_selectedWithdrawalMethod == 'BANK_TRANSFER') ...[
             Container(
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 border: Border.all(color: Colors.white10),
                 borderRadius: BorderRadius.circular(14),
                 color: cardColor,
-              ),
+              )),
               child: DropdownButton<String>(
                 value: _selectedBank,
                 hint: Padding(
@@ -950,11 +951,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
             const SizedBox(height: 14),
           ] else if (_selectedWithdrawalMethod == 'CRYPTO') ...[
             Container(
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 border: Border.all(color: Colors.white10),
                 borderRadius: BorderRadius.circular(14),
                 color: cardColor,
-              ),
+              )),
               child: DropdownButton<String>(
                 value: _selectedCryptoAsset,
                 isExpanded: true,
@@ -982,11 +983,11 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
             ),
             const SizedBox(height: 14),
             Container(
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 border: Border.all(color: Colors.white10),
                 borderRadius: BorderRadius.circular(14),
                 color: cardColor,
-              ),
+              )),
               child: DropdownButton<String>(
                 value: _selectedCryptoNetwork,
                 hint: Padding(

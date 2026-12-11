@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:farm/core/glass.dart';
 import '/core/app_config.dart';
 import '/core/african_phone_countries.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -637,14 +638,14 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 14),
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: FlutterFlowTheme.of(context)
                                       .secondaryBackground,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                       color: FlutterFlowTheme.of(context)
                                           .alternate),
-                                ),
+                                )),
                                 child: Row(
                                   children: [
                                     Text(_selectedCountry['flag'] ?? ''),

@@ -63,11 +63,11 @@ class BusinessStatusBadge extends StatelessWidget {
     final fg = fgColor(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: filled ? fg : Colors.transparent,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: filled ? fg : mutedColor(context)),
-      ),
+      )),
       child: Text(
         BusinessStatus.label(status),
         style: TextStyle(

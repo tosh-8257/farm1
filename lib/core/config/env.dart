@@ -72,11 +72,9 @@ class Env {
   );
 
   static String get socketBaseUrl {
-    final backend = _trimSlash(_read(
-      'BACKEND_URL',
-      const String.fromEnvironment('BACKEND_URL'),
-      '',
-    ));
+    final backend = _trimSlash(
+      _read('BACKEND_URL', const String.fromEnvironment('BACKEND_URL'), ''),
+    );
     if (backend.isNotEmpty) return backend;
     return apiBaseUrl;
   }

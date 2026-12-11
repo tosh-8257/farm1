@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '/core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -125,9 +126,9 @@ class _UserManagementPageState extends State<UserManagementPage>
                 child: Container(
                   width: 40,
                   height: 4,
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                       color: AdminColors.border,
-                      borderRadius: BorderRadius.circular(2)),
+                      borderRadius: BorderRadius.circular(2))),
                 ),
               ),
               const SizedBox(height: 20),
@@ -267,12 +268,12 @@ class _UserManagementPageState extends State<UserManagementPage>
                     ),
                   ),
                   Container(
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: cardColor,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                           color: AdminColors.border),
-                    ),
+                    )),
                     padding: const EdgeInsets.all(12),
                     child: Icon(Icons.filter_list_rounded,
                         color: context.onSurface),
@@ -316,11 +317,11 @@ class _UserManagementPageState extends State<UserManagementPage>
 
   Widget _searchBar(Color cardColor) => Container(
         margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AdminColors.border),
-        ),
+        )),
         child: TextField(
           controller: _searchCtrl,
           style: TextStyle(color: context.onSurface),
@@ -456,11 +457,11 @@ class _UserManagementPageState extends State<UserManagementPage>
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AdminColors.border),
-          ),
+          )),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -506,12 +507,12 @@ class _UserManagementPageState extends State<UserManagementPage>
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AdminColors.border),
         boxShadow: AdminColors.shadow,
-      ),
+      )),
       child: ListTile(
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -565,11 +566,11 @@ class _UserManagementPageState extends State<UserManagementPage>
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: Colors.white,
                   border: Border.all(color: AdminColors.text),
                   borderRadius: BorderRadius.circular(14),
-                ),
+                )),
                 child: Text('View',
                     style: GoogleFonts.plusJakartaSans(
                         color: AdminColors.text,
@@ -588,11 +589,11 @@ class _UserManagementPageState extends State<UserManagementPage>
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 18),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AdminColors.border),
-      ),
+      )),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

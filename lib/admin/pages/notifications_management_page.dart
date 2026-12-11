@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '../../core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -123,11 +124,11 @@ class _NotificationsManagementPageState
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AdminColors.border),
-              ),
+              )),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -308,12 +309,12 @@ class _NotificationsManagementPageState
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: cardColor,
                       borderRadius: BorderRadius.circular(14),
                       border:
                           Border.all(color: AdminColors.border),
-                    ),
+                    )),
                     child: Row(children: [
                       Icon(Icons.article_rounded,
                           size: 18, color: AdminColors.textSecondary),

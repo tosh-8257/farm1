@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'pin_digit_box_model.dart';
@@ -43,7 +44,7 @@ class _PinDigitBoxWidgetState extends State<PinDigitBoxWidget> {
     return Container(
       width: 48.0,
       height: 56.0,
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: FlutterFlowTheme.of(context).secondaryBackground,
         borderRadius: BorderRadius.circular(20.0),
         shape: BoxShape.rectangle,
@@ -53,7 +54,7 @@ class _PinDigitBoxWidgetState extends State<PinDigitBoxWidget> {
               : FlutterFlowTheme.of(context).alternate,
           width: 1.5,
         ),
-      ),
+      )),
       alignment: const AlignmentDirectional(0.0, 0.0),
       child: Visibility(
         visible: valueOrDefault<bool>(
@@ -63,11 +64,11 @@ class _PinDigitBoxWidgetState extends State<PinDigitBoxWidget> {
         child: Container(
           width: 12.0,
           height: 12.0,
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: FlutterFlowTheme.of(context).primaryText,
             borderRadius: BorderRadius.circular(9999.0),
             shape: BoxShape.rectangle,
-          ),
+          )),
         ),
       ),
     );

@@ -8,6 +8,13 @@ import 'package:flutter/material.dart';
 const Color kBrandAccent = Color(0xFFD4AF37); // classic gold
 
 class AppTheme {
+  // Curved glass tokens (mirrors FarmGlass; kept here so ThemeData can be
+  // const and app_theme.dart has no import cycle).
+  static const _obsidian = Color(0xFF07070A);
+  static const _champagneEdge = Color(0x61E8D5A6); // champagne @ 38%
+  static const _pearlEdge = Color(0x8CC9AE6A);
+  static const _glassRadius = 24.0;
+
   // ── Accent (all derived from kBrandAccent) ─────────────────────────────
   /// Accent fill (buttons, chips, indicators, art).
   static const accent = kBrandAccent;
@@ -70,6 +77,7 @@ class AppTheme {
   static const darkSecondary = Color(0xFFD1D5DB);
   static const darkTertiary = Color(0xFFE0E7FF);
   static const darkBackground = Color(0xFF000000);
+
   /// Raised obsidian (Black Obsidian Glass). Was 0xFF1A1A1A.
   static const darkSurface = Color(0xFF111116);
   static const darkError = Color(0xFFF87171);
@@ -137,19 +145,19 @@ class AppTheme {
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: lightBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: lightBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: hairline, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: lightError),
         ),
         hintStyle: const TextStyle(color: lightTextTertiary),
@@ -159,21 +167,67 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: lightPrimary,
           side: const BorderSide(color: hairline, width: 1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       cardTheme: CardThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 3,
+        shadowColor: const Color(0x33000000),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: hairline, width: 1),
+          borderRadius: BorderRadius.circular(_glassRadius),
+          side: const BorderSide(color: _pearlEdge, width: 0.9),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: _pearlEdge, width: 0.9),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        modalBackgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          side: BorderSide(color: _pearlEdge, width: 0.9),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF111116),
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 14),
+        actionTextColor: accent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _champagneEdge, width: 0.9),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _pearlEdge, width: 0.9),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: lightPrimary),
@@ -182,6 +236,7 @@ class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: lightPrimary,
         foregroundColor: lightBackground,
+        shape: StadiumBorder(side: BorderSide(color: _champagneEdge)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: lightSurface,
@@ -223,7 +278,9 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       focusColor: accent.withValues(alpha: 0.24),
@@ -255,7 +312,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: false,
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: darkBackground,
+      scaffoldBackgroundColor: _obsidian,
       primaryColor: darkPrimary,
       canvasColor: darkBackground,
       cardColor: darkSurface,
@@ -269,7 +326,8 @@ class AppTheme {
         brightness: Brightness.dark,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: darkSurface,
+        backgroundColor: _obsidian,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: darkTextPrimary,
         elevation: 0,
         centerTitle: false,
@@ -293,25 +351,26 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: darkSurface,
+        // Glass field: faint white lift over obsidian, champagne focus.
+        fillColor: const Color(0xFF15151B),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: _champagneEdge),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: darkBorder),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: _champagneEdge),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: hairline, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: darkError),
         ),
         hintStyle: const TextStyle(color: darkTextTertiary),
@@ -321,21 +380,80 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: darkPrimary,
           side: const BorderSide(color: hairline, width: 1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       cardTheme: CardThemeData(
+        color: const Color(0xFF15151B),
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: Colors.black,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: hairline, width: 1),
+          borderRadius: BorderRadius.circular(_glassRadius),
+          side: const BorderSide(color: _champagneEdge, width: 0.9),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: const Color(0xFF131318),
+        surfaceTintColor: Colors.transparent,
+        elevation: 24,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: _champagneEdge, width: 0.9),
+        ),
+        titleTextStyle: const TextStyle(
+          color: darkTextPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+        contentTextStyle: const TextStyle(
+          color: darkTextSecondary,
+          fontSize: 15,
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Color(0xFF131318),
+        modalBackgroundColor: Color(0xFF131318),
+        surfaceTintColor: Colors.transparent,
+        elevation: 24,
+        showDragHandle: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          side: BorderSide(color: _champagneEdge, width: 0.9),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF17171D),
+        contentTextStyle: const TextStyle(color: darkTextPrimary, fontSize: 14),
+        actionTextColor: accent,
+        elevation: 12,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _champagneEdge, width: 0.9),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: const Color(0xFF15151B),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: _champagneEdge, width: 0.9),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: darkPrimary),
@@ -344,6 +462,7 @@ class AppTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: darkPrimary,
         foregroundColor: darkBackground,
+        shape: StadiumBorder(side: BorderSide(color: _champagneEdge)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: darkSurface,
@@ -360,7 +479,8 @@ class AppTheme {
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: hairline),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: darkSurface,
+        backgroundColor: const Color(0xFF111116),
+        elevation: 0,
         selectedItemColor: accent,
         unselectedItemColor: darkTextTertiary,
       ),
@@ -370,7 +490,12 @@ class AppTheme {
         indicatorColor: accent,
         unselectedIconTheme: IconThemeData(color: darkTextTertiary),
       ),
-      drawerTheme: const DrawerThemeData(backgroundColor: darkSurface),
+      drawerTheme: const DrawerThemeData(
+        backgroundColor: Color(0xFF0E0E12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(right: Radius.circular(28)),
+        ),
+      ),
       tabBarTheme: TabBarThemeData(
         indicatorColor: accent,
         indicator: const UnderlineTabIndicator(
@@ -383,7 +508,9 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: onAccent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
       focusColor: accent.withValues(alpha: 0.24),

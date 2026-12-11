@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -888,11 +889,11 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardBackground,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: cardBorder),
-        ),
+        )),
         child: Row(
           children: [
             Icon(icon, color: textColor),
@@ -959,11 +960,11 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                 ),
               ),
             Container(
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: theme.secondaryBackground,
                 border: Border.all(color: theme.secondaryText.withAlpha(90)),
                 borderRadius: BorderRadius.circular(14),
-              ),
+              )),
               child: DropdownButton<String>(
                 value: _selectedBank,
                 hint: Padding(
@@ -1017,11 +1018,11 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: theme.secondaryBackground,
                 border: Border.all(color: theme.secondaryText.withAlpha(90)),
                 borderRadius: BorderRadius.circular(14),
-              ),
+              )),
               child: Text(
                 'M-Pesa',
                 style: GoogleFonts.plusJakartaSans(
@@ -1214,10 +1215,10 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: isDark ? const Color(0xFF111111) : Colors.black,
                       borderRadius: BorderRadius.circular(24),
-                    ),
+                    )),
                     child: loadingWallet
                         ? const Center(
                             child: CircularProgressIndicator(
@@ -1253,12 +1254,12 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                   // Amount input card
                   Container(
                     padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: theme.secondaryText.withAlpha(60),
                       ),
-                    ),
+                    )),
                     child: Column(
                       children: [
                         Text(
@@ -1445,13 +1446,13 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                   // Fee breakdown
                   Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: theme.secondaryBackground,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: theme.secondaryText.withAlpha(80),
                       ),
-                    ),
+                    )),
                     child: Column(
                       children: [
                         _feeRow(
@@ -1553,13 +1554,13 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: theme.secondaryBackground,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: theme.secondaryText.withAlpha(70),
                     ),
-                  ),
+                  )),
                   child: Center(
                     child: Text(
                       'No withdrawal history',
@@ -1601,13 +1602,13 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: theme.secondaryBackground,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: theme.secondaryText.withAlpha(70),
                         ),
-                      ),
+                      )),
                       child: Row(
                         children: [
                           if (_selectedWithdrawals.isNotEmpty)
@@ -1624,12 +1625,12 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                           Container(
                             width: 42,
                             height: 42,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: isComplete
                                   ? Colors.green.shade50
                                   : Colors.orange.shade50,
                               shape: BoxShape.circle,
-                            ),
+                            )),
                             child: Icon(
                               isComplete
                                   ? Icons.check_circle_outline

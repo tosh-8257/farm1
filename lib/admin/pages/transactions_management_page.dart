@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '/core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -296,12 +297,12 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 12),
                               padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
+                              decoration: glassify(context, BoxDecoration(
                                 color: cardColor,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                     color: AdminColors.border),
-                              ),
+                              )),
                               child: Row(children: [
                                 if (_selectedTransactions.isNotEmpty)
                                   Checkbox(
@@ -317,10 +318,10 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                                 Container(
                                   width: 40,
                                   height: 40,
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                       color:
                                           color.withAlpha((0.14 * 255).round()),
-                                      borderRadius: BorderRadius.circular(10)),
+                                      borderRadius: BorderRadius.circular(10))),
                                   child: Icon(Icons.swap_horiz_rounded,
                                       color: color, size: 20),
                                 ),
@@ -397,14 +398,14 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 2),
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                               color: color.withAlpha(
                                                   (0.10 * 255).round()),
                                               border: Border.all(
                                                   color: color.withValues(
                                                       alpha: 0.55)),
                                               borderRadius:
-                                                  BorderRadius.circular(6)),
+                                                  BorderRadius.circular(6))),
                                           child: Text(statusLabel,
                                               style:
                                                   GoogleFonts.plusJakartaSans(

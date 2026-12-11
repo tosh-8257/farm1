@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 
 import '/backend/services/api_service.dart';
 
@@ -166,10 +167,10 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         border: Border.all(color: _black, width: 1.5),
         borderRadius: BorderRadius.circular(16),
-      ),
+      )),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -225,10 +226,10 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
     final lastSeen = DateTime.tryParse(d['last_seen_at']?.toString() ?? '');
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: _light,
         borderRadius: BorderRadius.circular(14),
-      ),
+      )),
       child: ListTile(
         leading: Icon(
           d['platform'] == 'ios'

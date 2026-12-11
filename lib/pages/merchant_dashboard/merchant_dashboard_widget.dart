@@ -1,4 +1,5 @@
 import '/components/button/button_widget.dart';
+import 'package:farm/core/glass.dart';
 import '/pages/business/business_upgrade_tile.dart';
 import '/components/merchant_stat_card/merchant_stat_card_widget.dart';
 import '/components/merchant_transaction_item/merchant_transaction_item_widget.dart';
@@ -806,12 +807,12 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                         Container(
                           width: 120,
                           height: 120,
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(context)
                                 .primary
                                 .withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(32),
-                          ),
+                          )),
                           child: Icon(
                             merchantStatus == 'kyc_required'
                                 ? Icons.verified_user_outlined
@@ -914,10 +915,10 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                     color: FlutterFlowTheme.of(context).primaryBackground,
                     shape: BoxShape.rectangle,
-                  ),
+                  )),
                   child: Padding(
                     padding: EdgeInsets.all(24),
                     child: Container(
@@ -995,11 +996,11 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                   padding: EdgeInsetsDirectional.fromSTEB(0, 24, 0, 24),
                   child: Container(
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: FlutterFlowTheme.of(context).primary,
                         borderRadius: BorderRadius.circular(24),
                         shape: BoxShape.rectangle,
-                      ),
+                      )),
                       child: Padding(
                         padding: EdgeInsets.all(32),
                         child: Container(
@@ -1156,7 +1157,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                   padding: EdgeInsets.all(24),
                   child: Container(
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: FlutterFlowTheme.of(context).secondaryBackground,
                         borderRadius: BorderRadius.circular(20),
                         shape: BoxShape.rectangle,
@@ -1164,7 +1165,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                           color: FlutterFlowTheme.of(context).alternate,
                           width: 1,
                         ),
-                      ),
+                      )),
                       child: Padding(
                         padding: EdgeInsets.all(24),
                         child: Container(
@@ -1211,7 +1212,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                               Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: Colors.black,
                                   borderRadius: BorderRadius.circular(24),
                                   border: Border.all(
@@ -1226,7 +1227,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                                       offset: const Offset(0, 10),
                                     ),
                                   ],
-                                ),
+                                )),
                                 child: Column(
                                   children: [
                                     const Icon(
@@ -1257,10 +1258,10 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                                     const SizedBox(height: 18),
                                     Container(
                                       padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
+                                      decoration: glassify(context, BoxDecoration(
                                         color: Colors.black,
                                         borderRadius: BorderRadius.circular(20),
-                                      ),
+                                      )),
                                       child: Builder(
                                         builder: (context) {
                                           final qrBytes =
@@ -1431,7 +1432,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                               ),
                               Container(
                                 height: 200,
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: FlutterFlowTheme.of(context)
                                       .secondaryBackground,
                                   borderRadius: BorderRadius.circular(20),
@@ -1441,7 +1442,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                                         FlutterFlowTheme.of(context).alternate,
                                     width: 1,
                                   ),
-                                ),
+                                )),
                                 child: Padding(
                                   padding: EdgeInsets.all(16),
                                   child: _buildWeeklySalesChart(),

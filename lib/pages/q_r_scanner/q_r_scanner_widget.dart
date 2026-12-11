@@ -1,4 +1,5 @@
 import '/backend/api_requests/nfc_pay_api.dart';
+import 'package:farm/core/glass.dart';
 import '/pages/tap_pay/tap_pay_pages.dart';
 import '/components/fee_line.dart';
 import '/backend/services/api_service.dart';
@@ -185,12 +186,12 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                 top: 20,
               ),
               child: Container(
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: Theme.of(sheetContext).colorScheme.surface,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(24),
                   ),
-                ),
+                )),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   child: Column(
@@ -705,12 +706,12 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                       if (suggestionUsers.isNotEmpty)
                         Container(
                           margin: const EdgeInsets.only(top: 12),
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             borderRadius: BorderRadius.circular(18),
                             color: Theme.of(context).colorScheme.surface,
                             border: Border.all(
                                 color: Theme.of(context).dividerColor),
-                          ),
+                          )),
                           child: Column(
                             children: suggestionUsers.map((u) {
                               final user = u as Map<String, dynamic>;
@@ -997,7 +998,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                   lineTravel * _scanLineController.value,
                               child: Container(
                                 height: 3,
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: const Color(0xFFFFC857),
                                   borderRadius: BorderRadius.circular(8),
                                   boxShadow: [
@@ -1008,7 +1009,7 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                                       spreadRadius: 1,
                                     ),
                                   ],
-                                ),
+                                )),
                               ),
                             );
                           },
@@ -1148,10 +1149,10 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                       bottom: 32,
                     ),
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: FlutterFlowTheme.of(context).onPrimary,
                         borderRadius: BorderRadius.circular(9999),
-                      ),
+                      )),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -1163,10 +1164,10 @@ class _QRScannerWidgetState extends State<QRScannerWidget>
                             Container(
                               width: 36,
                               height: 36,
-                              decoration: BoxDecoration(
+                              decoration: glassify(context, BoxDecoration(
                                 color: FlutterFlowTheme.of(context).primary,
                                 shape: BoxShape.circle,
-                              ),
+                              )),
                               alignment: Alignment.center,
                               child: Text(
                                 FFAppState().userName.isNotEmpty

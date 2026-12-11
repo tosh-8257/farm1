@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import '/admin/widgets/admin_ui.dart';
@@ -325,7 +326,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(18),
         border: isDisputed
@@ -333,7 +334,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
                 color: context.errorColor.withAlpha((0.4 * 255).round()),
                 width: 1.5)
             : Border.all(color: AdminColors.border),
-      ),
+      )),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -346,10 +347,10 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
                 color: color.withAlpha((0.10 * 255).round()),
                 border: Border.all(color: color.withValues(alpha: 0.55)),
-                borderRadius: BorderRadius.circular(8)),
+                borderRadius: BorderRadius.circular(8))),
             child: Text((e['status'] ?? '').toUpperCase(),
                 style: GoogleFonts.plusJakartaSans(
                     color: color, fontSize: 10, fontWeight: FontWeight.bold)),
@@ -376,10 +377,10 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: context.errorColor.withAlpha((0.08 * 255).round()),
               borderRadius: BorderRadius.circular(12),
-            ),
+            )),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(isDisputed ? 'Dispute open' : 'Dispute evidence',
@@ -551,11 +552,11 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
         width: double.infinity,
         constraints: const BoxConstraints(minHeight: 150),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: AdminColors.textSecondary,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: AdminColors.border),
-        ),
+        )),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

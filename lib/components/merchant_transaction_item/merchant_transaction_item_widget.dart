@@ -1,4 +1,5 @@
 import '/components/farm_coin_icon.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -74,11 +75,11 @@ class _MerchantTransactionItemWidgetState
                   Container(
                     width: 48.0,
                     height: 48.0,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: FlutterFlowTheme.of(context).primaryBackground,
                       borderRadius: BorderRadius.circular(9999.0),
                       shape: BoxShape.rectangle,
-                    ),
+                    )),
                     alignment: const AlignmentDirectional(0.0, 0.0),
                     child: widget.icon!,
                   ),
@@ -207,10 +208,10 @@ class _MerchantTransactionItemWidgetState
           ),
           Container(
             height: 1.0,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: FlutterFlowTheme.of(context).alternate,
               shape: BoxShape.rectangle,
-            ),
+            )),
           ),
         ],
       ),

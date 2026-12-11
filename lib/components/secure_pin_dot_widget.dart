@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'secure_pin_dot_model.dart';
@@ -43,7 +44,7 @@ class _SecurePinDotWidgetState extends State<SecurePinDotWidget> {
     return Container(
       width: 16.0,
       height: 16.0,
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: widget.filled
             ? FlutterFlowTheme.of(context).primary
             : Colors.transparent,
@@ -53,7 +54,7 @@ class _SecurePinDotWidgetState extends State<SecurePinDotWidget> {
           color: FlutterFlowTheme.of(context).primary,
           width: 2.0,
         ),
-      ),
+      )),
     );
   }
 }

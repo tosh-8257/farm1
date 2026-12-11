@@ -18,14 +18,14 @@ abstract class FlutterFlowTheme {
     final modeString = _prefs?.getString(kThemeModeKey);
     if (modeString != null) {
       return ThemeMode.values.firstWhere(
-        (mode) => mode.name == modeString,
-        orElse: () => ThemeMode.light,
+        (mode) => mode.name == modeString && mode != ThemeMode.system,
+        orElse: () => ThemeMode.dark,
       );
     }
 
     final darkMode = _prefs?.getBool(kThemeModeKey);
     return darkMode == null
-        ? ThemeMode.light
+        ? ThemeMode.dark
         : darkMode
             ? ThemeMode.dark
             : ThemeMode.light;
@@ -33,7 +33,7 @@ abstract class FlutterFlowTheme {
 
   static void saveThemeMode(ThemeMode mode) {
     final selectedMode =
-        mode == ThemeMode.system ? ThemeMode.light : mode;
+        mode == ThemeMode.system ? ThemeMode.dark : mode;
     _prefs?.setString(kThemeModeKey, selectedMode.name);
     _prefs?.setBool(kThemeModeKey, selectedMode == ThemeMode.dark);
   }
@@ -404,7 +404,8 @@ class DarkModeTheme extends FlutterFlowTheme {
   late Color alternate = AppTheme.darkSurface;
   late Color primaryText = AppTheme.darkTextPrimary;
   late Color secondaryText = AppTheme.darkTextSecondary;
-  late Color primaryBackground = AppTheme.darkBackground;
+  // Black Obsidian Glass base.
+  late Color primaryBackground = const Color(0xFF07070A);
   late Color secondaryBackground = AppTheme.darkSurface;
   late Color brandAccent = AppTheme.accent;
   late Color onBrandAccent = AppTheme.onAccent;

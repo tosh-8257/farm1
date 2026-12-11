@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:farm/core/glass.dart';
 import '/pages/security/sessions_page.dart';
 import '/pages/security/change_password_page.dart';
 import '/pages/verify_email_page/verify_email_page_widget.dart';
@@ -289,11 +290,11 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                   : Container(
                                       width: 80.0,
                                       height: 80.0,
-                                      decoration: BoxDecoration(
+                                      decoration: glassify(context, BoxDecoration(
                                         color: FlutterFlowTheme.of(context)
                                             .primaryText,
                                         shape: BoxShape.circle,
-                                      ),
+                                      )),
                                       alignment:
                                           const AlignmentDirectional(0.0, 0.0),
                                       child: Text(
@@ -381,7 +382,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                             ].divide(const SizedBox(height: 4.0)),
                           ),
                           Container(
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: FlutterFlowTheme.of(context)
                                   .secondaryBackground,
                               borderRadius: BorderRadius.circular(9999.0),
@@ -390,7 +391,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                 color: FlutterFlowTheme.of(context).alternate,
                                 width: 1.0,
                               ),
-                            ),
+                            )),
                             child: Padding(
                               padding: const EdgeInsetsDirectional.fromSTEB(
                                   16.0, 4.0, 16.0, 4.0),
@@ -476,7 +477,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20.0),
                         child: Container(
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(context)
                                 .secondaryBackground,
                             borderRadius: BorderRadius.circular(20.0),
@@ -485,7 +486,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                               color: FlutterFlowTheme.of(context).alternate,
                               width: 1.0,
                             ),
-                          ),
+                          )),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -598,7 +599,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20.0),
                         child: Container(
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(context)
                                 .secondaryBackground,
                             borderRadius: BorderRadius.circular(20.0),
@@ -607,7 +608,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                               color: FlutterFlowTheme.of(context).alternate,
                               width: 1.0,
                             ),
-                          ),
+                          )),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.start,
@@ -624,7 +625,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(18),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     border: Border(
                                       bottom: BorderSide(
                                         color: FlutterFlowTheme.of(context)
@@ -632,7 +633,7 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                         width: 1,
                                       ),
                                     ),
-                                  ),
+                                  )),
                                   child: Row(
                                     children: [
                                       Icon(
@@ -712,10 +713,10 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     color: context.primaryColor,
                                     borderRadius: BorderRadius.circular(16),
-                                  ),
+                                  )),
                                   child: Row(
                                     children: [
                                       Icon(
@@ -750,10 +751,10 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     color: context.primaryColor,
                                     borderRadius: BorderRadius.circular(16),
-                                  ),
+                                  )),
                                   child: Row(
                                     children: [
                                       Icon(Icons.lock_reset,
@@ -783,10 +784,10 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     color: context.primaryColor,
                                     borderRadius: BorderRadius.circular(16),
-                                  ),
+                                  )),
                                   child: Row(
                                     children: [
                                       Icon(Icons.help_outline,
@@ -1181,11 +1182,11 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                         Container(
                           width: 24.0,
                           height: 24.0,
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(context).primaryText,
                             borderRadius: BorderRadius.circular(6.0),
                             shape: BoxShape.rectangle,
-                          ),
+                          )),
                           alignment: const AlignmentDirectional(0.0, 0.0),
                           child: Text(
                             'F',

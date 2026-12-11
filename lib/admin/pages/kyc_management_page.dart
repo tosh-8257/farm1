@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
@@ -167,14 +168,14 @@ class _KycManagementPageState extends State<KycManagementPage>
         onTap: () => _showKycDetails(doc),
         child: Container(
           margin: const EdgeInsets.only(bottom: 14),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: context.onSurface,
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               const BoxShadow(
                   color: Color.fromRGBO(0, 0, 0, 0.04), blurRadius: 8)
             ],
-          ),
+          )),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
@@ -205,9 +206,9 @@ class _KycManagementPageState extends State<KycManagementPage>
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                       color: const Color.fromRGBO(255, 165, 0, 0.12),
-                      borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8))),
                   child: Text('PENDING',
                       style: GoogleFonts.plusJakartaSans(
                           color: context.warningColor,
@@ -410,13 +411,13 @@ class _KycManagementPageState extends State<KycManagementPage>
                                     child: Container(
                                       width: 120,
                                       height: 80,
-                                      decoration: BoxDecoration(
+                                      decoration: glassify(context, BoxDecoration(
                                         color: context.surface,
                                         borderRadius: BorderRadius.circular(8),
                                         image: DecorationImage(
                                             image: NetworkImage(url),
                                             fit: BoxFit.cover),
-                                      ),
+                                      )),
                                     ),
                                   );
                                 }))

@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import '/backend/services/api_service.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/pages/ecosystem/ecosystem_flows.dart';
 import '/pages/ecosystem/ecosystem_logic.dart';
@@ -377,10 +378,10 @@ class _UserNotificationsPageWidgetState
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: FlutterFlowTheme.of(context).secondaryText,
                   borderRadius: BorderRadius.circular(8),
-                ),
+                )),
               ),
               const SizedBox(height: 12),
               ListTile(
@@ -482,10 +483,10 @@ class _UserNotificationsPageWidgetState
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: FlutterFlowTheme.of(context).secondaryText,
                   borderRadius: BorderRadius.circular(8),
-                ),
+                )),
               ),
               const SizedBox(height: 16),
               Row(
@@ -601,13 +602,13 @@ class _UserNotificationsPageWidgetState
                                         horizontal: 10,
                                         vertical: 4,
                                       ),
-                                      decoration: BoxDecoration(
+                                      decoration: glassify(context, BoxDecoration(
                                         color: Theme.of(context).brightness ==
                                                 Brightness.dark
                                             ? Colors.white
                                             : Colors.black,
                                         borderRadius: BorderRadius.circular(12),
-                                      ),
+                                      )),
                                       child: Text(
                                         'Unread',
                                         style: FlutterFlowTheme.of(context)

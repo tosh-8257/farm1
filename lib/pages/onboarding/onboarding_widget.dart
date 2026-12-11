@@ -1,4 +1,5 @@
 import '/components/button/button_widget.dart';
+import 'package:farm/core/glass.dart';
 import '/components/step_indicator/step_indicator_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -165,11 +166,11 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                               Container(
                                 width: 80.0,
                                 height: 80.0,
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: FlutterFlowTheme.of(context).primary,
                                   borderRadius: BorderRadius.circular(20.0),
                                   shape: BoxShape.rectangle,
-                                ),
+                                )),
                                 alignment: const AlignmentDirectional(0.0, 0.0),
                                 child: SizedBox(
                                   width: 40.0,
@@ -184,13 +185,13 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                                         child: Container(
                                           width: 6.0,
                                           height: 50.0,
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             color: FlutterFlowTheme.of(context)
                                                 .onPrimary,
                                             borderRadius:
                                                 BorderRadius.circular(2.0),
                                             shape: BoxShape.rectangle,
-                                          ),
+                                          )),
                                         ),
                                       ),
                                       Align(
@@ -199,13 +200,13 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                                         child: Container(
                                           width: 24.0,
                                           height: 6.0,
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             color: FlutterFlowTheme.of(context)
                                                 .onPrimary,
                                             borderRadius:
                                                 BorderRadius.circular(2.0),
                                             shape: BoxShape.rectangle,
-                                          ),
+                                          )),
                                         ),
                                       ),
                                       Align(
@@ -214,13 +215,13 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                                         child: Container(
                                           width: 18.0,
                                           height: 6.0,
-                                          decoration: BoxDecoration(
+                                          decoration: glassify(context, BoxDecoration(
                                             color: FlutterFlowTheme.of(context)
                                                 .onPrimary,
                                             borderRadius:
                                                 BorderRadius.circular(2.0),
                                             shape: BoxShape.rectangle,
-                                          ),
+                                          )),
                                         ),
                                       ),
                                     ],

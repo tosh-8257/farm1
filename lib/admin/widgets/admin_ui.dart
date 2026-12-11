@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '/components/farm_coin_icon.dart';
@@ -25,10 +26,15 @@ class AdminColors {
         ),
       ];
 
-  static BoxDecoration card({double radius = 18}) => BoxDecoration(
-        color: Colors.white,
+  /// Pearl curved glass card (admin is a light console).
+  static BoxDecoration card({double radius = 22}) => BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: border),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFF8F5EC)],
+        ),
+        border: Border.all(color: const Color(0x8CC9AE6A), width: 0.9),
         boxShadow: shadow,
       );
 }
@@ -92,15 +98,15 @@ class AdminActivityTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AdminColors.border),
-          ),
+          )),
           child: Row(children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: tone.withValues(alpha: 0.12), shape: BoxShape.circle),
+              decoration: glassify(context, BoxDecoration(color: tone.withValues(alpha: 0.12), shape: BoxShape.circle)),
               child: Icon(isCredit ? Icons.south_west_rounded : Icons.north_east_rounded, color: tone, size: 20),
             ),
             const SizedBox(width: 12),
@@ -149,7 +155,7 @@ class AdminQuickActionTile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: AdminColors.iconTile, borderRadius: BorderRadius.circular(12)),
+                decoration: glassify(context, BoxDecoration(color: AdminColors.iconTile, borderRadius: BorderRadius.circular(12))),
                 child: Icon(icon, color: AppTheme.accent, size: 20),
               ),
               const SizedBox(width: 12),
@@ -194,11 +200,11 @@ class AdminStatusTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: color.withValues(alpha: 0.10),
           border: Border.all(color: color.withValues(alpha: 0.55)),
           borderRadius: BorderRadius.circular(999),
-        ),
+        )),
         child: Text(text.toUpperCase(),
             style: GoogleFonts.plusJakartaSans(
                 color: color, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.4)),

@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -47,7 +48,7 @@ class _ActionTabWidgetState extends State<ActionTabWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: widget.active
             ? FlutterFlowTheme.of(context).primary
             : FlutterFlowTheme.of(context).secondaryBackground,
@@ -59,7 +60,7 @@ class _ActionTabWidgetState extends State<ActionTabWidget> {
               : FlutterFlowTheme.of(context).alternate,
           width: widget.active ? 1.0 : 1.0,
         ),
-      ),
+      )),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Container(

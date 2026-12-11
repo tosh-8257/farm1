@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -257,10 +258,10 @@ class _GrowthTrackingPageWidgetState extends State<GrowthTrackingPageWidget> {
                           Container(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: theme.success.withAlpha(32),
                               borderRadius: BorderRadius.circular(999),
-                            ),
+                            )),
                             child: Text(
                               '${_growth.toStringAsFixed(1)}%',
                               style: theme.labelLarge.override(

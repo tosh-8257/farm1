@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/core/app_theme.dart';
@@ -190,10 +191,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: accent.withAlpha((0.16 * 255).round()),
                   borderRadius: BorderRadius.circular(16),
-                ),
+                )),
                 child: Text('FARM',
                     style: GoogleFonts.plusJakartaSans(
                         color: accent,
@@ -247,7 +248,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: Colors.black,
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: [
@@ -257,7 +258,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       offset: const Offset(0, 4),
                     ),
                   ],
-                ),
+                )),
                 child: Row(
                   children: [
                     const Icon(Icons.logout_rounded,
@@ -358,12 +359,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         borderRadius: BorderRadius.circular(24),
         child: Container(
           padding: EdgeInsets.all(isNarrow ? 12 : 16),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AdminColors.border),
             boxShadow: AdminColors.shadow,
-          ),
+          )),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -388,10 +389,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   ),
                   Container(
                     padding: EdgeInsets.all(isNarrow ? 5 : 8),
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: accent.withAlpha((0.12 * 255).round()),
                       borderRadius: BorderRadius.circular(isNarrow ? 10 : 14),
-                    ),
+                    )),
                     child: Icon(Icons.trending_up_rounded,
                         size: isNarrow ? 15 : 18, color: accent),
                   ),
@@ -479,12 +480,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         Container(
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AdminColors.border),
             boxShadow: AdminColors.shadow,
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: _recentTransactions(),
