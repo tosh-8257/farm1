@@ -124,16 +124,52 @@ class EcosystemApi {
   static Future<Map<String, dynamic>> forwardOrder(String orderId) =>
       _call('POST', '/merchant/dropship/orders/$orderId/forward');
 
-  static Future<Map<String, dynamic>> catalogue({String? query, String? category}) {
+  static Future<Map<String, dynamic>> catalogue({String? query, String? category, int? page, int? limit}) {
     final params = <String, String>{
       if (query != null && query.isNotEmpty) 'q': query,
       if (category != null && category.isNotEmpty) 'category': category,
+      if (page != null) 'page': '$page',
+      if (limit != null) 'limit': '$limit',
     };
     final suffix = params.isEmpty ? '' : '?${params.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
     return _call('GET', '/merchant/dropship/catalogue$suffix');
   }
 
-  static Future<Map<String, dynamic>> orders() => _call('GET', '/merchant/dropship/orders');
+  static Future<Map<String, dynamic>> orders({int? page, int? limit, String? status}) =>
+      _call('GET', '/merchant/dropship/orders${listSuffix(page: page, limit: limit, status: status)}');
+
+  /// Supplier order assignments (fulfilments) for the caller's supplier profile.
+  static Future<Map<String, dynamic>> supplierOrders({int? page, int? limit, String? status}) =>
+      _call('GET', '/suppliers/orders${listSuffix(page: page, limit: limit, status: status)}');
+
+  /// The caller's own supplier products.
+  static Future<Map<String, dynamic>> supplierProducts({int? page, int? limit, String? status}) =>
+      _call('GET', '/suppliers/products${listSuffix(page: page, limit: limit, status: status)}');
+
+  static Future<Map<String, dynamic>> supplierDocument({required String kind, String? expiresAt}) =>
+      _call('POST', '/suppliers/fulfilments/documents', partnerDocumentBody(kind, expiresAt: expiresAt));
+
+  static Future<Map<String, dynamic>> supplierTracking({required String fulfilmentId, required String tracking}) =>
+      _call('POST', '/suppliers/fulfilments/$fulfilmentId/tracking', {'tracking': tracking});
+
+  /// Admin only (Commerce and Cargo ops, PR #91).
+  static Future<Map<String, dynamic>> adminDeliveryJobs({int? page, String? status}) =>
+      _call('GET', '/admin/commerce-ops/delivery-jobs${listSuffix(page: page, status: status)}');
+
+  static Future<Map<String, dynamic>> adminFleetDocuments({int? page, String? state}) {
+    final params = <String, String>{
+      if (page != null) 'page': '$page',
+      if (state != null && state.isNotEmpty) 'state': state,
+    };
+    final q = params.isEmpty ? '' : '?${params.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+    return _call('GET', '/admin/commerce-ops/fleet-documents$q');
+  }
+
+  static Future<Map<String, dynamic>> adminSyncJobs({int? page, String? status}) =>
+      _call('GET', '/admin/commerce-ops/sync-jobs${listSuffix(page: page, status: status)}');
+
+  static Future<Map<String, dynamic>> adminReconciliation() =>
+      _call('GET', '/admin/commerce-ops/settlements/reconciliation');
 
   static Future<Map<String, dynamic>> cancelOrder({
     required String orderId,
@@ -246,7 +282,8 @@ class EcosystemApi {
   static Future<Map<String, dynamic>> shipmentEvent({required String id, required String status}) =>
       _call('POST', '/cargo/shipments/$id/events', shipmentEventBody(status));
 
-  static Future<Map<String, dynamic>> shipments() => _call('GET', '/cargo/shipments');
+  static Future<Map<String, dynamic>> shipments({int? page, int? limit, String? status}) =>
+      _call('GET', '/cargo/shipments${listSuffix(page: page, limit: limit, status: status)}');
 
   static Future<Map<String, dynamic>> shipment(String id) => _call('GET', '/cargo/shipments/$id');
 

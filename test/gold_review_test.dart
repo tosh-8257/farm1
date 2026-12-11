@@ -18,7 +18,7 @@ void main() {
       'merchant-portal': () => MerchantPortalPage(
             previewFlags: const EcosystemFlags(dropship: true, cargo: true, orders: true, catalogue: true),
           ),
-      'cargo': () => const CargoPage(history: true, addresses: true, mapsConfig: FarmMapsConfig.off),
+      'cargo': () => const CargoBookingFlow(mapsConfig: FarmMapsConfig.off),
       'dropship-sales': () => DropshipSalesPage(previewOrders: [
             {'id': '1', 'status': 'placed', 'retail_total': 120, 'supplier_total': 80, 'commission_farm': 8},
           ]),

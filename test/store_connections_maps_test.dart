@@ -175,7 +175,7 @@ void main() {
       expect(find.descendant(of: find.byType(BizToolTile), matching: find.text(label)), findsOneWidget, reason: label);
     }
     expect(find.text('demo.myshopify.com'), findsOneWidget);
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, 'Connected'), findsOneWidget);
     expect(find.text('Sync now'), findsOneWidget);
     expect(find.textContaining('does not charge'), findsOneWidget);
   });
@@ -189,7 +189,7 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.descendant(of: find.byType(BizToolTile), matching: find.text('Store connections')), findsOneWidget);
+    expect(find.descendant(of: find.byType(BizToolTile), matching: find.text('Store Integrations')), findsOneWidget);
   });
 
   testWidgets('address picker without maps explains and does not crash', (tester) async {
