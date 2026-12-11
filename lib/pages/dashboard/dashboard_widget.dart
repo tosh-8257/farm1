@@ -1,3 +1,4 @@
+import '/pages/community/community_page.dart';
 import '/components/farm_coin_icon.dart';
 import 'package:farm/core/glass.dart';
 import 'dart:async';
@@ -1027,6 +1028,18 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                                   fontWeight: FontWeight.w800,
                                                   lineHeight: 1.3,
                                                 ),
+                                          ),
+                                          IconButton(
+                                            key: const Key('community-people-icon'),
+                                            tooltip: 'FΛЯM Community',
+                                            visualDensity: VisualDensity.compact,
+                                            icon: Icon(
+                                              Icons.groups_rounded,
+                                              color: FlutterFlowTheme.of(context).primary,
+                                            ),
+                                            onPressed: () => Navigator.of(context).push(
+                                              MaterialPageRoute<void>(builder: (_) => const CommunityPage()),
+                                            ),
                                           ),
                                           if (isKycApproved)
                                             Icon(

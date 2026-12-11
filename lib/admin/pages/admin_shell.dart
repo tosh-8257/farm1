@@ -1,3 +1,4 @@
+import 'admin_data_tabs.dart';
 import 'dart:async';
 import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
@@ -108,6 +109,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     _NavItem(icon: Icons.token_rounded, label: 'Tokenization'),
     _NavItem(icon: Icons.monitor_heart_rounded, label: 'Payments monitor'),
     _NavItem(icon: Icons.local_shipping_rounded, label: 'Commerce and Cargo'),
+    _NavItem(icon: Icons.fact_check_rounded, label: 'Commerce ops'),
+    _NavItem(icon: Icons.query_stats_rounded, label: 'Revenue'),
+    _NavItem(icon: Icons.groups_rounded, label: 'Community'),
   ];
 
   void _goToDashboard() {
@@ -134,6 +138,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     TokenizationReviewPage(onGoBack: _goToDashboard),
     PaymentsMonitorPage(onGoBack: _goToDashboard),
     CommerceAdminPage(onGoBack: _goToDashboard),
+    commerceOpsAdminPage(onGoBack: _goToDashboard),
+    revenueAdminPage(onGoBack: _goToDashboard),
+    communityAdminPage(onGoBack: _goToDashboard),
   ];
 
   Widget _buildCurrentPage() {

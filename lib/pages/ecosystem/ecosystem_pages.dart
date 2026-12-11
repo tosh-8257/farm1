@@ -369,6 +369,28 @@ class _DropshipPageState extends State<DropshipPage> {
               bizSnack(context, 'Enter a variant and a retail price');
               return;
             }
+            // Guided step: show the margin before importing.
+            Map<String, dynamic> preview;
+            try {
+              final r = await EcosystemApi.listingPreview(variantId: _variant.text.trim(), retailPrice: price);
+              preview = r['data'] is Map ? Map<String, dynamic>.from(r['data'] as Map) : r;
+            } catch (e) {
+              if (context.mounted) bizSnack(context, '$e');
+              return;
+            }
+            if (!context.mounted) return;
+            final go = await showDialog<bool>(
+              context: context,
+              builder: (dc) => AlertDialog(
+                title: const Text('Check your margin'),
+                content: Text(marginPreviewText(preview)),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(dc, false), child: const Text('Change price')),
+                  FilledButton(onPressed: () => Navigator.pop(dc, true), child: const Text('Import')),
+                ],
+              ),
+            );
+            if (go != true || !context.mounted) return;
             final result = await runBusy(
               context,
               () => EcosystemApi.importListing(variantId: _variant.text.trim(), retailPrice: price),
@@ -1285,4 +1307,21 @@ class _PersonalCargoButtonState extends State<PersonalCargoButton> {
       ),
     );
   }
+}
+
+
+/// Plain-language margin preview shown before a dropship import.
+String marginPreviewText(Map<String, dynamic> p) {
+  String m(dynamic v) => v == null ? '—' : (v is num ? v.toStringAsFixed(2) : '$v');
+  final warnings = ((p['warnings'] as List?) ?? const []).map((e) => '• $e').join('\n');
+  return [
+    if (p['product'] != null) '${p['product']}${p['sku'] != null ? ' (${p['sku']})' : ''}',
+    'You sell at: ${m(p['retail'])} FARM',
+    'Supplier price: ${m(p['wholesale'])} FARM',
+    'FΛЯM commission: ${m(p['commission_farm'])} FARM',
+    'You keep about: ${m(p['estimated_net'])} FARM',
+    if (p['available'] != null) 'In stock: ${p['available']}',
+    if (p['needs_approval'] == true) 'An admin will approve the listing before it can sell.',
+    if (warnings.isNotEmpty) '\n$warnings',
+  ].join('\n');
 }
