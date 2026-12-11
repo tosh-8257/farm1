@@ -41,6 +41,11 @@ class BiSummary {
   List<String> get notYet =>
       ((raw['not_yet_included'] as List?) ?? const []).map((e) => '$e').toList();
   String get basis => '${raw['basis'] ?? ''}';
+  Map<String, dynamic>? get pnl =>
+      raw['pnl'] is Map ? Map<String, dynamic>.from(raw['pnl'] as Map) : null;
+  Map<String, dynamic> get pnlTax => pnl?['tax'] is Map
+      ? Map<String, dynamic>.from(pnl!['tax'] as Map)
+      : const {};
   bool get isEmpty => count == 0 && ((pending['count'] as num?) ?? 0) == 0;
 }
 
@@ -128,6 +133,27 @@ class _BiBody extends StatelessWidget {
           if (s.refunds != null) KeyValue('Refunds', money(s.refunds!['amount'])),
         ]),
       ),
+      if (s.pnl != null) ...[
+        const SizedBox(height: 12),
+        BizCard(
+          key: const Key('bi-pnl-card'),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Profit and loss (accrual)',
+                style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
+            const SizedBox(height: 8),
+            KeyValue('Revenue', money(s.pnl!['revenue'])),
+            KeyValue('Cost of goods', money(s.pnl!['cogs'])),
+            KeyValue('Gross profit', money(s.pnl!['grossProfit'])),
+            KeyValue('Expenses (incl. FARM fees)', money(s.pnl!['expenses'])),
+            KeyValue('Tax', money(s.pnlTax['amount'])),
+            KeyValue('Net profit', money(s.pnl!['netProfit'])),
+            if ('${s.pnlTax['note'] ?? ''}'.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text('${s.pnlTax['note']}', style: muted),
+            ],
+          ]),
+        ),
+      ],
       const SizedBox(height: 12),
       if (s.isEmpty)
         BizMessage(
