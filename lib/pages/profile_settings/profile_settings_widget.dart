@@ -1,3 +1,4 @@
+import '/pages/referrals/referral_rewards_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:farm/core/glass.dart';
 import '/pages/security/sessions_page.dart';
@@ -687,6 +688,47 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                                 ),
                                               ),
                                           ],
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Icon(
+                                        Icons.chevron_right,
+                                        color: context.background,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              // REFERRAL REWARDS
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const ReferralRewardsPage(),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: glassify(context, BoxDecoration(
+                                    color: context.primaryColor,
+                                    borderRadius: BorderRadius.circular(16),
+                                  )),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.card_giftcard_rounded,
+                                        color: context.background,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        'Referral rewards',
+                                        style: TextStyle(
+                                          color: context.background,
                                         ),
                                       ),
                                       const Spacer(),
