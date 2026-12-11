@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/services/biometric_lock_service.dart';
 import '/services/auth/biometric_session.dart';
+import '/services/auth/backend_warmup.dart';
 import '/services/auth/route_guard_service.dart';
 import '/admin/pages/admin_shell.dart';
 import '/admin/core/admin_navigation.dart';
@@ -68,6 +69,8 @@ class _BiometricUnlockPageWidgetState extends State<BiometricUnlockPageWidget> {
       errorMessage = null;
     });
 
+    // Start waking the server now, so a cold start overlaps the prompt.
+    unawaited(BackendWarmup.wake());
     try {
       final biometricLockService = BiometricLockService();
       final isAuthenticated = await RouteGuardService().isUserAuthenticated();

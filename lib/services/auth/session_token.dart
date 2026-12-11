@@ -14,6 +14,17 @@ bool accessTokenIsLive(String token, {DateTime? now}) {
   return expiry.isAfter(clock.add(const Duration(seconds: 30)));
 }
 
+/// True when the access token stays valid for at least [margin]. Unlock can
+/// then skip the network refresh entirely and renew in the background.
+bool accessTokenValidFor(String token, Duration margin, {DateTime? now}) {
+  final trimmed = token.trim();
+  if (trimmed.isEmpty) return false;
+  final expiry = jwtExpiry(trimmed);
+  if (expiry == null) return false;
+  final clock = now ?? DateTime.now().toUtc();
+  return expiry.isAfter(clock.add(margin));
+}
+
 DateTime? jwtExpiry(String token) {
   try {
     final parts = token.split('.');
