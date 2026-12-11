@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '/backend/services/api_service.dart';
 import '/pages/business/ops/ops_ui.dart';
+import 'bi_books_page.dart';
 
 /// Which account the shared Business Intelligence module reports on.
 enum BiScope { merchant, business }
@@ -118,6 +119,15 @@ class _BiBody extends StatelessWidget {
             ? 'Your Merchant Portal sales. No registered business needed.'
             : 'Your business sales, for team members with analytics access.',
         style: muted,
+      ),
+      const SizedBox(height: 12),
+      BizTile(
+        key: const Key('bi-books-entry'),
+        leading: Icons.menu_book_outlined,
+        title: 'Books',
+        subtitle: 'Cash and bank records, loans, balance sheet, cash flow, CSV',
+        onTap: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => BiBooksPage(scope: scope))),
       ),
       const SizedBox(height: 12),
       BizCard(
