@@ -19,4 +19,12 @@ void main() {
         }),
         FamCardState.ready);
   });
+  test('recipient parsing and messages', () {
+    const addr = 'A4P7SNWVO47VRYUVOHCWZ5OIF6A2XTPSGHMXGWBXN5XCDHJ4E4N5TXDTCI';
+    expect(parseFamRecipient(addr).address, addr);
+    expect(parseFamRecipient('@jane').username, 'jane');
+    expect(parseFamRecipient('  ').username, isNull);
+    expect(famResultMessage('buy', 1, 'completed'), 'Bought 1 FAM for 1 FARM.');
+    expect(famResultMessage('send', 1, 'sending'), startsWith('Processing'));
+  });
 }

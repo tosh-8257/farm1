@@ -873,6 +873,29 @@ class ApiService {
   static Future<Map<String, dynamic>> getFam() =>
       _request(method: 'GET', path: '/fam');
 
+  /// side: buy | sell. Fixed price 1 FARM = 1 FAM, settled with the reserve.
+  static Future<Map<String, dynamic>> famTrade(String side, double amount) =>
+      _request(
+          method: 'POST',
+          path: '/fam/$side',
+          body: {'amount': amount},
+          coalesce: false,
+          timeoutSeconds: 60);
+
+  static Future<Map<String, dynamic>> famSend(
+          {required double amount, String? toAddress, String? toUsername}) =>
+      _request(
+          method: 'POST',
+          path: '/fam/send',
+          body: {
+            'amount': amount,
+            if (toAddress != null && toAddress.isNotEmpty) 'to_address': toAddress,
+            if (toUsername != null && toUsername.isNotEmpty)
+              'to_username': toUsername,
+          },
+          coalesce: false,
+          timeoutSeconds: 60);
+
   static Future<Map<String, dynamic>> famOptIn() =>
       _request(method: 'POST', path: '/fam/opt-in');
 
