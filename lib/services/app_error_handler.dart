@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '/core/glass.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,16 +17,16 @@ class FriendlyErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFFF7F4EF),
+    return ColoredBox(
+      color: themedPageColor(context, const Color(0xFFF7F4EF)),
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
             friendlyErrorText,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF1C1917),
+              color: themedInk(context, const Color(0xFF1C1917)),
               fontSize: 16,
               height: 1.4,
             ),

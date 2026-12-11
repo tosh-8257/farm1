@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -209,7 +210,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
   Widget build(BuildContext context) {
     final farmName = _merchant?['farmName']?.toString() ?? 'merchant';
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6F4),
+      backgroundColor: themedPageColor(context, const Color(0xFFF3F6F4)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -475,7 +476,7 @@ class _LegacyMerchantQrRedirectPageState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF3F6F4),
+    backgroundColor: themedPageColor(context, const Color(0xFFF3F6F4)),
     body: SafeArea(
       child: Center(
         child: _error == null

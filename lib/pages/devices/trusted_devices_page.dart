@@ -66,12 +66,12 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              style: TextButton.styleFrom(foregroundColor: _grey),
+              style: TextButton.styleFrom(foregroundColor: themedMutedInk(context, _grey)),
               child: const Text('Cancel'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              style: TextButton.styleFrom(foregroundColor: _black),
+              style: TextButton.styleFrom(foregroundColor: themedInk(context, _black)),
               child: const Text('Remove'),
             ),
           ],
@@ -87,7 +87,7 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: _black,
+            backgroundColor: themedInk(context, _black),
             content: Text(
               e is ApiServiceException
                   ? e.message
@@ -106,25 +106,25 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
     final pending = _devices.where((d) => d['status'] == 'pending').toList();
     final others = _devices.where((d) => d['status'] != 'pending').toList();
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: themedPageColor(context, Colors.white),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: _black,
+        backgroundColor: themedPageColor(context, Colors.white),
+        foregroundColor: themedInk(context, _black),
         elevation: 0,
         title: const Text('Trusted devices'),
       ),
       body: RefreshIndicator(
-        color: _black,
+        color: themedInk(context, _black),
         onRefresh: _load,
         child: _loading
-            ? const Center(child: CircularProgressIndicator(color: _black))
+            ? Center(child: CircularProgressIndicator(color: themedInk(context, _black)))
             : _error != null
             ? _state(
                 Icons.cloud_off_outlined,
                 _error!,
                 action: TextButton(
                   onPressed: _load,
-                  style: TextButton.styleFrom(foregroundColor: _black),
+                  style: TextButton.styleFrom(foregroundColor: themedInk(context, _black)),
                   child: const Text('Try again'),
                 ),
               )
@@ -148,14 +148,14 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
   Widget _state(IconData icon, String text, {Widget? action}) => ListView(
     children: [
       const SizedBox(height: 120),
-      Icon(icon, size: 48, color: _grey),
+      Icon(icon, size: 48, color: themedMutedInk(context, _grey)),
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _grey),
+          style: TextStyle(color: themedMutedInk(context, _grey)),
         ),
       ),
       if (action != null) Center(child: action),
@@ -168,7 +168,7 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: glassify(context, BoxDecoration(
-        border: Border.all(color: _black, width: 1.5),
+        border: Border.all(color: themedInk(context, _black), width: 1.5),
         borderRadius: BorderRadius.circular(16),
       )),
       child: Column(
@@ -181,13 +181,13 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
           const SizedBox(height: 6),
           Text(
             '${d['name'] ?? 'Unknown device'} (${d['platform'] ?? 'phone'}) is trying to sign in. Only approve if this is you.',
-            style: const TextStyle(color: _grey),
+            style: TextStyle(color: themedMutedInk(context, _grey)),
           ),
           const SizedBox(height: 14),
           if (busy)
-            const LinearProgressIndicator(
-              color: _black,
-              backgroundColor: _light,
+            LinearProgressIndicator(
+              color: themedInk(context, _black),
+              backgroundColor: themedSoftFill(context, _light),
             )
           else
             Row(
@@ -196,8 +196,8 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
                   child: OutlinedButton(
                     onPressed: () => _act(d, 'reject'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: _black,
-                      side: const BorderSide(color: _black),
+                      foregroundColor: themedInk(context, _black),
+                      side: BorderSide(color: themedInk(context, _black)),
                     ),
                     child: const Text('Reject'),
                   ),
@@ -207,8 +207,8 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
                   child: ElevatedButton(
                     onPressed: () => _act(d, 'approve'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _black,
-                      foregroundColor: Colors.white,
+                      backgroundColor: themedInk(context, _black),
+                      foregroundColor: themedPageColor(context, Colors.white),
                     ),
                     child: const Text('Approve'),
                   ),
@@ -227,7 +227,7 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: glassify(context, BoxDecoration(
-        color: _light,
+        color: themedSoftFill(context, _light),
         borderRadius: BorderRadius.circular(14),
       )),
       child: ListTile(
@@ -235,12 +235,12 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
           d['platform'] == 'ios'
               ? Icons.phone_iphone
               : Icons.phone_android_outlined,
-          color: status == 'trusted' ? _black : _grey,
+          color: status == 'trusted' ? themedInk(context, _black) : themedMutedInk(context, _grey),
         ),
         title: Text(
           '${d['name'] ?? 'Device'}${current ? ' · this phone' : ''}',
           style: TextStyle(
-            color: status == 'trusted' ? _black : _grey,
+            color: status == 'trusted' ? themedInk(context, _black) : themedMutedInk(context, _grey),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -250,21 +250,21 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
             if (lastSeen != null)
               'last seen ${lastSeen.toLocal().toString().substring(0, 16)}',
           ].join(' · '),
-          style: const TextStyle(color: _grey),
+          style: TextStyle(color: themedMutedInk(context, _grey)),
         ),
         trailing: status == 'trusted' && !current
             ? (_actingOn == d['id'].toString()
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: _black,
+                        color: themedInk(context, _black),
                       ),
                     )
                   : IconButton(
                       tooltip: 'Remove',
-                      icon: const Icon(Icons.close, color: _black),
+                      icon: Icon(Icons.close, color: themedInk(context, _black)),
                       onPressed: () => _act(d, 'revoke'),
                     ))
             : null,

@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import '/core/glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -358,7 +359,7 @@ class NotificationService {
     showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: FarmGlass.isDark(c) ? const Color(0xFF131318) : Colors.white,
         title: const Text('Approve new device?'),
         content: Text(body ?? 'A new device is trying to sign in to FARM.'),
         actions: [
@@ -374,7 +375,9 @@ class NotificationService {
                 MaterialPageRoute(builder: (_) => const TrustedDevicesPage()),
               );
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.black),
+            style: TextButton.styleFrom(
+              foregroundColor: themedInk(c, Colors.black),
+            ),
             child: const Text('Review'),
           ),
         ],
