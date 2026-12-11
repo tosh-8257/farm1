@@ -225,10 +225,10 @@ class _NewDevicePageState extends State<NewDevicePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: themedPageColor(context, Colors.white),
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, themedPageColor(context, Colors.white)),
       appBar: AppBar(
-        backgroundColor: themedPageColor(context, Colors.white),
+        backgroundColor: glassScaffoldColor(context, themedPageColor(context, Colors.white)),
         foregroundColor: themedInk(context, _black),
         elevation: 0,
         title: const Text('New device'),
@@ -242,7 +242,7 @@ class _NewDevicePageState extends State<NewDevicePage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _body() {

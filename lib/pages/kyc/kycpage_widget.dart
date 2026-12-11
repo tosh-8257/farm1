@@ -321,9 +321,9 @@ class _KycpageWidgetState extends State<KycpageWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       key: scaffoldKey,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refreshStatus,
@@ -403,6 +403,6 @@ class _KycpageWidgetState extends State<KycpageWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

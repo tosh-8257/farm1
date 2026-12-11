@@ -1,3 +1,4 @@
+import '/admin/widgets/admin_ui.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -115,7 +116,7 @@ class _AddSuperadminPageState extends State<AddSuperadminPage> {
           labelText: label,
           labelStyle: const TextStyle(color: Colors.white70),
           filled: true,
-          fillColor: const Color(0xFF162033),
+          fillColor: AdminColors.surface,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
@@ -131,9 +132,9 @@ class _AddSuperadminPageState extends State<AddSuperadminPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1320),
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B1320),
+        backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         leading: const BackChevron(),
         title: Text(

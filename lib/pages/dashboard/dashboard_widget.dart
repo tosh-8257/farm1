@@ -47,6 +47,19 @@ class DashboardWidget extends StatefulWidget {
   const DashboardWidget({super.key});
 
   static String routeName = 'Dashboard';
+
+  /// Destinations of the personal floating glass navigation.
+  static const navItems = <FarmNavItem>[
+    FarmNavItem(
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
+    FarmNavItem(icon: Icons.receipt_long_outlined, label: 'Activity'),
+    FarmNavItem(icon: Icons.swap_horiz_rounded, label: 'Send'),
+    FarmNavItem(icon: Icons.shield_outlined, label: 'Escrow'),
+    FarmNavItem(icon: Icons.person_outline_rounded, label: 'Profile'),
+  ];
   static String routePath = '/dashboard';
 
   @override
@@ -196,6 +209,31 @@ class _DashboardWidgetState extends State<DashboardWidget>
 
   bool _refreshInFlight = false;
   DateTime? _lastNavAt;
+
+  /// Floating glass navigation: same destinations and guards as the quick
+  /// actions (Send stays behind the KYC check).
+  void _onNavTap(int i) {
+    switch (i) {
+      case 0:
+        unawaited(_refreshDashboard());
+        return;
+      case 1:
+        _openOnce(() => context.pushNamed(AllTransactionsWidget.routeName));
+        return;
+      case 2:
+        _openOnce(() => _guardKycAccess(
+              feature: 'send & receive',
+              onAllowed: () => context.pushNamed(SendReceiveWidget.routeName),
+            ));
+        return;
+      case 3:
+        _openOnce(() => context.pushNamed('EscrowHub'));
+        return;
+      case 4:
+        _openOnce(() => context.pushNamed('ProfileSettings'));
+        return;
+    }
+  }
 
   void _openOnce(VoidCallback go) {
     final now = DateTime.now();
@@ -826,9 +864,17 @@ class _DashboardWidgetState extends State<DashboardWidget>
         FocusScope.of(context).unfocus();
         FocusManager.instance.primaryFocus?.unfocus();
       },
-      child: Scaffold(
+      child: FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
+        extendBody: !AccountContext.instance.isBusiness,
+        bottomNavigationBar: AccountContext.instance.isBusiness
+            ? null
+            : FloatingGlassNavBar(
+                items: DashboardWidget.navItems,
+                currentIndex: 0,
+                onTap: _onNavTap,
+              ),
         floatingActionButton: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -939,7 +985,8 @@ class _DashboardWidgetState extends State<DashboardWidget>
                     0.0,
                     MediaQuery.of(context).padding.top > 0 ? 12.0 : 8.0,
                     0.0,
-                    32.0,
+                    // Clear the floating glass navigation.
+                    120.0,
                   ),
                   child: Container(
                     child: Column(
@@ -2261,7 +2308,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                 child: LinearProgressIndicator(minHeight: 2),
               ),
           ]),
-      ),
+      )),
     );
   }
 }

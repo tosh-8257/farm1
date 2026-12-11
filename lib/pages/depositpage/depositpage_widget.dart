@@ -912,21 +912,21 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (!isKycApproved) {
-      return Scaffold(
+      return FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         body: SafeArea(
           child: KycRequiredWidget(
             feature: 'deposit',
             onKycApproved: () => setState(() {}),
           ),
         ),
-      );
+      ));
     }
 
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       key: scaffoldKey,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -1424,7 +1424,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _feeRow(String label, String value, {bool bold = false}) {

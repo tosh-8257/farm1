@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:farm/admin/widgets/admin_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
+import 'package:farm/core/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,13 +16,14 @@ void main() {
     expect(src.contains('/admin/currency-rates/current'), isTrue);
   });
 
-  test('admin search decoration is readable on white', () {
+  test('admin search decoration is readable on dark glass', () {
     final d = adminSearchDecoration('Search');
-    expect(d.fillColor, Colors.white);
+    expect(d.fillColor, AdminColors.surface);
+    expect(AppTheme.contrastRatio(AdminColors.textSecondary, d.fillColor!), greaterThanOrEqualTo(4.5));
     expect(d.hintStyle?.color, AdminColors.textSecondary);
   });
 
-  test('info colour meets AA on white', () {
-    expect(1.05 / (AdminColors.info.computeLuminance() + 0.05), greaterThanOrEqualTo(4.5));
+  test('info colour meets AA on obsidian', () {
+    expect(AppTheme.contrastRatio(AdminColors.info, FarmGlass.obsidian), greaterThanOrEqualTo(4.5));
   });
 }

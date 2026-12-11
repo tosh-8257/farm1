@@ -1225,9 +1225,9 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: Scaffold(
+      child: FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: showCreateEscrowDialog,
           backgroundColor: FlutterFlowTheme.of(context).primaryText,
@@ -1435,7 +1435,7 @@ class _EscrowHubWidgetState extends State<EscrowHubWidget> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

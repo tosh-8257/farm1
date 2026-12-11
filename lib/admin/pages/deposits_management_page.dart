@@ -166,9 +166,9 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
-    final accent = AppTheme.accentOn(bgColor);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
+    final accent = AppTheme.accentOn(FarmGlass.obsidian);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -188,7 +188,7 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
               const Expanded(
                   child: Center(
                       child:
-                          CircularProgressIndicator(color: Color(0xFF90CAF9))))
+                          CircularProgressIndicator(color: AppTheme.accent)))
             else
               Expanded(
                   child: RefreshIndicator(
@@ -447,10 +447,10 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
                           fontWeight: FontWeight.bold,
                           color: _statusFilter == s
                               ? AppTheme.onAccent
-                              : Colors.black)),
+                              : AdminColors.text)),
                   selected: _statusFilter == s,
                   selectedColor: AppTheme.accent,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AdminColors.surface,
                   side: BorderSide(
                       color: _statusFilter == s ? AppTheme.accent : Colors.black54,
                       width: 1),

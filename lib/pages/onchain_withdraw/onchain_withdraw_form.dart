@@ -387,7 +387,7 @@ class _AlgorandAddressScanPageState extends State<AlgorandAddressScanPage> {
   String? _hint;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => FarmGlassBackdrop(child: Scaffold(
         appBar: AppBar(title: const Text('Scan address')),
         body: Column(children: [
           Expanded(
@@ -412,7 +412,7 @@ class _AlgorandAddressScanPageState extends State<AlgorandAddressScanPage> {
             child: Text(_hint ?? 'Point the camera at an Algorand address QR'),
           ),
         ]),
-      );
+      ));
 }
 
 /// Status after submit: txId, explorer link, and polling until final.

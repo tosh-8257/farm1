@@ -19,9 +19,9 @@ class FeeManagementPage extends StatefulWidget {
 
 class _FeeManagementPageState extends State<FeeManagementPage>
     with AdminPageRefreshMixin<FeeManagementPage> {
-  final _bgColor = Colors.white;
-  final _cardColor = Colors.white;
-  final _accent = AppTheme.accentOn(Colors.white);
+  final _bgColor = Colors.transparent;
+  final _cardColor = FarmGlass.obsidianRaised;
+  final _accent = AppTheme.accentOn(FarmGlass.obsidian);
 
   List<dynamic> _fees = [];
   bool _loading = true;

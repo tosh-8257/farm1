@@ -1,3 +1,4 @@
+import '/admin/widgets/admin_ui.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import 'package:go_router/go_router.dart';
@@ -87,7 +88,7 @@ class _AddAdminPageState extends State<AddAdminPage> {
       labelText: label,
       labelStyle: const TextStyle(color: Colors.white70),
       filled: true,
-      fillColor: const Color(0xFF162033),
+      fillColor: AdminColors.surface,
       border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(
@@ -113,9 +114,9 @@ class _AddAdminPageState extends State<AddAdminPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1320),
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0B1320),
+        backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         leading: const BackChevron(),
         title: Text('Create Admin',

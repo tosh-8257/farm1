@@ -407,7 +407,7 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute(
-          builder: (_) => Theme(data: AppTheme.lightTheme(), child: page)),
+          builder: (_) => AdminGlassTheme(child: page)),
     );
   }
 
@@ -478,14 +478,16 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
 
   Future<void> _openAddAdminPage() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AddAdminPage()),
+      MaterialPageRoute(
+          builder: (_) => const AdminGlassTheme(child: AddAdminPage())),
     );
     await _loadDashboardData();
   }
 
   Future<void> _openAddSuperadminPage() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AddSuperadminPage()),
+      MaterialPageRoute(
+          builder: (_) => const AdminGlassTheme(child: AddSuperadminPage())),
     );
     await _loadDashboardData();
   }
@@ -496,8 +498,8 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = const Color(0xFF0B1320);
-    final cardColor = const Color(0xFF111B2A);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
     const accent = AppTheme.accent;
     final muted = Colors.white70;
 
@@ -1101,7 +1103,8 @@ class _SuperadminDashboardPageState extends State<SuperadminDashboardPage>
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => const SuperadminWalletPage(),
+                builder: (_) =>
+                    const AdminGlassTheme(child: SuperadminWalletPage()),
               ),
             );
           },

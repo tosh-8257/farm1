@@ -273,13 +273,13 @@ class _ChangePinPageWidgetState
   // ================= BUILD =================
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.background,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, context.background),
 
       appBar: AppBar(
         elevation: 0,
         centerTitle: true,
-        backgroundColor: context.background,
+        backgroundColor: glassScaffoldColor(context, context.background),
         foregroundColor: context.onSurface,
         leading: const BackChevron(),
         title: Text(
@@ -409,6 +409,6 @@ class _ChangePinPageWidgetState
           },
         ),
       ),
-    );
+    ));
   }
 }

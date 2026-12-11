@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
@@ -97,15 +98,15 @@ class _LanguageSettingsPageWidgetState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text(
           'language'.tr(),
         ),
         elevation: 0,
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
       ),
       body: loading
           ? const Center(
@@ -137,6 +138,6 @@ class _LanguageSettingsPageWidgetState
                 );
               },
             ),
-    );
+    ));
   }
 }

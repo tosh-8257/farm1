@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/backend/services/api_service.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -131,15 +132,15 @@ class _MerchantSalesWidgetState extends State<MerchantSalesWidget> {
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
 
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: const Text('Sales History'),
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         elevation: 0,
         iconTheme: IconThemeData(color: theme.primaryText),
       ),
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       body: RefreshIndicator(
         onRefresh: _loadSales,
         child: SingleChildScrollView(
@@ -315,6 +316,6 @@ class _MerchantSalesWidgetState extends State<MerchantSalesWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

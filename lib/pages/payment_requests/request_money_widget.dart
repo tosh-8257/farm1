@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
 // Removed unused import
@@ -71,7 +72,7 @@ class _RequestMoneyWidgetState extends State<RequestMoneyWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text('common.request_money'.tr()),
@@ -112,6 +113,6 @@ class _RequestMoneyWidgetState extends State<RequestMoneyWidget> {
           ],
         ),
       ),
-    );
+    ));
   }
 }

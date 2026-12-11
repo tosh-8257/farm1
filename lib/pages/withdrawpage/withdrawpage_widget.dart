@@ -1163,21 +1163,21 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (!isKycApproved) {
-      return Scaffold(
+      return FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         body: SafeArea(
           child: KycRequiredWidget(
             feature: 'withdraw',
             onKycApproved: () => setState(() {}),
           ),
         ),
-      );
+      ));
     }
 
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       key: scaffoldKey,
-      backgroundColor: theme.primaryBackground,
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -1679,6 +1679,6 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

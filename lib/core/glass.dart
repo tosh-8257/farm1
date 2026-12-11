@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
@@ -148,6 +150,84 @@ class FarmGlass {
 
   static Color brightestPanelTone() =>
       Color.alphaBlend(Colors.white.withValues(alpha: 0.11), obsidian);
+
+  /// Corner radius of the floating glass navigation pill.
+  static const navRadius = 28.0;
+
+  /// Obsidian glass panel that does not depend on the ambient theme (admin
+  /// console, superadmin screens and other always-dark surfaces).
+  static BoxDecoration darkPanel({double r = radius, bool emphasis = false}) =>
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(r),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: emphasis ? 0.11 : 0.075),
+            Colors.white.withValues(alpha: 0.02),
+            obsidianRaised.withValues(alpha: 0.92),
+          ],
+          stops: const [0.0, 0.45, 1.0],
+        ),
+        border: Border.all(
+          color: champagne.withValues(alpha: 0.38),
+          width: emphasis ? 1.2 : 0.9,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.55),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      );
+
+  /// Decoration of the floating glass navigation pill.
+  static BoxDecoration nav(BuildContext c) {
+    if (!isDark(c)) {
+      return BoxDecoration(
+        borderRadius: BorderRadius.circular(navRadius),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xF2FFFFFF), Color(0xF2F8F5EC)],
+        ),
+        border: Border.all(color: pearlOutline, width: 0.9),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x26000000),
+            blurRadius: 24,
+            offset: Offset(0, 10),
+          ),
+        ],
+      );
+    }
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(navRadius),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.12),
+          Colors.white.withValues(alpha: 0.035),
+          obsidianRaised.withValues(alpha: 0.94),
+        ],
+        stops: const [0.0, 0.4, 1.0],
+      ),
+      border: Border.all(color: champagne.withValues(alpha: 0.45), width: 0.9),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.6),
+          blurRadius: 30,
+          offset: const Offset(0, 14),
+        ),
+      ],
+    );
+  }
+
+  /// Brightest tone under the navigation pill (for contrast checks).
+  static Color brightestNavTone() =>
+      Color.alphaBlend(Colors.white.withValues(alpha: 0.12), obsidianRaised);
 }
 
 /// Turns an ordinary surface [BoxDecoration] into curved glass, so every
@@ -259,3 +339,185 @@ Color themedMutedInk(BuildContext c, [Color light = const Color(0xFF6B6B6B)]) =>
 /// Hard-coded light grey fill (tracks, tiles, fields) made theme-aware.
 Color themedSoftFill(BuildContext c, [Color light = const Color(0xFFF2F2F2)]) =>
     FarmGlass.isDark(c) ? const Color(0xFF1C1C24) : light;
+
+/// Obsidian page backdrop with the faint warm glow. Wrap a [Scaffold] whose
+/// background is [glassScaffoldColor] so the glow shows behind glass cards.
+/// Light mode keeps [fallback] (or the theme's scaffold colour).
+class FarmGlassBackdrop extends StatelessWidget {
+  const FarmGlassBackdrop({super.key, required this.child, this.fallback});
+
+  final Widget child;
+  final Color? fallback;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: FarmGlass.background(
+          context,
+          fallback ?? Theme.of(context).scaffoldBackgroundColor,
+        ),
+        child: child,
+      );
+}
+
+/// Scaffold / app bar colour for a screen inside [FarmGlassBackdrop]: clear
+/// in dark mode so the obsidian glow shows, the screen's own colour in light.
+Color glassScaffoldColor(BuildContext c, Color light) =>
+    FarmGlass.isDark(c) ? Colors.transparent : light;
+
+/// One destination of a [FloatingGlassNavBar].
+class FarmNavItem {
+  const FarmNavItem({
+    required this.icon,
+    required this.label,
+    IconData? activeIcon,
+  }) : activeIcon = activeIcon ?? icon;
+
+  final IconData icon;
+  final IconData activeIcon;
+  final String label;
+}
+
+/// Floating curved glass navigation: a rounded pill that hovers above the
+/// bottom edge, dark glass with a champagne hairline in dark mode (pearl
+/// glass in light mode), gold active item and crisp white inactive items.
+/// With [scrollable] the items scroll sideways (long admin menus).
+class FloatingGlassNavBar extends StatelessWidget {
+  const FloatingGlassNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    this.scrollable = false,
+  });
+
+  final List<FarmNavItem> items;
+
+  /// Selected item, or -1 when none is selected.
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final bool scrollable;
+
+  static const activeKey = ValueKey('farm-glass-nav-active');
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = FarmGlass.isDark(context);
+    final tiles = <Widget>[
+      for (var i = 0; i < items.length; i++)
+        _NavTile(
+          item: items[i],
+          selected: i == currentIndex,
+          dark: dark,
+          width: scrollable ? 84 : null,
+          onTap: () => onTap(i),
+        ),
+    ];
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(FarmGlass.navRadius),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            key: const ValueKey('farm-glass-nav'),
+            decoration: FarmGlass.nav(context),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: scrollable
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: tiles),
+                  )
+                : Row(
+                    children: [for (final t in tiles) Expanded(child: t)],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavTile extends StatelessWidget {
+  const _NavTile({
+    required this.item,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+    this.width,
+  });
+
+  final FarmNavItem item;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    // Dark: gold icon and label on a faint gold-tinted pill.
+    // Light: solid gold pill with dark text (gold text on white fails AA).
+    final Color fg;
+    final BoxDecoration? pill;
+    if (selected) {
+      fg = dark ? AppTheme.accent : AppTheme.onAccent;
+      pill = BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: dark
+            ? AppTheme.accent.withValues(alpha: 0.14)
+            : AppTheme.accent,
+        border: Border.all(
+          color: dark
+              ? FarmGlass.champagne.withValues(alpha: 0.55)
+              : Colors.transparent,
+          width: 0.8,
+        ),
+      );
+    } else {
+      fg = dark ? Colors.white.withValues(alpha: 0.86) : const Color(0xFF374151);
+      pill = null;
+    }
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: AnimatedContainer(
+            key: selected ? FloatingGlassNavBar.activeKey : null,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            width: width,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            decoration: pill,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(selected ? item.activeIcon : item.icon,
+                    size: 22, color: fg),
+                const SizedBox(height: 3),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

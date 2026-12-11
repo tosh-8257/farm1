@@ -338,7 +338,7 @@ class _KycManagementPageState extends State<KycManagementPage>
                     Row(children: [
                       CircleAvatar(
                           radius: 22,
-                          backgroundColor: const Color(0xFFEAF2FF),
+                          backgroundColor: AdminColors.iconTile,
                           child:
                               Icon(Icons.person, color: context.primaryColor)),
                       const SizedBox(width: 12),

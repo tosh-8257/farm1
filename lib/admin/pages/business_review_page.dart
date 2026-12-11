@@ -1,3 +1,4 @@
+import '/admin/widgets/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
@@ -53,17 +54,17 @@ class _BusinessReviewPageState extends State<BusinessReviewPage> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
+      color: Colors.transparent,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
           child: Row(children: [
             if (widget.onGoBack != null)
-              IconButton(icon: const Icon(Icons.arrow_back, color: Colors.black), onPressed: widget.onGoBack),
+              IconButton(icon: const Icon(Icons.arrow_back, color: AdminColors.text), onPressed: widget.onGoBack),
             const Expanded(
                 child: Text('Business KYB',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.black))),
-            IconButton(icon: const Icon(Icons.refresh, color: Colors.black), onPressed: _load),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AdminColors.text))),
+            IconButton(icon: const Icon(Icons.refresh, color: AdminColors.text), onPressed: _load),
           ]),
         ),
         SizedBox(
@@ -76,9 +77,9 @@ class _BusinessReviewPageState extends State<BusinessReviewPage> {
                   label: Text(f.value),
                   selected: _filter == f.key,
                   selectedColor: AppTheme.accent,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.black26),
-                  labelStyle: TextStyle(color: _filter == f.key ? Colors.white : Colors.black),
+                  backgroundColor: AdminColors.surface,
+                  side: const BorderSide(color: AdminColors.border),
+                  labelStyle: TextStyle(color: _filter == f.key ? AppTheme.onAccent : AdminColors.text),
                   showCheckmark: false,
                   onSelected: (_) {
                     setState(() => _filter = f.key);
@@ -94,13 +95,13 @@ class _BusinessReviewPageState extends State<BusinessReviewPage> {
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: Colors.black));
+    if (_loading) return const Center(child: CircularProgressIndicator(color: AdminColors.text));
     if (_error != null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54)),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: _load, child: const Text('Retry', style: TextStyle(color: Colors.black))),
+          OutlinedButton(onPressed: _load, child: const Text('Retry', style: TextStyle(color: AdminColors.text))),
         ]),
       );
     }
@@ -128,7 +129,7 @@ class _BusinessReviewPageState extends State<BusinessReviewPage> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${b['legal_name'] ?? 'Unnamed business'}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.black)),
+                        style: const TextStyle(fontWeight: FontWeight.w700, color: AdminColors.text)),
                     const SizedBox(height: 4),
                     Text('@${owner['username'] ?? '—'} · ${b['registration_country'] ?? '—'} · submitted ${_d(b['submitted_at'])}',
                         style: const TextStyle(color: Colors.black54, fontSize: 13)),
@@ -151,8 +152,8 @@ String _d(dynamic v) {
 
 Widget _chip(String s) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.black45)),
-      child: Text(s, style: const TextStyle(fontSize: 12, color: Colors.black)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AdminColors.border)),
+      child: Text(s, style: const TextStyle(fontSize: 12, color: AdminColors.text)),
     );
 
 class _BusinessReviewDetail extends StatefulWidget {
@@ -186,7 +187,7 @@ class _DetailState extends State<_BusinessReviewDetail> {
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 170, child: Text(k, style: const TextStyle(color: Colors.black54))),
-          Expanded(child: SelectableText('${v ?? '—'}', style: const TextStyle(color: Colors.black))),
+          Expanded(child: SelectableText('${v ?? '—'}', style: const TextStyle(color: AdminColors.text))),
         ]),
       );
 
@@ -195,7 +196,7 @@ class _DetailState extends State<_BusinessReviewDetail> {
         padding: const EdgeInsets.all(16),
         decoration: glassify(context, BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.black12))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.black)),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AdminColors.text)),
           const SizedBox(height: 8),
           ...children,
         ]),
@@ -205,10 +206,10 @@ class _DetailState extends State<_BusinessReviewDetail> {
   Widget build(BuildContext context) {
     final b = _b;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AdminColors.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AdminColors.surface,
+        foregroundColor: AdminColors.text,
         elevation: 0,
         title: Text(b?['legal_name']?.toString() ?? 'Business'),
       ),
@@ -216,10 +217,10 @@ class _DetailState extends State<_BusinessReviewDetail> {
           ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(_error!, style: const TextStyle(color: Colors.black54)),
-              TextButton(onPressed: _load, child: const Text('Retry', style: TextStyle(color: Colors.black))),
+              TextButton(onPressed: _load, child: const Text('Retry', style: TextStyle(color: AdminColors.text))),
             ]))
           : b == null
-              ? const Center(child: CircularProgressIndicator(color: Colors.black))
+              ? const Center(child: CircularProgressIndicator(color: AdminColors.text))
               : ListView(padding: const EdgeInsets.all(20), children: [
                   _section('Status', [
                     _kv('Status', statusLabel('${b['status']}')),
@@ -257,8 +258,8 @@ class _DetailState extends State<_BusinessReviewDetail> {
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(
                             '${d['file_url']}'.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-                            color: Colors.black),
-                        title: Text(statusLabel('${d['doc_type']}'), style: const TextStyle(color: Colors.black)),
+                            color: AdminColors.text),
+                        title: Text(statusLabel('${d['doc_type']}'), style: const TextStyle(color: AdminColors.text)),
                         subtitle: Text('${d['file_name'] ?? ''}', style: const TextStyle(color: Colors.black54)),
                         trailing: const Icon(Icons.open_in_new, color: Colors.black54),
                         onTap: () {
