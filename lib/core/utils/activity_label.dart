@@ -13,11 +13,20 @@ ActivityLabel? systemActivityLabel(Map<dynamic, dynamic> tx) {
   final label = '${meta['label'] ?? ''}'.trim();
   switch (kind) {
     case 'travel_hotel':
-      return ActivityLabel(label.isNotEmpty ? label : 'Hotel booking', 'Hotel booking');
+      return ActivityLabel(
+        label.isNotEmpty ? label : 'Hotel booking',
+        'Hotel booking',
+      );
     case 'travel_flight':
-      return ActivityLabel(label.isNotEmpty ? label : 'Flight booking', 'Flight booking');
+      return ActivityLabel(
+        label.isNotEmpty ? label : 'Flight booking',
+        'Flight booking',
+      );
     case 'travel_refund':
-      return ActivityLabel(label.isNotEmpty ? label : 'Travel refund', 'Refund');
+      return ActivityLabel(
+        label.isNotEmpty ? label : 'Travel refund',
+        'Refund',
+      );
     default:
       return null;
   }

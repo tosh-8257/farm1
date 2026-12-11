@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
@@ -258,13 +259,13 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
           padding: const EdgeInsets.all(16),
           child: Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               boxShadow: const [
                 BoxShadow(color: Color(0x14000000), blurRadius: 12)
               ],
-            ),
+            )),
             child: step2 ? _buildPay() : _buildChoose(),
           ),
         ),
@@ -390,10 +391,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
       Center(
         child: Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             border: Border.all(color: Colors.black12),
             borderRadius: BorderRadius.circular(12),
-          ),
+          )),
           child: QrImageView(
               data: _address!, size: 200, backgroundColor: Colors.white),
         ),
@@ -405,10 +406,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
       const SizedBox(height: 12),
       Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: const Color(0xFFE8F5E9),
           borderRadius: BorderRadius.circular(10),
-        ),
+        )),
         child: Row(children: [
           const SizedBox(
               width: 16,
@@ -440,10 +441,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
         padding: const EdgeInsets.only(bottom: 10),
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: const Color(0xFFF5F6F8),
             borderRadius: BorderRadius.circular(10),
-          ),
+          )),
           child: Row(children: [
             Expanded(
               child:
@@ -465,10 +466,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
   Widget _errorBox(String msg) => Container(
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: const Color(0xFFFFEBEE),
           borderRadius: BorderRadius.circular(10),
-        ),
+        )),
         child: Text(msg, style: _t(12, c: const Color(0xFFC62828))),
       );
 }

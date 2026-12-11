@@ -404,7 +404,8 @@ class DarkModeTheme extends FlutterFlowTheme {
   late Color alternate = AppTheme.darkSurface;
   late Color primaryText = AppTheme.darkTextPrimary;
   late Color secondaryText = AppTheme.darkTextSecondary;
-  late Color primaryBackground = AppTheme.darkBackground;
+  // Black Obsidian Glass base.
+  late Color primaryBackground = const Color(0xFF07070A);
   late Color secondaryBackground = AppTheme.darkSurface;
   late Color brandAccent = AppTheme.accent;
   late Color onBrandAccent = AppTheme.onAccent;

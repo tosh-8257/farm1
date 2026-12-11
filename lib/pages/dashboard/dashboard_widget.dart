@@ -1,4 +1,5 @@
 import '/components/farm_coin_icon.dart';
+import 'package:farm/core/glass.dart';
 import 'dart:async';
 // Removed unused import
 import '/backend/services/api_service.dart';
@@ -946,12 +947,12 @@ class _DashboardWidgetState extends State<DashboardWidget>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Container(
-                          decoration: BoxDecoration(
+                          decoration: glassify(context, BoxDecoration(
                             color: FlutterFlowTheme.of(
                               context,
                             ).primaryBackground,
                             shape: BoxShape.rectangle,
-                          ),
+                          )),
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
                               24.0,
@@ -1276,7 +1277,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                 constraints: const BoxConstraints(
                                   minHeight: 180.0,
                                 ),
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color:
                                       Theme.of(context).brightness ==
                                           Brightness.dark
@@ -1284,7 +1285,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                       : FlutterFlowTheme.of(context).primary,
                                   borderRadius: BorderRadius.circular(24.0),
                                   shape: BoxShape.rectangle,
-                                ),
+                                )),
                                 child: Stack(
                                   alignment: const AlignmentDirectional(
                                     -1.0,
@@ -1299,7 +1300,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                       child: Container(
                                         width: 150.0,
                                         height: 150.0,
-                                        decoration: BoxDecoration(
+                                        decoration: glassify(context, BoxDecoration(
                                           color:
                                               Theme.of(context).brightness ==
                                                   Brightness.dark
@@ -1313,7 +1314,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                             9999.0,
                                           ),
                                           shape: BoxShape.rectangle,
-                                        ),
+                                        )),
                                       ),
                                     ),
                                     Container(
@@ -1324,7 +1325,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                       child: Container(
                                         width: 100.0,
                                         height: 100.0,
-                                        decoration: BoxDecoration(
+                                        decoration: glassify(context, BoxDecoration(
                                           color:
                                               Theme.of(context).brightness ==
                                                   Brightness.dark
@@ -1338,7 +1339,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                             9999.0,
                                           ),
                                           shape: BoxShape.rectangle,
-                                        ),
+                                        )),
                                       ),
                                     ),
                                     Padding(
@@ -1565,13 +1566,13 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                                           ? (screenWidth - 24) /
                                                                 2
                                                           : 96.0,
-                                                      decoration: BoxDecoration(
+                                                      decoration: glassify(context, BoxDecoration(
                                                         color: color,
                                                         borderRadius:
                                                             BorderRadius.circular(
                                                               12.0,
                                                             ),
-                                                      ),
+                                                      )),
                                                       padding:
                                                           const EdgeInsets.symmetric(
                                                             horizontal: 6.0,
@@ -1791,7 +1792,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                 ),
                                 child: Container(
                                   child: Container(
-                                    decoration: BoxDecoration(
+                                    decoration: glassify(context, BoxDecoration(
                                       color: FlutterFlowTheme.of(
                                         context,
                                       ).secondaryBackground,
@@ -1812,7 +1813,7 @@ class _DashboardWidgetState extends State<DashboardWidget>
                                           offset: const Offset(0.0, 10.0),
                                         ),
                                       ],
-                                    ),
+                                    )),
                                     child: Padding(
                                       padding: EdgeInsets.all(
                                         MediaQuery.of(context).size.height < 700

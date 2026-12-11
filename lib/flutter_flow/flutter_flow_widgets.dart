@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
 class FFButtonOptions {
@@ -220,13 +221,13 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
         return Container(
           height: widget.options.height,
           width: widget.options.width,
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             border: Border.fromBorderSide(
               widget.options.borderSide ?? BorderSide.none,
             ),
             borderRadius:
                 widget.options.borderRadius ?? BorderRadius.circular(8),
-          ),
+          )),
           child: IconButton(
             splashRadius: 1.0,
             icon: Padding(
@@ -419,10 +420,10 @@ class _FFFocusIndicatorState extends State<FFFocusIndicator> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       padding: _hasFocus ? widget.padding : null,
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         border: _hasFocus ? widget.border : null,
         borderRadius: widget.borderRadius ?? BorderRadius.circular(4),
-      ),
+      )),
       child: childWidget,
     );
   }

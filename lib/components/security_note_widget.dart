@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,7 +47,7 @@ class _SecurityNoteWidgetState extends State<SecurityNoteWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: FlutterFlowTheme.of(context).secondaryBackground,
         borderRadius: BorderRadius.circular(24.0),
         shape: BoxShape.rectangle,
@@ -54,7 +55,7 @@ class _SecurityNoteWidgetState extends State<SecurityNoteWidget> {
           color: FlutterFlowTheme.of(context).alternate,
           width: 1.0,
         ),
-      ),
+      )),
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Container(

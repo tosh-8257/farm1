@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,7 +61,7 @@ class _EscrowItemWidgetState extends State<EscrowItemWidget> {
       padding: const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 16.0),
       child: Container(
         child: Container(
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: FlutterFlowTheme.of(context).secondaryBackground,
             borderRadius: BorderRadius.circular(20.0),
             shape: BoxShape.rectangle,
@@ -68,7 +69,7 @@ class _EscrowItemWidgetState extends State<EscrowItemWidget> {
               color: FlutterFlowTheme.of(context).alternate,
               width: 1.0,
             ),
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Container(
@@ -90,11 +91,11 @@ class _EscrowItemWidgetState extends State<EscrowItemWidget> {
                           Container(
                             width: 40.0,
                             height: 40.0,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: FlutterFlowTheme.of(context).primaryText,
                               borderRadius: BorderRadius.circular(9999.0),
                               shape: BoxShape.rectangle,
-                            ),
+                            )),
                             alignment: const AlignmentDirectional(0.0, 0.0),
                             child: Icon(
                               Icons.person_rounded,
@@ -165,7 +166,7 @@ class _EscrowItemWidgetState extends State<EscrowItemWidget> {
                         ].divide(const SizedBox(width: 16.0)),
                       ),
                       Container(
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color: FlutterFlowTheme.of(context).primaryBackground,
                           borderRadius: BorderRadius.circular(14.0),
                           shape: BoxShape.rectangle,
@@ -173,7 +174,7 @@ class _EscrowItemWidgetState extends State<EscrowItemWidget> {
                             color: FlutterFlowTheme.of(context).alternate,
                             width: 1.0,
                           ),
-                        ),
+                        )),
                         child: Padding(
                           padding: const EdgeInsetsDirectional.fromSTEB(
                               12.0, 8.0, 12.0, 8.0),

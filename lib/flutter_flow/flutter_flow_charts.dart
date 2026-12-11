@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:farm/core/glass.dart';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -378,14 +379,14 @@ class FlutterFlowChartLegendWidget extends StatelessWidget {
         width: width,
         height: height,
         padding: padding,
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: backgroundColor,
           borderRadius: borderRadius,
           border: Border.all(
             color: borderColor,
             width: borderWidth,
           ),
-        ),
+        )),
         child: Column(
           children: entries
               .map(
@@ -394,10 +395,10 @@ class FlutterFlowChartLegendWidget extends StatelessWidget {
                     Container(
                       height: indicatorSize,
                       width: indicatorSize,
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: entry.color,
                         borderRadius: indicatorBorderRadius,
-                      ),
+                      )),
                     ),
                     Padding(
                       padding: textPadding,

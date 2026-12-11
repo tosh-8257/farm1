@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -64,11 +65,11 @@ class _ActionCircleWidgetState extends State<ActionCircleWidget> {
               child: Container(
                 width: 56.0,
                 height: 56.0,
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: FlutterFlowTheme.of(context).onPrimary13,
                   borderRadius: BorderRadius.circular(9999.0),
                   shape: BoxShape.rectangle,
-                ),
+                )),
                 alignment: const AlignmentDirectional(0.0, 0.0),
                 child: widget.icon!,
               ),

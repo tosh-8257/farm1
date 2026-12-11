@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -459,11 +460,11 @@ class _AssistantChatPageState extends State<AssistantChatPage> {
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           constraints: BoxConstraints(maxWidth: MediaQuery.of(c).size.width * 0.78),
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16),
             border: mine ? null : Border.all(color: borderColor(c)),
-          ),
+          )),
           child: mine
               ? Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                   Text('${m['content']}', style: TextStyle(color: fg, height: 1.35)),
@@ -570,7 +571,7 @@ class _AssistantChatPageState extends State<AssistantChatPage> {
         ),
       Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: borderColor(c)))),
+        decoration: glassify(context, BoxDecoration(border: Border(top: BorderSide(color: borderColor(c))))),
         child: Row(children: [
           Expanded(
             child: TextField(

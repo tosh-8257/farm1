@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/services/account_context.dart';
 import '/pages/business/business_ui.dart';
@@ -14,11 +15,11 @@ class AccountSwitcherWidget extends StatelessWidget {
       animation: ctx,
       builder: (context, _) => Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardColor(context),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: borderColor(context)),
-        ),
+        )),
         child: Row(
           children: [
             _segment(context, 'Personal', AccountMode.personal, ctx),
@@ -48,10 +49,10 @@ class AccountSwitcherWidget extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: selected ? fg : Colors.transparent,
               borderRadius: BorderRadius.circular(999),
-            ),
+            )),
             alignment: Alignment.center,
             child: Text(
               label,

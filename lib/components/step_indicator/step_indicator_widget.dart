@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'step_indicator_model.dart';
@@ -48,13 +49,13 @@ class _StepIndicatorWidgetState extends State<StepIndicatorWidget> {
         Container(
           width: widget.active ? 24.0 : 8.0,
           height: 8.0,
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: widget.active
                 ? FlutterFlowTheme.of(context).primary
                 : FlutterFlowTheme.of(context).alternate,
             borderRadius: BorderRadius.circular(9999.0),
             shape: BoxShape.rectangle,
-          ),
+          )),
         ),
       ].divide(const SizedBox(width: 4.0)),
     );

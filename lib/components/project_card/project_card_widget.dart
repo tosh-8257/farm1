@@ -1,4 +1,5 @@
 import '/components/button/button_widget.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -68,7 +69,7 @@ class _ProjectCardWidgetState extends State<ProjectCardWidget> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(20.0),
           child: Container(
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.circular(20.0),
               shape: BoxShape.rectangle,
@@ -76,7 +77,7 @@ class _ProjectCardWidgetState extends State<ProjectCardWidget> {
                 color: FlutterFlowTheme.of(context).alternate,
                 width: 1.0,
               ),
-            ),
+            )),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.start,
@@ -105,11 +106,11 @@ class _ProjectCardWidgetState extends State<ProjectCardWidget> {
                           child: Container(
                             alignment: const AlignmentDirectional(1.0, -1.0),
                             child: Container(
-                              decoration: BoxDecoration(
+                              decoration: glassify(context, BoxDecoration(
                                 color: FlutterFlowTheme.of(context).primary,
                                 borderRadius: BorderRadius.circular(9999.0),
                                 shape: BoxShape.rectangle,
-                              ),
+                              )),
                               child: Padding(
                                 padding: const EdgeInsetsDirectional.fromSTEB(
                                     16.0, 8.0, 16.0, 8.0),

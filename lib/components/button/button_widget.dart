@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -99,7 +100,7 @@ class _ButtonWidgetState extends State<ButtonWidget> {
                 }
               },
         child: Container(
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: () {
             if (widget.variant == 'secondary') {
               return FlutterFlowTheme.of(context).secondary;
@@ -170,7 +171,7 @@ class _ButtonWidgetState extends State<ButtonWidget> {
                 : Colors.transparent,
             width: widget.variant == 'outline' ? 1.0 : 0.0,
           ),
-        ),
+        )),
         child: Stack(
           alignment: AlignmentDirectional(0.0, 0.0),
           children: [

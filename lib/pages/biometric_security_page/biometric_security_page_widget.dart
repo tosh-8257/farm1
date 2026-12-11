@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import 'package:farm/core/glass.dart';
 import '/core/theme_extensions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
@@ -191,7 +192,7 @@ class _BiometricSecurityPageWidgetState
   }) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: context.surface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(
@@ -205,7 +206,7 @@ class _BiometricSecurityPageWidgetState
             offset: const Offset(0, 20),
           ),
         ],
-      ),
+      )),
       child: Padding(
         padding: const EdgeInsets.all(22),
         child: Row(
@@ -213,13 +214,13 @@ class _BiometricSecurityPageWidgetState
             Container(
               width: 58,
               height: 58,
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: context.onSurface.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: context.onSurface.withValues(alpha: 0.08),
                 ),
-              ),
+              )),
               child: Icon(
                 icon,
                 color: context.onSurface,
@@ -265,13 +266,13 @@ class _BiometricSecurityPageWidgetState
     return Expanded(
       child: Container(
         height: 120,
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: context.surface,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
             color: context.onSurface.withValues(alpha: 0.06),
           ),
-        ),
+        )),
         child: Padding(
           padding: const EdgeInsets.all(22),
           child: Column(
@@ -332,11 +333,11 @@ class _BiometricSecurityPageWidgetState
                           Container(
                             width: 56,
                             height: 56,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: context.onSurface,
                               borderRadius:
                                   BorderRadius.circular(18),
-                            ),
+                            )),
                             child: Center(
                               child: Text(
                                 "F",
@@ -384,7 +385,7 @@ class _BiometricSecurityPageWidgetState
                           horizontal: 16,
                           vertical: 10,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color: context.onSurface
                               .withValues(alpha: 0.06),
                           borderRadius:
@@ -393,7 +394,7 @@ class _BiometricSecurityPageWidgetState
                             color: context.onSurface
                                 .withValues(alpha: 0.08),
                           ),
-                        ),
+                        )),
                         child: Row(
                           children: [
                             Icon(
@@ -434,7 +435,7 @@ class _BiometricSecurityPageWidgetState
                     child: Container(
                       width: 320,
                       height: 320,
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
@@ -445,36 +446,36 @@ class _BiometricSecurityPageWidgetState
                             Colors.transparent,
                           ],
                         ),
-                      ),
+                      )),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           Container(
                             width: 280,
                             height: 280,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: context.onSurface
                                     .withValues(alpha: 0.06),
                               ),
-                            ),
+                            )),
                           ),
                           Container(
                             width: 220,
                             height: 220,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: context.onSurface
                                     .withValues(alpha: 0.08),
                               ),
-                            ),
+                            )),
                           ),
                           Container(
                             width: 170,
                             height: 170,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: const Color(
                                 0xFF0E0E0E,
                               ),
@@ -491,7 +492,7 @@ class _BiometricSecurityPageWidgetState
                                   spreadRadius: 10,
                                 ),
                               ],
-                            ),
+                            )),
                             child: Padding(
                               padding:
                                   const EdgeInsets.all(28),
@@ -628,7 +629,7 @@ class _BiometricSecurityPageWidgetState
                   /// STATUS CARD
                   Container(
                     width: double.infinity,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: const Color(0xFF0F0F0F),
                       borderRadius:
                           BorderRadius.circular(32),
@@ -636,7 +637,7 @@ class _BiometricSecurityPageWidgetState
                         color:
                             context.onSurface.withValues(alpha: 0.08),
                       ),
-                    ),
+                    )),
                     child: Padding(
                       padding:
                           const EdgeInsets.all(28),
@@ -647,14 +648,14 @@ class _BiometricSecurityPageWidgetState
                               Container(
                                 width: 54,
                                 height: 54,
-                                decoration: BoxDecoration(
+                                decoration: glassify(context, BoxDecoration(
                                   color: context.onSurface
                                       .withValues(alpha: 0.06),
                                   borderRadius:
                                       BorderRadius.circular(
                                     18,
                                   ),
-                                ),
+                                )),
                                 child: Icon(
                                   Icons.fingerprint_rounded,
                                   color: context.onSurface,
@@ -814,13 +815,13 @@ class _BiometricSecurityPageWidgetState
 
                   Container(
                     width: double.infinity,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: const Color(0xFF0F0F0F),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
                         color: context.onSurface.withValues(alpha: 0.08),
                       ),
-                    ),
+                    )),
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Column(

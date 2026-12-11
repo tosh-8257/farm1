@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import '/services/auth/auth_service.dart';
 import '/backend/services/api_service.dart';
@@ -946,10 +947,10 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
                     child: Container(
                       width: 40.0,
                       height: 4.0,
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: FlutterFlowTheme.of(context).alternate,
                         borderRadius: BorderRadius.circular(9999.0),
-                      ),
+                      )),
                     ),
                   ),
                 ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
@@ -382,13 +383,13 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   color: Theme.of(context)
                       .colorScheme
                       .surfaceContainerHighest
                       .withValues(alpha: 0.35),
-                ),
+                )),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -435,9 +436,9 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
               if (_error != null)
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                       color: Colors.redAccent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12))),
                   child: Row(
                     children: [
                       const Icon(Icons.warning_amber_rounded,
@@ -452,9 +453,9 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
               if (_statusMessage != null && _completed)
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
+                  decoration: glassify(context, BoxDecoration(
                       color: Colors.green.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12))),
                   child: Row(
                     children: [
                       const Icon(Icons.check_circle_rounded,

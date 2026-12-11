@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
 import '/backend/services/api_service.dart';
 import '/core/theme_extensions.dart';
@@ -176,10 +177,10 @@ class _ChangePinPageWidgetState
           margin: const EdgeInsets.all(8),
           width: 18,
           height: 18,
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             shape: BoxShape.circle,
             color: i < value.length ? Colors.white : context.borderColor,
-          ),
+          )),
         ),
       ),
     );
@@ -201,10 +202,10 @@ class _ChangePinPageWidgetState
         width: keySize,
         height: keySize,
         margin: EdgeInsets.all(keyMargin),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: keyBg,
           borderRadius: BorderRadius.circular(18),
-        ),
+        )),
         alignment: Alignment.center,
         child: Text(
           value,
@@ -247,12 +248,12 @@ class _ChangePinPageWidgetState
               width: MediaQuery.of(context).size.width < 360 ? 62 : 72,
               height: MediaQuery.of(context).size.width < 360 ? 62 : 72,
               margin: EdgeInsets.all(MediaQuery.of(context).size.width < 360 ? 6 : 8),
-              decoration: BoxDecoration(
+              decoration: glassify(context, BoxDecoration(
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Colors.grey[800]
                     : Colors.black,
                 borderRadius: BorderRadius.circular(18),
-              ),
+              )),
               child: IconButton(
                 onPressed: delete,
                 icon: Icon(
@@ -309,10 +310,10 @@ class _ChangePinPageWidgetState
                       Container(
                         width: 86,
                         height: 86,
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: context.surface,
                   borderRadius: BorderRadius.circular(24),
-                ),
+                )),
                 child: Icon(
                   Icons.lock_reset,
                   color: context.onSurface,

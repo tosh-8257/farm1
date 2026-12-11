@@ -1,4 +1,5 @@
 import '/components/farm_coin_icon.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +61,7 @@ class _TransactionItemWidgetState extends State<TransactionItemWidget> {
       padding: const EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 8.0),
       child: Container(
         child: Container(
-          decoration: BoxDecoration(
+          decoration: glassify(context, BoxDecoration(
             color: FlutterFlowTheme.of(context).secondaryBackground,
             borderRadius: BorderRadius.circular(20.0),
             shape: BoxShape.rectangle,
@@ -68,7 +69,7 @@ class _TransactionItemWidgetState extends State<TransactionItemWidget> {
               color: FlutterFlowTheme.of(context).alternate,
               width: 1.0,
             ),
-          ),
+          )),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Container(
@@ -80,11 +81,11 @@ class _TransactionItemWidgetState extends State<TransactionItemWidget> {
                   Container(
                     width: 48.0,
                     height: 48.0,
-                    decoration: BoxDecoration(
+                    decoration: glassify(context, BoxDecoration(
                       color: FlutterFlowTheme.of(context).primaryBackground,
                       borderRadius: BorderRadius.circular(9999.0),
                       shape: BoxShape.rectangle,
-                    ),
+                    )),
                     alignment: const AlignmentDirectional(0.0, 0.0),
                     child: widget.icon!,
                   ),

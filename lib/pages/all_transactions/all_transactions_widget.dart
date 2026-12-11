@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
 import 'package:flutter/services.dart';
 
@@ -473,13 +474,13 @@ class _AllTransactionsWidgetState extends State<AllTransactionsWidget> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
+                                            decoration: glassify(context, BoxDecoration(
                                               color: _statusColor(status)
                                                   .withAlpha(
                                                       (0.12 * 255).round()),
                                               borderRadius:
                                                   BorderRadius.circular(999),
-                                            ),
+                                            )),
                                             child: Text(
                                               status,
                                               style: TextStyle(

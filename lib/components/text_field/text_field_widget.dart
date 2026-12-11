@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -98,7 +99,7 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
             ),
           Container(
             height: 40.0,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: () {
                 if (widget.variant == 'filled') {
                   return FlutterFlowTheme.of(context).secondaryBackground;
@@ -183,7 +184,7 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
                   }
                 }(),
               ),
-            ),
+            )),
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                   valueOrDefault<double>(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '/core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -250,13 +251,13 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
                                   child: Container(
                                     margin: const EdgeInsets.only(bottom: 12),
                                     padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
+                                    decoration: glassify(context, BoxDecoration(
                                       color: cardColor,
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
                                           color: context.onSurface
                                               .withValues(alpha: 0.1)),
-                                    ),
+                                    )),
                                     child: Row(children: [
                                       if (_selectedTransactions.isNotEmpty)
                                         Checkbox(
@@ -273,12 +274,12 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
                                       Container(
                                         width: 44,
                                         height: 44,
-                                        decoration: BoxDecoration(
+                                        decoration: glassify(context, BoxDecoration(
                                             color: context.successColor
                                                 .withAlpha(
                                                     (0.14 * 255).round()),
                                             borderRadius:
-                                                BorderRadius.circular(12)),
+                                                BorderRadius.circular(12))),
                                         child: Icon(Icons.south_west_rounded,
                                             color: context.successColor,
                                             size: 22),
@@ -392,12 +393,12 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
                                                     const EdgeInsets.symmetric(
                                                         horizontal: 8,
                                                         vertical: 3),
-                                                decoration: BoxDecoration(
+                                                decoration: glassify(context, BoxDecoration(
                                                     color: color.withAlpha(
                                                         (0.16 * 255).round()),
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                            6)),
+                                                            6))),
                                                 child: Text(statusLabel,
                                                     style: GoogleFonts
                                                         .plusJakartaSans(

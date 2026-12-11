@@ -59,7 +59,8 @@ void main() {
         ));
         await tester.pump();
         final painted = Theme.of(tester.element(find.byType(Scaffold).first)).scaffoldBackgroundColor;
-        expect(painted, mode == ThemeMode.dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
+        // Dark mode paints the Black Obsidian Glass base.
+        expect(painted, mode == ThemeMode.dark ? const Color(0xFF07070A) : const Color(0xFFFFFFFF));
         await expectLater(
           find.byType(Scaffold).first,
           matchesGoldenFile('../docs/gold-review/${screen.key}-${mode.name}.png'),

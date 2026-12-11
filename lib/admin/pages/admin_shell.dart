@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/admin/widgets/admin_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -116,24 +117,24 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   }
 
   List<Widget> get _pages => [
-        AdminDashboardPage(onGoBack: _goToDashboard),
-        UserManagementPage(onGoBack: _goToDashboard),
-        KycManagementPage(onGoBack: _goToDashboard),
-        TransactionsManagementPage(onGoBack: _goToDashboard),
-        EscrowManagementPage(onGoBack: _goToDashboard),
-        DepositsManagementPage(onGoBack: _goToDashboard),
-        WithdrawalsManagementPage(onGoBack: _goToDashboard),
-        PayoutsPage(onGoBack: _goToDashboard),
-        NotificationsManagementPage(onGoBack: _goToDashboard),
-        SupportInboxPage(onGoBack: _goToDashboard),
-        MerchantKybManagementPage(onGoBack: _goToDashboard),
-        BusinessReviewPage(onGoBack: _goToDashboard),
-        TravelReviewPage(onGoBack: _goToDashboard),
-        ProjectsReviewPage(onGoBack: _goToDashboard),
-        TokenizationReviewPage(onGoBack: _goToDashboard),
-        PaymentsMonitorPage(onGoBack: _goToDashboard),
-        CommerceAdminPage(onGoBack: _goToDashboard),
-      ];
+    AdminDashboardPage(onGoBack: _goToDashboard),
+    UserManagementPage(onGoBack: _goToDashboard),
+    KycManagementPage(onGoBack: _goToDashboard),
+    TransactionsManagementPage(onGoBack: _goToDashboard),
+    EscrowManagementPage(onGoBack: _goToDashboard),
+    DepositsManagementPage(onGoBack: _goToDashboard),
+    WithdrawalsManagementPage(onGoBack: _goToDashboard),
+    PayoutsPage(onGoBack: _goToDashboard),
+    NotificationsManagementPage(onGoBack: _goToDashboard),
+    SupportInboxPage(onGoBack: _goToDashboard),
+    MerchantKybManagementPage(onGoBack: _goToDashboard),
+    BusinessReviewPage(onGoBack: _goToDashboard),
+    TravelReviewPage(onGoBack: _goToDashboard),
+    ProjectsReviewPage(onGoBack: _goToDashboard),
+    TokenizationReviewPage(onGoBack: _goToDashboard),
+    PaymentsMonitorPage(onGoBack: _goToDashboard),
+    CommerceAdminPage(onGoBack: _goToDashboard),
+  ];
 
   Widget _buildCurrentPage() {
     final page = _pages[_selectedIndex];
@@ -148,10 +149,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     if (mounted) {
       await AppLocaleService.resetToEnglish(context);
       if (!mounted) return;
-      AuthNavigation.replaceAllWithBuilder(
-        context,
-        (_) => LoginpageWidget(),
-      );
+      AuthNavigation.replaceAllWithBuilder(context, (_) => LoginpageWidget());
     }
   }
 
@@ -197,20 +195,30 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 20),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: context.onSurface,
-              borderRadius: BorderRadius.circular(12),
+            decoration: glassify(
+              context,
+              BoxDecoration(
+                color: context.onSurface,
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: Row(
               children: [
-                Text('FARM',
-                    style: GoogleFonts.inter(
-                        fontWeight: FontWeight.w900, fontSize: 18)),
+                Text(
+                  'FARM',
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                  ),
+                ),
                 const SizedBox(width: 8),
-                Text('Admin',
-                    style: GoogleFonts.plusJakartaSans(
-                        color: context.onBackground.withValues(alpha: 0.54),
-                        fontSize: 13)),
+                Text(
+                  'Admin',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: context.onBackground.withValues(alpha: 0.54),
+                    fontSize: 13,
+                  ),
+                ),
               ],
             ),
           ),
@@ -229,29 +237,38 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 4),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: selected ? AppTheme.accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: glassify(
+                      context,
+                      BoxDecoration(
+                        color: selected ? AppTheme.accent : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        Icon(item.icon,
+                        Icon(
+                          item.icon,
+                          color: selected
+                              ? AppTheme.onAccent
+                              : AdminColors.textSecondary,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          item.label,
+                          style: GoogleFonts.plusJakartaSans(
                             color: selected
                                 ? AppTheme.onAccent
                                 : AdminColors.textSecondary,
-                            size: 20),
-                        const SizedBox(width: 12),
-                        Text(item.label,
-                            style: GoogleFonts.plusJakartaSans(
-                              color: selected
-                                  ? AppTheme.onAccent
-                                  : AdminColors.textSecondary,
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              fontSize: 14,
-                            )),
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            fontSize: 14,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -266,22 +283,35 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
             child: GestureDetector(
               onTap: _logout,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0A0F18),
-                  borderRadius: BorderRadius.circular(12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-                child: Row(children: [
-                  const Icon(Icons.logout_rounded,
-                      color: Colors.white, size: 18),
-                  const SizedBox(width: 10),
-                  Text('Logout',
+                decoration: glassify(
+                  context,
+                  BoxDecoration(
+                    color: const Color(0xFF0A0F18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.logout_rounded,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Logout',
                       style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
-                ]),
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -294,134 +324,186 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: AdminColors.border)),
+      decoration: glassify(
+        context,
+        BoxDecoration(
+          color: Colors.white,
+          border: Border(bottom: BorderSide(color: AdminColors.border)),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           if (!isWide)
-            Text('FARM Admin',
-                style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                    color: AdminColors.text)),
-          if (isWide)
-            Text(_navItems[_selectedIndex].label,
-                style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: context.onSurface)),
-          Row(children: [
-            const Icon(Icons.notifications_none_rounded,
-                color: AdminColors.text),
-            const SizedBox(width: 12),
-            GestureDetector(
-              onTap: _logout,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: AdminColors.text, width: 1),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.logout_rounded,
-                        size: 16, color: context.onSurface),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Logout',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: context.onSurface,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+            Text(
+              'FARM Admin',
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                color: AdminColors.text,
               ),
             ),
-            const SizedBox(width: 12),
-            Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                  color: Color(0xFF0A0F18), shape: BoxShape.circle),
-              child: Center(
-                  child: Text('AD',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold))),
+          if (isWide)
+            Text(
+              _navItems[_selectedIndex].label,
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: context.onSurface,
+              ),
             ),
-          ]),
+          Row(
+            children: [
+              const Icon(
+                Icons.notifications_none_rounded,
+                color: AdminColors.text,
+              ),
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: _logout,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: glassify(
+                    context,
+                    BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AdminColors.text, width: 1),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        size: 16,
+                        color: context.onSurface,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Logout',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: context.onSurface,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF0A0F18),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Text(
+                    'AD',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
   Widget _buildBottomNav(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AdminColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            children: List.generate(_navItems.length, (i) {
-              final item = _navItems[i];
-              final selected = i == _selectedIndex;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: InkWell(
-                  onTap: () => setState(() => _selectedIndex = i),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    width: 90,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: selected ? AppTheme.accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          item.icon,
-                          size: 18,
+    // Floating curved glass bar (pearl in the light admin console).
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFFFFFF), FarmGlass.pearl],
+          ),
+          border: Border.all(color: FarmGlass.pearlOutline, width: 0.9),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x26000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              children: List.generate(_navItems.length, (i) {
+                final item = _navItems[i];
+                final selected = i == _selectedIndex;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: InkWell(
+                    onTap: () => setState(() => _selectedIndex = i),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      width: 90,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: glassify(
+                        context,
+                        BoxDecoration(
                           color: selected
-                              ? AppTheme.onAccent
-                              : AdminColors.textSecondary,
+                              ? AppTheme.accent
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.label,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            item.icon,
+                            size: 18,
                             color: selected
                                 ? AppTheme.onAccent
                                 : AdminColors.textSecondary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            item.label,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: selected
+                                  ? AppTheme.onAccent
+                                  : AdminColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }),
+                );
+              }),
+            ),
           ),
         ),
       ),

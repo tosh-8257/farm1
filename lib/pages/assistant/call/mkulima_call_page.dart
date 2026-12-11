@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -173,19 +174,19 @@ class _MkulimaCallPageState extends State<MkulimaCallPage> with WidgetsBindingOb
             duration: const Duration(milliseconds: 150),
             width: 104 + 44 * pulse,
             height: 104 + 44 * pulse,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               shape: BoxShape.circle,
               color: active ? goldOn(c).withValues(alpha: 0.18) : Colors.transparent,
-            ),
+            )),
           ),
           Container(
             width: 104,
             height: 104,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               shape: BoxShape.circle,
               color: cardColor(c),
               border: Border.all(color: borderColor(c), width: 2),
-            ),
+            )),
             child: Icon(Icons.smart_toy_outlined, size: 52, color: fgColor(c)),
           ),
         ],

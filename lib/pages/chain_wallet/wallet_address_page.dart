@@ -1,4 +1,5 @@
 import '/components/farm_coin_icon.dart';
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '/backend/api_requests/chain_wallet_api.dart';
@@ -84,8 +85,8 @@ class WalletAddressPage extends StatelessWidget {
                   if (ready) ...[
                     Center(
                       child: Container(
-                        decoration: BoxDecoration(
-                            color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                        decoration: glassify(context, BoxDecoration(
+                            color: Colors.white, borderRadius: BorderRadius.circular(12))),
                         padding: const EdgeInsets.all(12),
                         child: QrImageView(
                           data: address,

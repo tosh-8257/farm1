@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
@@ -157,7 +158,7 @@ class _ForgotPasswordPageWidgetState extends State<ForgotPasswordPageWidget> {
                       child: Container(
                         width: 88,
                         height: 88,
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color:
                               FlutterFlowTheme.of(context).secondaryBackground,
                           borderRadius: BorderRadius.circular(999),
@@ -165,7 +166,7 @@ class _ForgotPasswordPageWidgetState extends State<ForgotPasswordPageWidget> {
                             color: FlutterFlowTheme.of(context).alternate,
                             width: 1,
                           ),
-                        ),
+                        )),
                         child: Center(
                           child: Lottie.network(
                             'https://dimg.dreamflow.cloud/v1/lottie/secure+shield+lock+animation+black+and+white',

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -362,10 +363,10 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           border: Border.all(color: borderColor(context)),
           borderRadius: BorderRadius.circular(12),
-        ),
+        )),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 18, color: fgColor(context)),
           const SizedBox(width: 8),

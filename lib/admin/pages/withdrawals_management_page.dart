@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '/core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -524,13 +525,13 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                   child: Container(
                                     margin: const EdgeInsets.only(bottom: 14),
                                     padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
+                                    decoration: glassify(context, BoxDecoration(
                                       color: cardColor,
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
                                           color: context.onSurface
                                               .withValues(alpha: 0.1)),
-                                    ),
+                                    )),
                                     child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -561,7 +562,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                     Container(
                                                       width: 40,
                                                       height: 40,
-                                                      decoration: BoxDecoration(
+                                                      decoration: glassify(context, BoxDecoration(
                                                           color: context
                                                               .errorColor
                                                               .withAlpha(
@@ -570,7 +571,7 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(
-                                                                      10)),
+                                                                      10))),
                                                       child: Icon(
                                                           Icons
                                                               .north_east_rounded,
@@ -703,12 +704,12 @@ class _WithdrawalsManagementPageState extends State<WithdrawalsManagementPage>
                                                       .symmetric(
                                                       horizontal: 10,
                                                       vertical: 4),
-                                                  decoration: BoxDecoration(
+                                                  decoration: glassify(context, BoxDecoration(
                                                       color: color.withAlpha(
                                                           (0.16 * 255).round()),
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                              8)),
+                                                              8))),
                                                   child: Text(statusLabel,
                                                       style: GoogleFonts
                                                           .plusJakartaSans(

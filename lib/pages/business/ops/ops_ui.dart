@@ -232,11 +232,11 @@ class StatusChip extends StatelessWidget {
     final fg = fgColor(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
+      decoration: glassify(context, BoxDecoration(
         color: filled ? fg : Colors.transparent,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: filled ? fg : mutedColor(context)),
-      ),
+      )),
       child: Text(label,
           style: TextStyle(
               fontSize: 12,

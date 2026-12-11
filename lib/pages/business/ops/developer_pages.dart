@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '../../../core/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,11 +17,11 @@ class _ModeBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: mode == 'live' ? fgColor(context) : Colors.transparent,
           border: Border.all(color: fgColor(context)),
           borderRadius: BorderRadius.circular(14),
-        ),
+        )),
         child: Text(
           mode == 'live'
               ? 'LIVE MODE · real money moves with these keys'

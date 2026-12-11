@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '../../core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -197,14 +198,14 @@ class _FeeManagementPageState extends State<FeeManagementPage>
                     Container(
                       margin: const EdgeInsets.only(bottom: 18),
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color:
                             context.errorColor.withAlpha((0.14 * 255).round()),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                             color: context.errorColor
                                 .withAlpha((0.2 * 255).round())),
-                      ),
+                      )),
                       child: Row(children: [
                         Icon(Icons.error_outline,
                             color: context.errorColorAccent),
@@ -223,12 +224,12 @@ class _FeeManagementPageState extends State<FeeManagementPage>
                   if (_fees.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: _cardColor,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                             color: AdminColors.border),
-                      ),
+                      )),
                       child: Column(children: [
                         Icon(Icons.percent_rounded,
                             size: 32,
@@ -250,12 +251,12 @@ class _FeeManagementPageState extends State<FeeManagementPage>
                       return Container(
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color: _cardColor,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                               color: AdminColors.border),
-                        ),
+                        )),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

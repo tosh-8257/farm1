@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:farm/core/glass.dart';
 import '/admin/widgets/admin_ui.dart';
 import '../../core/app_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -328,14 +329,14 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                     Container(
                       margin: const EdgeInsets.only(bottom: 18),
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color:
                             context.errorColor.withAlpha((0.14 * 255).round()),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                             color: context.errorColor
                                 .withAlpha((0.2 * 255).round())),
-                      ),
+                      )),
                       child: Row(children: [
                         Icon(Icons.error_outline,
                             color: context.errorColorAccent),
@@ -354,12 +355,12 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                   if (_merchants.isEmpty)
                     Container(
                       padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: _cardColor,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                             color: AdminColors.border),
-                      ),
+                      )),
                       child: Column(children: [
                         Icon(Icons.badge_rounded,
                             size: 32,
@@ -390,12 +391,12 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 16),
                         padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
+                        decoration: glassify(context, BoxDecoration(
                           color: _cardColor,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                               color: AdminColors.border),
-                        ),
+                        )),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -410,7 +411,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
+                                  decoration: glassify(context, BoxDecoration(
                                     color: status == 'approved'
                                         ? context.successColor
                                             .withAlpha((0.15 * 255).round())
@@ -420,7 +421,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
                                             : context.warningColor.withAlpha(
                                                 (0.14 * 255).round()),
                                     borderRadius: BorderRadius.circular(10),
-                                  ),
+                                  )),
                                   child: Text(status.toUpperCase(),
                                       style: GoogleFonts.plusJakartaSans(
                                           color: status == 'approved'

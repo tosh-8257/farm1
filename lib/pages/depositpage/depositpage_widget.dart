@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/components/farm_coin_icon.dart';
 import '../../core/app_theme.dart';
@@ -831,11 +832,11 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
+        decoration: glassify(context, BoxDecoration(
           color: cardBackground,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: cardBorder),
-        ),
+        )),
         child: Row(
           children: [
             Icon(icon, color: textColor),
@@ -923,10 +924,10 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: isDark ? const Color(0xFF111111) : Colors.black,
                   borderRadius: BorderRadius.circular(20),
-                ),
+                )),
                 child: loadingWallet
                     ? const Center(
                         child: CircularProgressIndicator(color: Colors.white),
@@ -1155,11 +1156,11 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
               // Fee breakdown
               Container(
                 padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
+                decoration: glassify(context, BoxDecoration(
                   color: theme.secondaryBackground,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: theme.secondaryText.withAlpha(80)),
-                ),
+                )),
                 child: Column(
                   children: [
                     _feeRow(
@@ -1291,13 +1292,13 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
+                      decoration: glassify(context, BoxDecoration(
                         color: theme.secondaryBackground,
                         border: Border.all(
                           color: theme.secondaryText.withAlpha(70),
                         ),
                         borderRadius: BorderRadius.circular(14),
-                      ),
+                      )),
                       child: Row(
                         children: [
                           if (_selectedDeposits.isNotEmpty)
@@ -1314,12 +1315,12 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                           Container(
                             width: 40,
                             height: 40,
-                            decoration: BoxDecoration(
+                            decoration: glassify(context, BoxDecoration(
                               color: isComplete
                                   ? Colors.green.shade50
                                   : Colors.orange.shade50,
                               shape: BoxShape.circle,
-                            ),
+                            )),
                             child: Icon(
                               isComplete
                                   ? Icons.check_circle_outline

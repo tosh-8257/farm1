@@ -31,7 +31,10 @@ class CoinLimit {
   final bool declared;
 
   bool get hasAnyBound =>
-      minAmount != null || maxAmount != null || minUsd != null || maxUsd != null;
+      minAmount != null ||
+      maxAmount != null ||
+      minUsd != null ||
+      maxUsd != null;
 
   /// True when [usd] is inside every USD bound the server sent.
   bool allowsUsd(double usd) {
@@ -94,20 +97,29 @@ CoinLimit? parseCoinLimit(Object? raw, {String? currency}) {
   if (raw is! Map) return null;
   final map = Map<String, dynamic>.from(raw);
   final nested = map['data'];
-  if (nested is Map && !map.containsKey('minimumAmount') && !map.containsKey('min')) {
+  if (nested is Map &&
+      !map.containsKey('minimumAmount') &&
+      !map.containsKey('min')) {
     return parseCoinLimit(nested, currency: currency);
   }
-  final code = (map['currency'] ?? map['coin'] ?? map['asset'] ?? map['token'] ?? currency ?? '')
-      .toString()
-      .trim()
-      .toLowerCase();
+  final code =
+      (map['currency'] ??
+              map['coin'] ??
+              map['asset'] ??
+              map['token'] ??
+              currency ??
+              '')
+          .toString()
+          .trim()
+          .toLowerCase();
   final network = (map['network'] ?? map['network_code'] ?? map['chain'] ?? '')
       .toString()
       .trim();
   final available = map.containsKey('available')
       ? map['available'] == true
       : null;
-  final declared = map.containsKey('available') ||
+  final declared =
+      map.containsKey('available') ||
       map.containsKey('message') ||
       _explicitNull(map, 'min_amount') ||
       _explicitNull(map, 'max_amount') ||
@@ -117,8 +129,22 @@ CoinLimit? parseCoinLimit(Object? raw, {String? currency}) {
   final limit = CoinLimit(
     currency: code,
     network: network.isEmpty ? null : network,
-    minAmount: _firstNum(map, ['min_amount', 'minAmount', 'minimumAmount', 'min', 'minimum_deposit', 'minimum_withdrawal']),
-    maxAmount: _firstNum(map, ['max_amount', 'maxAmount', 'maximumAmount', 'max', 'maximum_deposit', 'maximum_withdrawal']),
+    minAmount: _firstNum(map, [
+      'min_amount',
+      'minAmount',
+      'minimumAmount',
+      'min',
+      'minimum_deposit',
+      'minimum_withdrawal',
+    ]),
+    maxAmount: _firstNum(map, [
+      'max_amount',
+      'maxAmount',
+      'maximumAmount',
+      'max',
+      'maximum_deposit',
+      'maximum_withdrawal',
+    ]),
     minUsd: _firstNum(map, [
       'minUsd',
       'minimumUsd',
@@ -127,7 +153,13 @@ CoinLimit? parseCoinLimit(Object? raw, {String? currency}) {
       'minimum_deposit_usd',
       'minimumDepositUsd',
     ]),
-    maxUsd: _firstNum(map, ['maxUsd', 'maximumUsd', 'max_usd', 'maximum_usd', 'maximum_deposit_usd']),
+    maxUsd: _firstNum(map, [
+      'maxUsd',
+      'maximumUsd',
+      'max_usd',
+      'maximum_usd',
+      'maximum_deposit_usd',
+    ]),
     feeEstimate: _firstNum(map, ['fee_estimate', 'feeEstimate', 'fee']),
     available: available,
     declared: declared,
@@ -137,7 +169,8 @@ CoinLimit? parseCoinLimit(Object? raw, {String? currency}) {
   return limit;
 }
 
-bool _explicitNull(Map map, String key) => map.containsKey(key) && map[key] == null;
+bool _explicitNull(Map map, String key) =>
+    map.containsKey(key) && map[key] == null;
 
 List<CoinLimit> _expandNetworks(Map map, {String? currency}) {
   final networks = map['networks'];
@@ -149,8 +182,14 @@ List<CoinLimit> _expandNetworks(Map map, {String? currency}) {
   for (final network in networks) {
     if (network is! Map) continue;
     final row = Map<String, dynamic>.from(network);
-    row.putIfAbsent('currency', () => map['currency'] ?? map['coin'] ?? currency);
-    final one = parseCoinLimit(row, currency: currency ?? '${map['currency'] ?? ''}');
+    row.putIfAbsent(
+      'currency',
+      () => map['currency'] ?? map['coin'] ?? currency,
+    );
+    final one = parseCoinLimit(
+      row,
+      currency: currency ?? '${map['currency'] ?? ''}',
+    );
     if (one != null) out.add(one);
   }
   return out;
@@ -162,7 +201,8 @@ List<CoinLimit> parseCoinLimitList(Object? raw) {
   if (raw is Map) {
     final map = Map<String, dynamic>.from(raw);
     if (map['networks'] is List) return _expandNetworks(map);
-    final list = map['coins'] ?? map['limits'] ?? map['currencies'] ?? map['assets'];
+    final list =
+        map['coins'] ?? map['limits'] ?? map['currencies'] ?? map['assets'];
     if (list is List) return parseCoinLimitList(list);
     final data = map['data'];
     if (data is List) return parseCoinLimitList(data);
@@ -195,13 +235,20 @@ List<CoinLimit> _limitsFromCoinMap(Map<dynamic, dynamic> raw) {
   return out;
 }
 
-CoinLimit? limitFor(List<CoinLimit> limits, String currency, {String? network}) {
+CoinLimit? limitFor(
+  List<CoinLimit> limits,
+  String currency, {
+  String? network,
+}) {
   final code = currency.trim().toLowerCase();
   final net = network?.trim().toLowerCase();
-  final matches = limits.where((limit) => limit.currency == code || limit.currency.isEmpty).toList();
+  final matches = limits
+      .where((limit) => limit.currency == code || limit.currency.isEmpty)
+      .toList();
   if (net != null && net.isNotEmpty) {
     for (final limit in matches) {
-      if ((limit.network ?? '').toLowerCase() == net) return _withCurrency(limit, code);
+      if ((limit.network ?? '').toLowerCase() == net)
+        return _withCurrency(limit, code);
     }
     if (matches.length == 1 && (matches.first.network ?? '').isEmpty) {
       return _withCurrency(matches.first, code);
@@ -209,7 +256,9 @@ CoinLimit? limitFor(List<CoinLimit> limits, String currency, {String? network}) 
     if (matches.length > 1) return null;
   }
   if (matches.length == 1) return _withCurrency(matches.first, code);
-  final withNetwork = matches.where((limit) => (limit.network ?? '').isNotEmpty).toList();
+  final withNetwork = matches
+      .where((limit) => (limit.network ?? '').isNotEmpty)
+      .toList();
   if (withNetwork.length > 1 && (net == null || net.isEmpty)) return null;
   if (matches.isNotEmpty) return _withCurrency(matches.first, code);
   return null;
@@ -237,7 +286,11 @@ String _withNetwork(String path, String? network) {
   return '$path$join${'network=${Uri.encodeQueryComponent(net)}'}';
 }
 
-Future<List<CoinLimit>> _limitsAt(List<String> paths, String currency, {String? network}) async {
+Future<List<CoinLimit>> _limitsAt(
+  List<String> paths,
+  String currency, {
+  String? network,
+}) async {
   final code = currency.trim().toLowerCase();
   Object? lastError;
   for (final path in paths) {
@@ -248,7 +301,9 @@ Future<List<CoinLimit>> _limitsAt(List<String> paths, String currency, {String? 
         requiresAuth: true,
       );
       final many = parseCoinLimitList(response);
-      final matched = many.where((limit) => limit.currency == code || limit.currency.isEmpty).toList();
+      final matched = many
+          .where((limit) => limit.currency == code || limit.currency.isEmpty)
+          .toList();
       if (matched.isNotEmpty) {
         return matched.map((limit) => _withCurrency(limit, code)).toList();
       }
@@ -268,37 +323,60 @@ Future<List<CoinLimit>> _limitsAt(List<String> paths, String currency, {String? 
 
 /// Deposit bounds for [currency], including one row per network when the
 /// payload has them. A missing USD minimum is not an error.
-Future<List<CoinLimit>> fetchDepositCoinLimits(String currency, {String? network}) async {
+Future<List<CoinLimit>> fetchDepositCoinLimits(
+  String currency, {
+  String? network,
+}) async {
   final code = currency.trim().toLowerCase();
-  final limits = await _limitsAt([
-    '/wallet/deposit/crypto/limits/${Uri.encodeQueryComponent(code)}',
-    '/wallet/deposit/crypto/minimum/${Uri.encodeQueryComponent(code)}',
-    '/wallet/deposit/crypto/limits',
-  ], code, network: network);
-  if (limits.isEmpty || limits.every((limit) => !limit.hasAnyBound && !limit.declared)) {
-    throw const FormatException('Deposit limits for this coin were not returned.');
+  final limits = await _limitsAt(
+    [
+      '/wallet/deposit/crypto/limits/${Uri.encodeQueryComponent(code)}',
+      '/wallet/deposit/crypto/minimum/${Uri.encodeQueryComponent(code)}',
+      '/wallet/deposit/crypto/limits',
+    ],
+    code,
+    network: network,
+  );
+  if (limits.isEmpty ||
+      limits.every((limit) => !limit.hasAnyBound && !limit.declared)) {
+    throw const FormatException(
+      'Deposit limits for this coin were not returned.',
+    );
   }
   return limits;
 }
 
-Future<CoinLimit> fetchDepositCoinLimit(String currency, {String? network}) async {
+Future<CoinLimit> fetchDepositCoinLimit(
+  String currency, {
+  String? network,
+}) async {
   final limits = await fetchDepositCoinLimits(currency, network: network);
   final match = limitFor(limits, currency, network: network);
   if (match == null || !match.hasAnyBound) {
-    throw const FormatException('Deposit limits for this coin were not returned.');
+    throw const FormatException(
+      'Deposit limits for this coin were not returned.',
+    );
   }
   return match;
 }
 
 /// Withdrawal bounds for [currency]. One entry per network when the payload
 /// includes them. A missing USD minimum is left null.
-Future<List<CoinLimit>> fetchWithdrawCoinLimits(String currency, {String? network}) async {
+Future<List<CoinLimit>> fetchWithdrawCoinLimits(
+  String currency, {
+  String? network,
+}) async {
   final code = currency.trim().toLowerCase();
-  final limits = await _limitsAt([
-    '/withdraw/crypto/limits/${Uri.encodeQueryComponent(code)}',
-  ], code, network: network);
-  if (limits.isEmpty || limits.every((limit) => !limit.hasAnyBound && !limit.declared)) {
-    throw const FormatException('Withdrawal limits for this coin were not returned.');
+  final limits = await _limitsAt(
+    ['/withdraw/crypto/limits/${Uri.encodeQueryComponent(code)}'],
+    code,
+    network: network,
+  );
+  if (limits.isEmpty ||
+      limits.every((limit) => !limit.hasAnyBound && !limit.declared)) {
+    throw const FormatException(
+      'Withdrawal limits for this coin were not returned.',
+    );
   }
   return limits;
 }
@@ -322,11 +400,16 @@ Future<List<CoinLimit>> fetchChainLimits() async {
   }
 }
 
-Future<CoinLimit> fetchWithdrawCoinLimit(String currency, {String? network}) async {
+Future<CoinLimit> fetchWithdrawCoinLimit(
+  String currency, {
+  String? network,
+}) async {
   final limits = await fetchWithdrawCoinLimits(currency, network: network);
   final match = limitFor(limits, currency, network: network);
   if (match == null || !match.hasAnyBound) {
-    throw const FormatException('Withdrawal limits for this coin were not returned.');
+    throw const FormatException(
+      'Withdrawal limits for this coin were not returned.',
+    );
   }
   return match;
 }

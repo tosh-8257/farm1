@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'package:farm/core/glass.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -65,11 +66,11 @@ class _TransactionWidgetState extends State<TransactionWidget> {
           Container(
             width: 48.0,
             height: 48.0,
-            decoration: BoxDecoration(
+            decoration: glassify(context, BoxDecoration(
               color: FlutterFlowTheme.of(context).secondaryBackground,
               borderRadius: BorderRadius.circular(14.0),
               shape: BoxShape.rectangle,
-            ),
+            )),
             alignment: const AlignmentDirectional(0.0, 0.0),
             child: widget.icon!,
           ),

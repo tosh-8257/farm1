@@ -1,4 +1,5 @@
 import '/components/farm_coin_icon.dart';
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '/backend/api_requests/business_ops_api.dart';
@@ -556,8 +557,8 @@ class _AnalyticsState extends State<AnalyticsPage> {
                               child: Container(
                                 height: 14,
                                 width: box.maxWidth * (((s['received'] as num?)?.toDouble() ?? 0) / maxV),
-                                decoration: BoxDecoration(
-                                    color: fgColor(c), borderRadius: BorderRadius.circular(4)),
+                                decoration: glassify(context, BoxDecoration(
+                                    color: fgColor(c), borderRadius: BorderRadius.circular(4))),
                               ),
                             ),
                           ),
