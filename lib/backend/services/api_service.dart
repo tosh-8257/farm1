@@ -869,6 +869,13 @@ class ApiService {
   static Future<Map<String, dynamic>> getReferralRewards() =>
       _request(method: 'GET', path: '/referrals/rewards');
 
+  /// FAM (FARM Coin) in the user's Algorand wallet. Separate from FARM.
+  static Future<Map<String, dynamic>> getFam() =>
+      _request(method: 'GET', path: '/fam');
+
+  static Future<Map<String, dynamic>> famOptIn() =>
+      _request(method: 'POST', path: '/fam/opt-in');
+
   static Future<Map<String, dynamic>> listTrustedDevices() =>
       _request(method: 'GET', path: '/auth/device/list');
 

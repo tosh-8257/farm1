@@ -1,3 +1,4 @@
+import '/pages/chain_wallet/fam_wallet_card.dart';
 import '/components/farm_coin_icon.dart';
 import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +153,7 @@ class WalletAddressPage extends StatelessWidget {
                     TextButton(onPressed: reload, child: Text('Refresh', style: TextStyle(color: fgColor(c)))),
                 ]),
               ),
+              if (ready) ...[const SizedBox(height: 12), const FamWalletCard()],
               const SizedBox(height: 16),
               Text('Received', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(c))),
               const SizedBox(height: 8),
