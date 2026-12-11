@@ -523,3 +523,85 @@ const settlementRecordNote =
 
 const autonomousPayNote =
     'Mkulima cannot send money from commerce. A payment still needs your PIN or biometrics.';
+
+/// `?page=&limit=&status=` for the server's shared list query. Empty when unset.
+String listSuffix({int? page, int? limit, String? status}) {
+  final params = <String, String>{
+    if (page != null) 'page': '$page',
+    if (limit != null) 'limit': '$limit',
+    if (status != null && status.isNotEmpty) 'status': status,
+  };
+  if (params.isEmpty) return '';
+  return '?${params.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+}
+
+/// Number from a server field, or null. Never guesses.
+num? commerceNum(Object? value) {
+  if (value is num) return value;
+  if (value == null) return null;
+  return num.tryParse('$value');
+}
+
+/// Sum of one field across rows. Null when no row has the field.
+num? sumField(List<Map<String, dynamic>> rows, List<String> keys) {
+  num total = 0;
+  var seen = false;
+  for (final row in rows) {
+    for (final k in keys) {
+      final v = commerceNum(row[k]);
+      if (v != null) {
+        total += v;
+        seen = true;
+        break;
+      }
+    }
+  }
+  return seen ? total : null;
+}
+
+/// Plain label for a server status code: `in_transit` -> `In transit`.
+String statusLabel(Object? status) {
+  final s = '${status ?? ''}'.trim().replaceAll('_', ' ');
+  if (s.isEmpty) return 'Unknown';
+  return s[0].toUpperCase() + s.substring(1);
+}
+
+/// Tone for a status pill: good, warn, bad, or neutral.
+enum StatusTone { good, warn, bad, neutral }
+
+StatusTone statusTone(Object? status) {
+  final s = '${status ?? ''}'.toLowerCase();
+  const good = {'approved', 'active', 'connected', 'delivered', 'paid', 'fulfilled', 'accepted', 'completed', 'settled', 'released', 'success', 'succeeded', 'verified', 'online', 'valid'};
+  const warn = {'pending', 'pending_approval', 'pending_review', 'submitted', 'placed', 'created', 'booked', 'quoted', 'forwarded', 'in_transit', 'picked_up', 'assigned', 'open', 'draft', 'processing', 'queued', 'running', 'scheduled', 'expiring'};
+  const bad = {'rejected', 'refused', 'suspended', 'cancelled', 'failed', 'error', 'disputed', 'expired', 'disconnected', 'uninstalled', 'refunded', 'returned', 'dead', 'timed_out'};
+  if (good.contains(s)) return StatusTone.good;
+  if (warn.contains(s)) return StatusTone.warn;
+  if (bad.contains(s)) return StatusTone.bad;
+  return StatusTone.neutral;
+}
+
+/// Order payment reconciliation from the order rows the server returned:
+/// a paid-type order must carry a payment transaction id.
+class OrderReconciliation {
+  const OrderReconciliation({required this.linked, required this.missing, required this.unpaid});
+  final int linked;
+  final int missing;
+  final int unpaid;
+}
+
+OrderReconciliation reconcileOrders(List<Map<String, dynamic>> orders) {
+  const paidLike = {'paid', 'forwarded', 'accepted', 'fulfilled', 'delivered', 'completed'};
+  var linked = 0, missing = 0, unpaid = 0;
+  for (final o in orders) {
+    final status = '${o['status'] ?? ''}'.toLowerCase();
+    final tx = '${o['payment_transaction_id'] ?? ''}'.trim();
+    if (!paidLike.contains(status)) {
+      unpaid++;
+    } else if (tx.isEmpty) {
+      missing++;
+    } else {
+      linked++;
+    }
+  }
+  return OrderReconciliation(linked: linked, missing: missing, unpaid: unpaid);
+}

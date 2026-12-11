@@ -19,10 +19,18 @@ import 'package:fl_chart/fl_chart.dart';
 
 import 'merchant_dashboard_model.dart';
 import '/utils/user_error_message.dart';
-import '/pages/ecosystem/ecosystem_pages.dart';
+
+/// Which part of the merchant screen to show. The Merchant Portal opens the
+/// sales overview from Sales, and the collection QR from Commerce and Cargo.
+enum MerchantDashboardView { overview, qrCollection }
 
 class MerchantDashboardWidget extends StatefulWidget {
-  const MerchantDashboardWidget({super.key});
+  const MerchantDashboardWidget({
+    super.key,
+    this.view = MerchantDashboardView.overview,
+  });
+
+  final MerchantDashboardView view;
 
   static String routeName = 'MerchantDashboard';
   static String routePath = '/merchantDashboard';
@@ -935,7 +943,9 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Merchant Portal',
+                                widget.view == MerchantDashboardView.qrCollection
+                                    ? 'QR Collection'
+                                    : 'Sales overview',
                                 style: FlutterFlowTheme.of(context)
                                     .headlineMedium
                                     .override(
@@ -1153,6 +1163,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                     ].divide(SizedBox(width: 16)),
                   ),
                 ),
+                if (widget.view == MerchantDashboardView.qrCollection)
                 Padding(
                   padding: EdgeInsets.all(24),
                   child: Container(
@@ -1399,6 +1410,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                     ),
                   ),
                 ),
+                if (widget.view == MerchantDashboardView.overview)
                 Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0, 0, 0, 24),
                   child: Container(
@@ -1462,7 +1474,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const EcosystemTools(),
                       Row(
                         mainAxisSize: MainAxisSize.max,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -35,7 +35,7 @@ void main() {
   group('Commerce and Cargo structure', () {
     test('modules follow the spec order and hide empty ones', () {
       const flags = EcosystemFlags(dropship: true, stores: true, cargo: true, settlement: true);
-      final titles = commerceModules(flags, qrCollection: () => const SizedBox()).map((m) => m.title).toList();
+      final titles = commerceHubModules(flags, includeQrCollection: true).map((m) => m.title).toList();
       expect(titles, [
         'QR Collection',
         'Dropshipping',
@@ -44,8 +44,9 @@ void main() {
         'Logistics',
         'Financial Operations',
       ]);
-      expect(commerceModules(EcosystemFlags.hidden), isEmpty);
-      expect(commerceModules(EcosystemFlags.hidden, qrCollection: () => const SizedBox()).single.title, 'QR Collection');
+      expect(commerceHubModules(EcosystemFlags.hidden), isEmpty);
+      expect(commerceHubModules(EcosystemFlags.hidden, includeQrCollection: true).single.title, 'QR Collection');
+      expect(commerceHubModules(flags).map((m) => m.title), isNot(contains('QR Collection')));
     });
 
     testWidgets('Merchant Portal: no Tools group, QR collection sits in Commerce and Cargo', (tester) async {
@@ -54,9 +55,9 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MerchantPortalPage(previewFlags: EcosystemFlags.hidden)));
       await tester.pump();
       expect(find.text('Tools'), findsNothing);
+      expect(find.text('New tools'), findsNothing);
       expect(find.text('Commerce and Cargo'), findsOneWidget);
       expect(find.text('QR Collection'), findsOneWidget);
-      expect(find.text('QR collection'), findsOneWidget);
       expect(find.text('Business Intelligence'), findsOneWidget);
     });
   });

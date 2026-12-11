@@ -19,13 +19,13 @@ class MerchantArea {
 }
 
 const merchantPortalAreas = <MerchantArea>[
-  MerchantArea('Dashboard', 'Sales overview, QR collection, and recent sales.'),
+  MerchantArea('Dashboard', 'Sales overview, weekly performance, and recent sales.'),
   MerchantArea('Sales history', 'Payments already collected. Receipts open from each row.'),
-  MerchantArea('QR collection', 'The same QR. Payments still credit your personal FARM balance.'),
+  MerchantArea('QR collection', 'In Commerce and Cargo. The same QR; payments still credit your personal FARM balance.'),
   MerchantArea('Profile and verification', 'Account and identity status.'),
   MerchantArea('Notifications', 'Payment alerts.'),
   MerchantArea('Help', 'Support and questions.'),
-  MerchantArea('Dropshipping, cargo, supplier', 'Shown only when this server has those routes.'),
+  MerchantArea('Commerce and Cargo', 'QR Collection, Dropshipping, Supplier Management, Store Integrations, Logistics, and Financial Operations. Dropshipping, cargo, and supplier modules show only when this server has those routes.'),
   MerchantArea('Business Intelligence', 'Your sales records and reports. No registered business needed.'),
 ];
 
@@ -73,11 +73,7 @@ class MerchantPortalPage extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         group('Sales', sales),
-        EcosystemTools(
-          preview: previewFlags,
-          qrCollection: () => const MerchantDashboardWidget(),
-        ),
-        const SizedBox(height: 4),
+        EcosystemTools(preview: previewFlags, includeQrCollection: true),
         group('Account', account),
       ]),
     );

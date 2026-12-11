@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '/pages/business/ops/ops_ui.dart';
 import 'ecosystem_api.dart';
+import 'commerce_cargo_ui.dart';
 import 'ecosystem_logic.dart';
 
 /// Connect Shopify (OAuth) or WooCommerce (REST keys), then sync products
@@ -21,6 +22,8 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
   List<Map<String, dynamic>> _rows = const [];
   Map<String, dynamic> _flags = const {};
   bool _loading = true;
+  String? _error;
+  String? _status;
 
   @override
   void initState() {
@@ -39,12 +42,15 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final body = await EcosystemApi.stores();
       if (mounted) setState(() => _apply(body));
     } catch (e) {
-      if (mounted) bizSnack(context, friendlyError(e));
+      if (mounted) setState(() => _error = friendlyError(e));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -187,7 +193,7 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
   @override
   Widget build(BuildContext context) {
     return BizScaffold(
-      title: 'Store connections',
+      title: 'Store Integrations',
       actions: [IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh), tooltip: 'Refresh')],
       body: RefreshIndicator(
         onRefresh: _load,
@@ -223,13 +229,37 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
             'Store orders were paid on your store, so FARM does not charge or pay anything for them.',
             style: TextStyle(color: mutedColor(context), fontSize: 13),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          CommerceStatGrid([
+            CommerceStat('Connected', statValue(_rows.where((r) => r['status'] == 'connected').length), icon: Icons.link_rounded),
+            CommerceStat('Products synced', statValue(sumField(_rows, const ['products']) ?? 0), icon: Icons.inventory_2_outlined),
+            CommerceStat('Store orders', statValue(sumField(_rows, const ['orders']) ?? 0), icon: Icons.receipt_long_outlined),
+            CommerceStat('Need attention', statValue(_rows.where((r) => '${r['last_error'] ?? ''}'.isNotEmpty || r['status'] == 'error').length), icon: Icons.error_outline),
+          ]),
+          const SizedBox(height: 12),
+          StatusFilterChips(
+            options: const ['connected', 'pending', 'error', 'disconnected'],
+            selected: _status,
+            onSelected: (s) => setState(() => _status = s),
+          ),
+          const SizedBox(height: 12),
           if (_loading && _rows.isEmpty)
             const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+          else if (_error != null && _rows.isEmpty)
+            BizMessage(icon: Icons.cloud_off_rounded, title: 'Could not load stores', message: _error!, action: _load, actionLabel: 'Retry')
           else if (_rows.isEmpty)
-            Text('No stores connected yet.', style: TextStyle(color: mutedColor(context)))
+            const BizMessage(icon: Icons.storefront_outlined, title: 'No stores connected yet', message: 'Connect Shopify or WooCommerce above.')
           else
-            for (final row in _rows) _StoreCard(
+            for (final row in _rows.where((r) => _status == null || r['status'] == _status)) _StoreCard(
+              onLog: () => showRecordSheet(context, title: 'Sync log', status: row['status'], rows: [
+                ('Store', '${row['shop_domain'] ?? '—'}'),
+                ('Platform', row['platform'] == 'shopify' ? 'Shopify' : 'WooCommerce'),
+                ('Connected on', shortDate(row['created_at'])),
+                ('Last sync', row['last_synced_at'] == null ? 'Never' : shortDate(row['last_synced_at'])),
+                ('Last problem', '${row['last_error'] ?? ''}'.isEmpty ? 'None' : '${row['last_error']}'),
+                ('Products', '${row['products'] ?? 0}'),
+                ('Orders', '${row['orders'] ?? 0}'),
+              ]),
               row: row,
               onSync: () => _sync(row),
               onOrders: () => pushPage(context, StoreOrdersPage(connection: row)),
@@ -242,8 +272,9 @@ class _StoreConnectionsPageState extends State<StoreConnectionsPage> {
 }
 
 class _StoreCard extends StatelessWidget {
-  const _StoreCard({required this.row, required this.onSync, required this.onOrders, required this.onDisconnect});
+  const _StoreCard({required this.row, required this.onSync, required this.onOrders, required this.onDisconnect, required this.onLog});
   final Map<String, dynamic> row;
+  final VoidCallback onLog;
   final VoidCallback onSync;
   final VoidCallback onOrders;
   final VoidCallback onDisconnect;
@@ -267,7 +298,7 @@ class _StoreCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
             ),
-            StatusChip(storeStatusLabel(row['status'])),
+            StatusPill(row['status'], label: storeStatusLabel(row['status'])),
           ]),
           const SizedBox(height: 8),
           KeyValue('Platform', platform),
@@ -280,6 +311,7 @@ class _StoreCard extends StatelessWidget {
             if (connected)
               ElevatedButton(style: primaryButtonStyle(context), onPressed: onSync, child: const Text('Sync now')),
             OutlinedButton(style: secondaryButtonStyle(context), onPressed: onOrders, child: const Text('Orders')),
+            OutlinedButton(style: secondaryButtonStyle(context), onPressed: onLog, child: const Text('Sync log')),
             if (row['status'] != 'disconnected')
               OutlinedButton(style: secondaryButtonStyle(context), onPressed: onDisconnect, child: const Text('Disconnect')),
           ]),
