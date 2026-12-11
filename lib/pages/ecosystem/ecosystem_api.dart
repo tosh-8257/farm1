@@ -88,6 +88,10 @@ class EcosystemApi {
   static Future<Map<String, dynamic>> supplierDecision(String fulfilmentId, String decision) =>
       _call('POST', '/suppliers/fulfilments/$fulfilmentId/decision', {'decision': decision});
 
+  /// Margin preview before import (no write).
+  static Future<Map<String, dynamic>> listingPreview({required String variantId, required num retailPrice}) =>
+      _call('GET', '/merchant/dropship/listings/preview?variant_id=${Uri.encodeQueryComponent(variantId)}&retail_price=$retailPrice');
+
   static Future<Map<String, dynamic>> importListing({required String variantId, required num retailPrice}) =>
       _call('POST', '/merchant/dropship/listings', {
         'variantId': variantId,

@@ -1,3 +1,4 @@
+import '/pages/community/community_page.dart';
 import '/pages/referrals/referral_rewards_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:farm/core/glass.dart';
@@ -695,6 +696,42 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
                                         Icons.chevron_right,
                                         color: context.background,
                                       ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              // COMMUNITY
+                              GestureDetector(
+                                key: const Key('profile-community-entry'),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const CommunityPage(),
+                                    ),
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: glassify(context, BoxDecoration(
+                                    color: context.primaryColor,
+                                    borderRadius: BorderRadius.circular(16),
+                                  )),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.groups_rounded, color: context.background),
+                                      const SizedBox(width: 12),
+                                      Text(
+                                        'FΛЯM Community',
+                                        style: TextStyle(
+                                          color: context.background,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Icon(Icons.chevron_right, color: context.background),
                                     ],
                                   ),
                                 ),
