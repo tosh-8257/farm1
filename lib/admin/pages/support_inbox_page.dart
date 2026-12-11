@@ -1,3 +1,4 @@
+import '/admin/widgets/admin_ui.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -544,7 +545,7 @@ class _SupportInboxPageState extends State<SupportInboxPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         leading: widget.onGoBack == null
             ? const BackChevron()
@@ -554,7 +555,7 @@ class _SupportInboxPageState extends State<SupportInboxPage> {
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
         title: const Text('Support enquiries'),
-        backgroundColor: Colors.white,
+        backgroundColor: AdminColors.surface,
         actions: [
           IconButton(
             tooltip: 'Refresh enquiries',

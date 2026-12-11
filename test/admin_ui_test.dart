@@ -1,4 +1,6 @@
 import 'package:farm/admin/widgets/admin_ui.dart';
+import 'package:farm/core/app_theme.dart';
+import 'package:farm/core/glass.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -15,11 +17,12 @@ void main() {
     expect(formatFarmAmount('x'), '0.00');
   });
 
-  test('admin text colours meet WCAG AA on white', () {
-    double lum(c) => c.computeLuminance();
-    double ratio(c) => (1.05) / (lum(c) + 0.05);
-    for (final c in [AdminColors.text, AdminColors.textSecondary, AdminColors.success, AdminColors.error, AdminColors.warning]) {
-      expect(ratio(c), greaterThanOrEqualTo(4.5));
+  test('admin text colours meet WCAG AA on obsidian glass', () {
+    for (final c in [AdminColors.text, AdminColors.textSecondary, AdminColors.success, AdminColors.error, AdminColors.warning, AdminColors.info]) {
+      expect(AppTheme.contrastRatio(c, FarmGlass.obsidian), greaterThanOrEqualTo(4.5));
+      expect(AppTheme.contrastRatio(c, FarmGlass.brightestPanelTone()), greaterThanOrEqualTo(4.5));
+      expect(AppTheme.contrastRatio(c, AdminColors.surface), greaterThanOrEqualTo(4.5));
     }
+    expect(AppTheme.contrastRatio(AdminColors.text, FarmGlass.brightestPanelTone()), greaterThan(12));
   });
 }

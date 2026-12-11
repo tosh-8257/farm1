@@ -246,10 +246,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
   @override
   Widget build(BuildContext context) {
     final step2 = _paymentId != null;
-    return Scaffold(
-      backgroundColor: themedPageColor(context, const Color(0xFFF5F6F8)),
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, themedPageColor(context, const Color(0xFFF5F6F8))),
       appBar: AppBar(
-        backgroundColor: themedPageColor(context, Colors.white),
+        backgroundColor: glassScaffoldColor(context, themedPageColor(context, Colors.white)),
         foregroundColor: themedInk(context, Colors.black87),
         elevation: 0,
         title: Text('Crypto deposit', style: _t(17, w: FontWeight.w700)),
@@ -270,7 +270,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _header() => Row(children: [

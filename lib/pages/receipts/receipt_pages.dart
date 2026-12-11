@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -54,7 +55,7 @@ class _ReceiptHistoryPageState extends State<ReceiptHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: const Text('Receipt History'),
@@ -115,7 +116,7 @@ class _ReceiptHistoryPageState extends State<ReceiptHistoryPage> {
                         },
                       ),
       ),
-    );
+    ));
   }
 }
 
@@ -186,7 +187,7 @@ class _ReceiptDetailsPageState extends State<ReceiptDetailsPage> {
   @override
   Widget build(BuildContext context) {
     final receipt = _receipt;
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: const Text('Receipt Details'),
@@ -264,7 +265,7 @@ class _ReceiptDetailsPageState extends State<ReceiptDetailsPage> {
                         ),
                       ],
                     ),
-    );
+    ));
   }
 }
 

@@ -121,7 +121,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Widget build(BuildContext context) {
     if (_loading && _stats.isEmpty) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AdminColors.surface,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -147,9 +147,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }
 
     final s = _stats;
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
-    final accent = AppTheme.accentOn(bgColor);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
+    final accent = AppTheme.accentOn(FarmGlass.obsidian);
     const muted = AdminColors.textSecondary;
 
     return Scaffold(
@@ -249,7 +249,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: glassify(context, BoxDecoration(
-                  color: Colors.black,
+                  color: AppTheme.accent,
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: [
                     BoxShadow(
@@ -262,12 +262,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 child: Row(
                   children: [
                     const Icon(Icons.logout_rounded,
-                        size: 16, color: Colors.white),
+                        size: 16, color: AppTheme.onAccent),
                     const SizedBox(width: 6),
                     Text(
                       'Logout',
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
+                        color: AppTheme.onAccent,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -527,7 +527,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       );
 
   Widget _errorView(String msg) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AdminColors.surface,
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),

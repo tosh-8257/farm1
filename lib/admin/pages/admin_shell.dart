@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '/admin/widgets/admin_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/core/app_theme.dart';
-import '/core/theme_extensions.dart';
 import 'admin_dashboard_page.dart';
 import 'support_inbox_page.dart';
 import 'user_management_page.dart';
@@ -162,29 +161,41 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // The admin console is always Black Obsidian Glass + Champagne Gold.
     return Theme(
-      data: AppTheme.lightTheme(),
+      data: AppTheme.darkTheme(),
       child: Builder(
         builder: (adminContext) {
           final isWide = MediaQuery.of(adminContext).size.width > 700;
 
-          return Scaffold(
-            backgroundColor: Colors.white,
-            drawer: const AdminSidebar(),
-            body: Row(
-              children: [
-                if (isWide) _buildSidebar(adminContext),
-                Expanded(
-                  child: Column(
-                    children: [
-                      _buildTopBar(adminContext, isWide),
-                      Expanded(child: _buildCurrentPage()),
-                    ],
+          return FarmGlassBackdrop(
+            fallback: FarmGlass.obsidian,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              extendBody: !isWide,
+              drawer: const AdminSidebar(),
+              body: Row(
+                children: [
+                  if (isWide) _buildSidebar(adminContext),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildTopBar(adminContext, isWide),
+                        Expanded(
+                          child: Padding(
+                            // Room for the floating glass nav on mobile.
+                            padding: EdgeInsets.only(bottom: isWide ? 0 : 96),
+                            child: _buildCurrentPage(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
+              bottomNavigationBar:
+                  isWide ? null : _buildBottomNav(adminContext),
             ),
-            bottomNavigationBar: isWide ? null : _buildBottomNav(adminContext),
           );
         },
       ),
@@ -192,137 +203,145 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   }
 
   Widget _buildSidebar(BuildContext context) {
-    return Container(
-      width: 220,
-      color: Colors.white,
-      child: Column(
-        children: [
-          const SizedBox(height: 32),
-          // Logo
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: glassify(
-              context,
-              BoxDecoration(
-                color: context.onSurface,
-                borderRadius: BorderRadius.circular(12),
+    // Glass sidebar rail with a champagne hairline edge.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+      child: Container(
+        key: const ValueKey('admin-glass-sidebar'),
+        width: 228,
+        decoration: FarmGlass.darkPanel(r: FarmGlass.radius),
+        child: Column(
+          children: [
+            const SizedBox(height: 24),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: FarmGlass.darkPanel(r: 16, emphasis: true),
+              child: Row(
+                children: [
+                  Text(
+                    'FΛЯM',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      color: AppTheme.accent,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Admin',
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AdminColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Row(
-              children: [
-                Text(
-                  'FARM',
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Admin',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: context.onBackground.withValues(alpha: 0.54),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
-
-          // Nav items
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: _navItems.length,
-              itemBuilder: (_, i) {
-                final item = _navItems[i];
-                final selected = i == _selectedIndex;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedIndex = i),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 4),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: glassify(
-                      context,
-                      BoxDecoration(
-                        color: selected ? AppTheme.accent : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: 24),
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: _navItems.length,
+                itemBuilder: (_, i) {
+                  final item = _navItems[i];
+                  final selected = i == _selectedIndex;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => setState(() => _selectedIndex = i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: selected
+                                ? AppTheme.accent.withValues(alpha: 0.14)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: selected
+                                  ? FarmGlass.champagne.withValues(alpha: 0.55)
+                                  : Colors.transparent,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                item.icon,
+                                color: selected
+                                    ? AppTheme.accent
+                                    : AdminColors.textSecondary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  item.label,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: selected
+                                        ? AppTheme.accent
+                                        : AdminColors.text,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
+                  );
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: _logout,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: FarmGlass.darkPanel(r: 14),
                     child: Row(
                       children: [
-                        Icon(
-                          item.icon,
-                          color: selected
-                              ? AppTheme.onAccent
-                              : AdminColors.textSecondary,
-                          size: 20,
+                        const Icon(
+                          Icons.logout_rounded,
+                          color: Colors.white,
+                          size: 18,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Text(
-                          item.label,
+                          'Logout',
                           style: GoogleFonts.plusJakartaSans(
-                            color: selected
-                                ? AppTheme.onAccent
-                                : AdminColors.textSecondary,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                            fontSize: 14,
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-
-          // Logout
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: GestureDetector(
-              onTap: _logout,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: glassify(
-                  context,
-                  BoxDecoration(
-                    color: const Color(0xFF0A0F18),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.logout_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Logout',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -330,190 +349,112 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   Widget _buildTopBar(BuildContext context, bool isWide) {
     return Container(
       height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: glassify(
-        context,
-        BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: AdminColors.border)),
-        ),
+      margin: EdgeInsets.fromLTRB(
+        12,
+        12 + MediaQuery.paddingOf(context).top,
+        12,
+        4,
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: FarmGlass.darkPanel(r: 20),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          if (!isWide)
-            Text(
-              'FARM Admin',
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: AdminColors.text,
-              ),
-            ),
-          if (isWide)
-            Text(
-              _navItems[_selectedIndex].label,
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                color: context.onSurface,
-              ),
-            ),
-          Row(
-            children: [
-              const Icon(
-                Icons.notifications_none_rounded,
-                color: AdminColors.text,
-              ),
-              const SizedBox(width: 12),
-              GestureDetector(
-                onTap: _logout,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: glassify(
-                    context,
-                    BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AdminColors.text, width: 1),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.logout_rounded,
-                        size: 16,
-                        color: context.onSurface,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Logout',
-                        style: GoogleFonts.plusJakartaSans(
-                          color: context.onSurface,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                isWide ? _navItems[_selectedIndex].label : 'FΛЯM Admin',
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  fontSize: isWide ? 18 : 17,
+                  color: AdminColors.text,
                 ),
               ),
-              const SizedBox(width: 12),
-              Container(
-                width: 36,
-                height: 36,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0A0F18),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    'AD',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNav(BuildContext context) {
-    // Floating curved glass bar (pearl in the light admin console).
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFFFFFF), FarmGlass.pearl],
-          ),
-          border: Border.all(color: FarmGlass.pearlOutline, width: 0.9),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x26000000),
-              blurRadius: 24,
-              offset: Offset(0, 10),
             ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              children: List.generate(_navItems.length, (i) {
-                final item = _navItems[i];
-                final selected = i == _selectedIndex;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+            Row(
+              children: [
+                const Icon(
+                  Icons.notifications_none_rounded,
+                  color: AdminColors.text,
+                ),
+                const SizedBox(width: 12),
+                Material(
+                  type: MaterialType.transparency,
                   child: InkWell(
-                    onTap: () => setState(() => _selectedIndex = i),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(999),
+                    onTap: _logout,
                     child: Container(
-                      width: 90,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
+                        horizontal: 12,
                         vertical: 8,
                       ),
-                      decoration: glassify(
-                        context,
-                        BoxDecoration(
-                          color: selected
-                              ? AppTheme.accent
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: FarmGlass.champagne.withValues(alpha: 0.5),
+                          width: 0.9,
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Row(
                         children: [
-                          Icon(
-                            item.icon,
-                            size: 18,
-                            color: selected
-                                ? AppTheme.onAccent
-                                : AdminColors.textSecondary,
+                          const Icon(
+                            Icons.logout_rounded,
+                            size: 16,
+                            color: AdminColors.text,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(width: 6),
                           Text(
-                            item.label,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            'Logout',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: selected
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: selected
-                                  ? AppTheme.onAccent
-                                  : AdminColors.textSecondary,
+                              color: AdminColors.text,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                );
-              }),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accent,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: FarmGlass.champagne.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'AD',
+                      style: TextStyle(
+                        color: AppTheme.onAccent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ),
+          ],
       ),
+    );
+  }
+
+  Widget _buildBottomNav(BuildContext context) {
+    // Floating curved glass navigation (scrolls sideways: long admin menu).
+    return FloatingGlassNavBar(
+      scrollable: true,
+      currentIndex: _selectedIndex,
+      onTap: (i) => setState(() => _selectedIndex = i),
+      items: [
+        for (final item in _navItems)
+          FarmNavItem(icon: item.icon, label: item.label),
+      ],
     );
   }
 }

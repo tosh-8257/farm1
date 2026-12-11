@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -538,11 +539,11 @@ class _LiveChatPageWidgetState extends State<LiveChatPageWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
-    return Scaffold(
-      backgroundColor: theme.primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         elevation: 0,
         title: const Text('Live Chat'),
         actions: [
@@ -760,6 +761,6 @@ class _LiveChatPageWidgetState extends State<LiveChatPageWidget> {
           ],
         ],
       ),
-    );
+    ));
   }
 }

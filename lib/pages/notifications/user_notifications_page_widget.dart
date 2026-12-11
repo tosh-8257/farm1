@@ -678,8 +678,8 @@ class _UserNotificationsPageWidgetState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text('Notifications'),
@@ -846,6 +846,6 @@ class _UserNotificationsPageWidgetState
                         ),
                       ),
       ),
-    );
+    ));
   }
 }

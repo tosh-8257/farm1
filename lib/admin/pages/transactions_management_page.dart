@@ -143,9 +143,9 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
-    final accent = AppTheme.accentOn(bgColor);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
+    final accent = AppTheme.accentOn(FarmGlass.obsidian);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -191,7 +191,7 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
               const Expanded(
                   child: Center(
                       child:
-                          CircularProgressIndicator(color: Color(0xFF90CAF9))))
+                          CircularProgressIndicator(color: AppTheme.accent)))
             else
               Expanded(
                   child: RefreshIndicator(
@@ -220,7 +220,7 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                                             : null,
                                         child: Text('← Prev',
                                             style: GoogleFonts.plusJakartaSans(
-                                                color: Colors.grey.shade600))),
+                                                color: AdminColors.textSecondary))),
                                     Text('$_page / $last',
                                         style: GoogleFonts.plusJakartaSans(
                                             fontWeight: FontWeight.bold,
@@ -237,7 +237,7 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                                             : null,
                                         child: Text('Next →',
                                             style: GoogleFonts.plusJakartaSans(
-                                                color: Colors.grey.shade600))),
+                                                color: AdminColors.textSecondary))),
                                   ]),
                             );
                           }
@@ -464,10 +464,10 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                             fontWeight: FontWeight.bold,
                             color: _typeFilter == f
                                 ? AppTheme.onAccent
-                                : Colors.black)),
+                                : AdminColors.text)),
                     selected: _typeFilter == f,
                     selectedColor: AppTheme.accent,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AdminColors.surface,
                     side: BorderSide(
                         color: _typeFilter == f ? AppTheme.accent : Colors.black54,
                         width: 1),
@@ -503,10 +503,10 @@ class _TransactionsManagementPageState extends State<TransactionsManagementPage>
                             fontWeight: FontWeight.bold,
                             color: _statusFilter == s
                                 ? AppTheme.onAccent
-                                : Colors.black)),
+                                : AdminColors.text)),
                     selected: _statusFilter == s,
                     selectedColor: AppTheme.accent,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AdminColors.surface,
                     side: BorderSide(
                         color:
                             _statusFilter == s ? AppTheme.accent : Colors.black54,

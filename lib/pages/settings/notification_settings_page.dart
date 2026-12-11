@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
 // Removed unused import
@@ -237,8 +238,8 @@ class _NotificationSettingsPageWidgetState
       );
     }
 
-    return Scaffold(
-      backgroundColor: theme.primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text('common.notifications_title'.tr()),
@@ -450,6 +451,6 @@ class _NotificationSettingsPageWidgetState
           ],
         ),
       ),
-    );
+    ));
   }
 }

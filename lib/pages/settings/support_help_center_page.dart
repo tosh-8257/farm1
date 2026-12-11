@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
 import 'package:go_router/go_router.dart';
@@ -41,11 +42,11 @@ class _SupportHelpCenterPageWidgetState
       return const SupportInboxPage();
     }
 
-    return Scaffold(
-      backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
         title: Text('common.support_title'.tr()),
         elevation: 0,
       ),
@@ -132,6 +133,6 @@ class _SupportHelpCenterPageWidgetState
           ],
         ),
       ),
-    );
+    ));
   }
 }

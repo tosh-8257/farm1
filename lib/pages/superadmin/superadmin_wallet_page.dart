@@ -1,3 +1,4 @@
+import '/admin/widgets/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:farm/core/glass.dart';
 import '../../core/app_theme.dart';
@@ -332,13 +333,15 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
 
   Future<void> _openPinSetupPage() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SuperadminPinSetupPage()),
+      MaterialPageRoute(
+          builder: (_) => const AdminGlassTheme(child: SuperadminPinSetupPage())),
     );
   }
 
   Future<void> _openChangePinPage() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SuperadminChangePinPage()),
+      MaterialPageRoute(
+          builder: (_) => const AdminGlassTheme(child: SuperadminChangePinPage())),
     );
   }
 
@@ -380,8 +383,8 @@ class _SuperadminWalletPageState extends State<SuperadminWalletPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = const Color(0xFF0B1320);
-    final cardColor = const Color(0xFF111B2A);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
     const accent = AppTheme.accent;
     final muted = Colors.white70;
 

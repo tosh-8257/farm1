@@ -254,9 +254,9 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       key: scaffoldKey,
-      backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+      backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -1341,6 +1341,6 @@ class _ProfileSettingsWidgetState extends State<ProfileSettingsWidget>
           ),
         ),
       ),
-    );
+    ));
   }
 }

@@ -5,38 +5,33 @@ import 'package:google_fonts/google_fonts.dart';
 import '/components/farm_coin_icon.dart';
 import '/core/app_theme.dart';
 
-/// High-contrast palette for the admin and super admin consoles (light).
-/// Text colours meet WCAG AA (4.5:1) on white.
+/// High-contrast palette for the admin and super admin consoles
+/// (Black Obsidian Glass). Text colours meet WCAG AA on obsidian glass.
 class AdminColors {
-  static const text = Color(0xFF111111); // 18.9:1 on white
-  static const textSecondary = Color(0xFF4B5563); // 7.6:1 on white
-  static const border = Color(0xFFD1D5DB);
-  static const iconTile = Color(0xFF111111);
-  static const success = Color(0xFF15803D); // 5.0:1 on white
-  static const error = Color(0xFFB91C1C); // 6.5:1 on white
-  static const warning = Color(0xFF92400E); // 7.1:1 on white
-  static const info = Color(0xFF1D4ED8); // 6.7:1 on white
+  // Black Obsidian Glass console. Ratios are against obsidian #07070A and
+  // stay above AA on the brightest glass tone too (see admin_ui_test).
+  static const text = Color(0xFFF5F5F7); // 18.6:1 on obsidian
+  static const textSecondary = Color(0xFFB8BAC4); // 10.4:1 on obsidian
+  static const border = Color(0x73E8D5A6); // champagne hairline
+  static const iconTile = Color(0xFF1C1C24);
+  static const success = Color(0xFF4ADE80); // 11.3:1 on obsidian
+  static const error = Color(0xFFF87171); // 7.0:1 on obsidian
+  static const warning = Color(0xFFFBBF24); // 11.4:1 on obsidian
+  static const info = Color(0xFF60A5FA); // 7.6:1 on obsidian
+  static const surface = Color(0xFF15151B); // solid glass fill (fields, sheets)
   static Color get accent => AppTheme.accent;
 
   static List<BoxShadow> get shadow => [
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.06),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
+          color: Colors.black.withValues(alpha: 0.55),
+          blurRadius: 24,
+          offset: const Offset(0, 12),
         ),
       ];
 
-  /// Pearl curved glass card (admin is a light console).
-  static BoxDecoration card({double radius = 22}) => BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFFFFF), Color(0xFFF8F5EC)],
-        ),
-        border: Border.all(color: const Color(0x8CC9AE6A), width: 0.9),
-        boxShadow: shadow,
-      );
+  /// Obsidian curved glass card with a champagne hairline.
+  static BoxDecoration card({double radius = 22}) =>
+      FarmGlass.darkPanel(r: radius);
 }
 
 /// Shortens long identifiers (UUIDs, references) to `052a9…9c92`.
@@ -91,7 +86,7 @@ class AdminActivityTile extends StatelessWidget {
     final ref = tx['transaction_reference'] ?? tx['id'];
     final tone = isCredit ? AdminColors.success : AdminColors.error;
     return Material(
-      color: Colors.white,
+      color: AdminColors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -143,7 +138,7 @@ class AdminQuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: AdminColors.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -225,14 +220,14 @@ Color adminKycColor(Object? s) {
   }
 }
 
-/// Search field decoration with a white fill, solid border and readable hint,
+/// Search field decoration with a dark glass fill, solid border and readable hint,
 /// independent of the ambient theme.
 InputDecoration adminSearchDecoration(String hint) => InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: AdminColors.textSecondary, fontSize: 14),
       prefixIcon: const Icon(Icons.search_rounded, color: AdminColors.text),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AdminColors.surface,
       contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -244,3 +239,21 @@ InputDecoration adminSearchDecoration(String hint) => InputDecoration(
       ),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     );
+
+/// Forces the admin / super admin console into the Black Obsidian Glass
+/// theme with the obsidian glow backdrop, whatever the app's theme mode.
+/// Screens inside keep a transparent scaffold so the glow shows through.
+class AdminGlassTheme extends StatelessWidget {
+  const AdminGlassTheme({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+        data: AppTheme.darkTheme(),
+        child: Builder(
+          builder: (c) =>
+              FarmGlassBackdrop(fallback: FarmGlass.obsidian, child: child),
+        ),
+      );
+}

@@ -543,7 +543,7 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
       );
     }
 
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text('common.money_request_approval'.tr()),
@@ -554,6 +554,6 @@ class _MoneyRequestApprovalPageState extends State<MoneyRequestApprovalPage> {
           child: content,
         ),
       ),
-    );
+    ));
   }
 }

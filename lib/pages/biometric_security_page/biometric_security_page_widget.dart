@@ -310,9 +310,9 @@ class _BiometricSecurityPageWidgetState
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: Scaffold(
+      child: FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: context.background,
+        backgroundColor: glassScaffoldColor(context, context.background),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -1028,7 +1028,7 @@ class _BiometricSecurityPageWidgetState
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }

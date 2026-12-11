@@ -70,7 +70,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AdminColors.surface,
         title: Text('Resolve Dispute — $outcome',
             style: GoogleFonts.plusJakartaSans(
                 fontWeight: FontWeight.bold, color: AdminColors.text)),
@@ -148,9 +148,9 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
-    final accent = AppTheme.accentOn(bgColor);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
+    final accent = AppTheme.accentOn(FarmGlass.obsidian);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -176,7 +176,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
               const Expanded(
                   child: Center(
                       child:
-                          CircularProgressIndicator(color: Color(0xFF90CAF9))))
+                          CircularProgressIndicator(color: AppTheme.accent)))
             else
               Expanded(
                   child: RefreshIndicator(
@@ -243,10 +243,10 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
                       style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: _filter == f ? AppTheme.onAccent : Colors.black)),
+                          color: _filter == f ? AppTheme.onAccent : AdminColors.text)),
                   selected: _filter == f,
                   selectedColor: AppTheme.accent,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AdminColors.surface,
                   side: BorderSide(
                       color: _filter == f ? AppTheme.accent : Colors.black54,
                       width: 1),

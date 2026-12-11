@@ -105,10 +105,10 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
   Widget build(BuildContext context) {
     final pending = _devices.where((d) => d['status'] == 'pending').toList();
     final others = _devices.where((d) => d['status'] != 'pending').toList();
-    return Scaffold(
-      backgroundColor: themedPageColor(context, Colors.white),
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, themedPageColor(context, Colors.white)),
       appBar: AppBar(
-        backgroundColor: themedPageColor(context, Colors.white),
+        backgroundColor: glassScaffoldColor(context, themedPageColor(context, Colors.white)),
         foregroundColor: themedInk(context, _black),
         elevation: 0,
         title: const Text('Trusted devices'),
@@ -142,7 +142,7 @@ class _TrustedDevicesPageState extends State<TrustedDevicesPage> {
                 ],
               ),
       ),
-    );
+    ));
   }
 
   Widget _state(IconData icon, String text, {Widget? action}) => ListView(

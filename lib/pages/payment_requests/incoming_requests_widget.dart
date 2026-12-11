@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
 // Removed unused imports
@@ -130,7 +131,7 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return FarmGlassBackdrop(child: Scaffold(
       appBar: AppBar(
         leading: const BackChevron(),
         title: Text('common.incoming_requests'.tr()),
@@ -174,6 +175,6 @@ class _IncomingRequestsWidgetState extends State<IncomingRequestsWidget> {
           );
         },
       ),
-    );
+    ));
   }
 }

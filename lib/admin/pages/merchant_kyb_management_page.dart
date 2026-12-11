@@ -18,9 +18,9 @@ class MerchantKybManagementPage extends StatefulWidget {
 }
 
 class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
-  final _bgColor = Colors.white;
-  final _cardColor = Colors.white;
-  final _accent = AppTheme.accentOn(Colors.white);
+  final _bgColor = Colors.transparent;
+  final _cardColor = FarmGlass.obsidianRaised;
+  final _accent = AppTheme.accentOn(FarmGlass.obsidian);
 
   List<dynamic> _merchants = [];
   bool _loading = true;
@@ -130,7 +130,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
             hintText: 'Reason for rejection',
             hintStyle: TextStyle(color: AdminColors.textSecondary),
             filled: true,
-            fillColor: const Color(0xFF0F1724),
+            fillColor: AdminColors.surface,
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none),
@@ -273,7 +273,7 @@ class _MerchantKybManagementPageState extends State<MerchantKybManagementPage> {
         child: RefreshIndicator(
           onRefresh: _load,
           color: _accent,
-          backgroundColor: _bgColor,
+          backgroundColor: AdminColors.surface,
           child: _loading && _merchants.isEmpty
               ? ListView(children: const [
                   SizedBox(height: 120),

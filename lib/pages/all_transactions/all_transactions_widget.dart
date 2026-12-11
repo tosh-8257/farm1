@@ -245,12 +245,12 @@ class _AllTransactionsWidgetState extends State<AllTransactionsWidget> {
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
 
-    return Scaffold(
-      backgroundColor: theme.primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
         title: const Text('Transactions'),
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         elevation: 0,
       ),
       body: RefreshIndicator(
@@ -583,7 +583,7 @@ class _AllTransactionsWidgetState extends State<AllTransactionsWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _filterChip(String label, String value) {

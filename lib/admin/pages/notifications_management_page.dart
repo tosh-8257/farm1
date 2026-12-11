@@ -102,8 +102,8 @@ class _NotificationsManagementPageState
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -169,7 +169,7 @@ class _NotificationsManagementPageState
                                       : context.onSurface)),
                           selected: _type == t,
                           selectedColor: AppTheme.accent,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AdminColors.surface,
                           side: BorderSide(
                               color: _type == t
                                   ? AppTheme.accent
@@ -192,7 +192,7 @@ class _NotificationsManagementPageState
                                       : context.onSurface)),
                           selected: _recipientMode == mode,
                           selectedColor: AppTheme.accent,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AdminColors.surface,
                           side: BorderSide(
                               color: _recipientMode == mode
                                   ? AppTheme.accent
@@ -237,7 +237,7 @@ class _NotificationsManagementPageState
                                       : context.onSurface)),
                           selected: _audience == a,
                           selectedColor: AppTheme.accent,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AdminColors.surface,
                           side: BorderSide(
                               color: _audience == a
                                   ? AppTheme.accent
@@ -357,7 +357,7 @@ class _NotificationsManagementPageState
         hintStyle: GoogleFonts.plusJakartaSans(
             color: AdminColors.textSecondary, fontSize: 13),
         filled: true,
-        fillColor: const Color(0xFF0F1724),
+        fillColor: AdminColors.surface,
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide(color: AdminColors.border)),

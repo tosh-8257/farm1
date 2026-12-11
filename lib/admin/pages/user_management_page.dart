@@ -107,7 +107,7 @@ class _UserManagementPageState extends State<UserManagementPage>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AdminColors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => DraggableScrollableSheet(
@@ -115,7 +115,7 @@ class _UserManagementPageState extends State<UserManagementPage>
         initialChildSize: 0.75,
         builder: (_, ctrl) => Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AdminColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: ListView(
@@ -226,9 +226,9 @@ class _UserManagementPageState extends State<UserManagementPage>
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = Colors.white;
-    final cardColor = Colors.white;
-    final accent = AppTheme.accentOn(bgColor);
+    final bgColor = Colors.transparent;
+    final cardColor = FarmGlass.obsidianRaised;
+    final accent = AppTheme.accentOn(FarmGlass.obsidian);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -518,10 +518,10 @@ class _UserManagementPageState extends State<UserManagementPage>
             const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         leading: CircleAvatar(
           radius: 26,
-          backgroundColor: AdminColors.text,
+          backgroundColor: AppTheme.accent,
           child: Text(initial.toUpperCase(),
               style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
+                  color: AppTheme.onAccent,
                   fontSize: 18,
                   fontWeight: FontWeight.bold)),
         ),
@@ -567,8 +567,8 @@ class _UserManagementPageState extends State<UserManagementPage>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: glassify(context, BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: AdminColors.text),
+                  color: FarmGlass.obsidianRaised,
+                  border: Border.all(color: AdminColors.border),
                   borderRadius: BorderRadius.circular(14),
                 )),
                 child: Text('View',

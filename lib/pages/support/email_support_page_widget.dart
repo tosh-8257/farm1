@@ -1,3 +1,4 @@
+import 'package:farm/core/glass.dart';
 import 'package:flutter/material.dart';
 import '/widgets/common/back_chevron.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -14,11 +15,11 @@ class EmailSupportPageWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
 
-    return Scaffold(
-      backgroundColor: theme.primaryBackground,
+    return FarmGlassBackdrop(child: Scaffold(
+      backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
       appBar: AppBar(
         leading: const BackChevron(),
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         elevation: 0,
         title: const Text('Email Support'),
       ),
@@ -59,6 +60,6 @@ class EmailSupportPageWidget extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

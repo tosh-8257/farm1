@@ -1818,9 +1818,9 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: Scaffold(
+      child: FarmGlassBackdrop(child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: theme.primaryBackground,
+        backgroundColor: glassScaffoldColor(context, theme.primaryBackground),
         body: SafeArea(
           child: !isKycApproved
               ? KycRequiredWidget(
@@ -2677,7 +2677,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
                       ],
                     ),
         ),
-      ),
+      )),
     );
   }
 }

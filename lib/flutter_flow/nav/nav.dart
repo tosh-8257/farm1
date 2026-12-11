@@ -19,6 +19,7 @@ import '/pages/growth_tracking_page/growth_tracking_page_widget.dart';
 import '/pages/settings/legal_document_page.dart';
 import '/pages/payment_requests/request_money_widget.dart';
 import '/admin/pages/admin_shell.dart';
+import '/admin/widgets/admin_ui.dart' show AdminGlassTheme;
 import '/pages/payment_requests/incoming_requests_widget.dart';
 import '/pages/public_pay_page.dart';
 import '/pages/payment_success_page.dart';
@@ -551,32 +552,38 @@ GoRouter createRouter(
     FFRoute(
       name: SuperadminDashboardPage.routeName,
       path: SuperadminDashboardPage.routePath,
-      builder: (context, params) => const SuperadminDashboardPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: SuperadminDashboardPage()),
     ),
     FFRoute(
       name: UserManagementPage.routeName,
       path: UserManagementPage.routePath,
-      builder: (context, params) => const UserManagementPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: UserManagementPage()),
     ),
     FFRoute(
       name: AddAdminPage.routeName,
       path: AddAdminPage.routePath,
-      builder: (context, params) => const AddAdminPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: AddAdminPage()),
     ),
     FFRoute(
       name: SuperadminWalletPage.routeName,
       path: SuperadminWalletPage.routePath,
-      builder: (context, params) => const SuperadminWalletPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: SuperadminWalletPage()),
     ),
     FFRoute(
       name: SuperadminPinSetupPage.routeName,
       path: SuperadminPinSetupPage.routePath,
-      builder: (context, params) => const SuperadminPinSetupPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: SuperadminPinSetupPage()),
     ),
     FFRoute(
       name: SuperadminChangePinPage.routeName,
       path: SuperadminChangePinPage.routePath,
-      builder: (context, params) => const SuperadminChangePinPage(),
+      builder: (context, params) =>
+          const AdminGlassTheme(child: SuperadminChangePinPage()),
     ),
   ].map((r) => r.toRoute(appStateNotifier)).toList(),
 );

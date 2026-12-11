@@ -767,15 +767,15 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
   Widget build(BuildContext context) {
     if (loading) {
       return _withDashboardBackNavigation(
-        Scaffold(
-          backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        FarmGlassBackdrop(child: Scaffold(
+          backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
           appBar: AppBar(
             leading: _buildBackButton(),
             title: const Text('Merchant Portal'),
-            backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+            backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
           ),
           body: const Center(child: CircularProgressIndicator()),
-        ),
+        )),
       );
     }
 
@@ -801,8 +801,8 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
                       ? 'Your application was not approved. Review your details and submit again.'
                       : 'Submit your business details to get started.');
       return _withDashboardBackNavigation(
-        Scaffold(
-          backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+        FarmGlassBackdrop(child: Scaffold(
+          backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
           body: SafeArea(
             child: Stack(
               children: [
@@ -902,7 +902,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
               ],
             ),
           ),
-        ),
+        )),
       );
     }
 
@@ -912,9 +912,9 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
           FocusScope.of(context).unfocus();
           FocusManager.instance.primaryFocus?.unfocus();
         },
-        child: Scaffold(
+        child: FarmGlassBackdrop(child: Scaffold(
           key: scaffoldKey,
-          backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+          backgroundColor: glassScaffoldColor(context, FlutterFlowTheme.of(context).primaryBackground),
           body: SingleChildScrollView(
             primary: false,
             child: Column(
@@ -1586,7 +1586,7 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }
