@@ -478,6 +478,11 @@ GoRouter createRouter(
       builder: (context, params) => const WithdrawpageWidget(),
     ),
     FFRoute(
+      name: FamBridgePage.routeName,
+      path: FamBridgePage.routePath,
+      builder: (context, params) => const FamBridgePage(),
+    ),
+    FFRoute(
       name: OnchainWithdrawPage.routeName,
       path: OnchainWithdrawPage.routePath,
       builder: (context, params) => const OnchainWithdrawPage(),
