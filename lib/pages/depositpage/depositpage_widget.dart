@@ -67,7 +67,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
   List<dynamic> recentDeposits = [];
   final Set<int> _selectedDeposits = <int>{};
 
-  // Deposit fees are disabled. The amount entered by the user is the amount credited.
+  // Fallback rates before a server quote loads (server is authoritative).
   final Map<String, double> _feeRates = {
     'CARD': 0.0,
     'BANK_TRANSFER': 0.0,
@@ -83,9 +83,42 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
   };
 
   double get amount => double.tryParse(amountController.text.trim()) ?? 0;
-  double get feeRate => _feeRates[selectedMethod] ?? 0.0;
-  double get fee => 0;
+  // Fees come from the server quote (/fees/deposit-quote) so the preview
+  // matches the credit exactly; 0 until a quote for this method/amount loads.
+  Map<String, dynamic>? _quote;
+  Timer? _quoteTimer;
+  bool get _quoteFresh =>
+      _quote != null &&
+      _quote!['method'] == depositFeeMethodKey(selectedMethod) &&
+      (_quote!['gross'] as num?)?.toDouble() == amount;
+  double get feeRate => _quoteFresh
+      ? ((_quote!['percent'] as num?)?.toDouble() ?? 0) / 100
+      : (_feeRates[selectedMethod] ?? 0.0);
+  double get fee =>
+      _quoteFresh ? ((_quote!['fee'] as num?)?.toDouble() ?? 0) : 0;
   double get total => amount;
+  double get credited => amount - fee;
+
+  void _refreshQuote() {
+    _quoteTimer?.cancel();
+    final key = depositFeeMethodKey(selectedMethod);
+    final a = amount;
+    if (key == null || a <= 0) {
+      if (_quote != null) setState(() => _quote = null);
+      return;
+    }
+    _quoteTimer = Timer(const Duration(milliseconds: 300), () async {
+      try {
+        final q = await ApiService.depositQuote(key, a);
+        if (!mounted) return;
+        setState(() => _quote = q['data'] is Map
+            ? Map<String, dynamic>.from(q['data'] as Map)
+            : Map<String, dynamic>.from(q));
+      } catch (_) {
+        // Keep the previous preview; the server still applies the fee.
+      }
+    });
+  }
 
   Map<String, double?> get _activeDepositLimits =>
       _depositLimits[selectedMethod] ?? _depositLimits['MOBILE_MONEY']!;
@@ -263,6 +296,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
 
   @override
   void dispose() {
+    _quoteTimer?.cancel();
     amountController.dispose();
     super.dispose();
   }
@@ -826,6 +860,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
           return;
         }
         setState(() => selectedMethod = method);
+        _refreshQuote();
         if (method == 'CRYPTO') unawaited(_fetchCryptoTokens());
       },
       child: AnimatedContainer(
@@ -964,7 +999,10 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) {
+                    setState(() {});
+                    _refreshQuote();
+                  },
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
@@ -1164,18 +1202,20 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                 child: Column(
                   children: [
                     _feeRow(
-                      'Amount',
-                      '$_amountCurrency ${amount.toStringAsFixed(2)}',
+                      'You pay',
+                      '$_amountCurrency ${total.toStringAsFixed(2)}',
                     ),
                     const SizedBox(height: 10),
                     _feeRow(
-                      'Fee (${(feeRate * 100).toStringAsFixed(1)}%)',
+                      'Provider fee (${(feeRate * 100).toStringAsFixed(1)}%)',
                       '$_amountCurrency ${fee.toStringAsFixed(2)}',
                     ),
                     const Divider(height: 20),
                     _feeRow(
-                      'Total',
-                      '$_amountCurrency ${total.toStringAsFixed(2)}',
+                      'You receive',
+                      selectedMethod == 'CRYPTO'
+                          ? '$_amountCurrency ${credited.toStringAsFixed(2)} in FARM'
+                          : '${credited.toStringAsFixed(2)} FARM',
                       bold: true,
                     ),
                   ],
@@ -1403,3 +1443,12 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
     );
   }
 }
+
+
+/// Server fee key for a deposit method, or null when the rail has no fee.
+String? depositFeeMethodKey(String method) => switch (method) {
+      'CARD' => 'card',
+      'MOBILE_MONEY' => 'mobile_money',
+      'CRYPTO' => 'crypto',
+      _ => null,
+    };

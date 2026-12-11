@@ -865,6 +865,13 @@ class ApiService {
         requiresAuth: false,
       );
 
+  /// Server deposit fee quote: same numbers the credit will use.
+  static Future<Map<String, dynamic>> depositQuote(String method, double amount) =>
+      _request(
+          method: 'GET',
+          path: '/fees/deposit-quote?method=$method&amount=$amount',
+          requiresAuth: false);
+
   /// Referral rewards earned by the signed-in user (FAM).
   static Future<Map<String, dynamic>> getReferralRewards() =>
       _request(method: 'GET', path: '/referrals/rewards');
