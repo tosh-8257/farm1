@@ -16,4 +16,14 @@ void main() {
     expect(referralStatusLabel('accrued'), 'Earned');
     expect(referralStatusLabel('paid'), 'Paid');
   });
+  test('tier-2 totals and labels', () {
+    final rows = [
+      {'amount': 20, 'status': 'paid', 'tier': 1, 'milestone': 'personal'},
+      {'amount': 5, 'status': 'accrued', 'tier': 2, 'milestone': 't2_merchant'},
+    ];
+    final (d, s) = referralTierTotals(rows);
+    expect(d, 20);
+    expect(s, 5);
+    expect(referralMilestoneLabel('t2_merchant'), startsWith('Your network'));
+  });
 }

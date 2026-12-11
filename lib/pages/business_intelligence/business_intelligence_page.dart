@@ -141,11 +141,17 @@ class _BiBody extends StatelessWidget {
             Text('Profit and loss (accrual)',
                 style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
             const SizedBox(height: 8),
-            KeyValue('Revenue', money(s.pnl!['revenue'])),
+            KeyValue('Sales (incl. VAT)', money(s.pnl!['revenue'])),
+            if (s.pnlTax['mode'] == 'vat')
+              KeyValue('Sales excl. VAT', money(s.pnl!['revenueExVat'])),
             KeyValue('Cost of goods', money(s.pnl!['cogs'])),
             KeyValue('Gross profit', money(s.pnl!['grossProfit'])),
             KeyValue('Expenses (incl. FARM fees)', money(s.pnl!['expenses'])),
-            KeyValue('Tax', money(s.pnlTax['amount'])),
+            KeyValue(
+                s.pnlTax['mode'] == 'vat'
+                    ? 'VAT (${s.pnlTax['ratePct']}%)'
+                    : 'Tax',
+                money(s.pnlTax['amount'])),
             KeyValue('Net profit', money(s.pnl!['netProfit'])),
             if ('${s.pnlTax['note'] ?? ''}'.isNotEmpty) ...[
               const SizedBox(height: 6),

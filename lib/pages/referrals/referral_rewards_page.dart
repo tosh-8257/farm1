@@ -14,8 +14,35 @@ const referralMilestones = <String, String>{
   'business': 'Friend registers an approved business',
 };
 
-String referralMilestoneLabel(String key) =>
-    referralMilestones[key] ?? key.replaceAll('_', ' ');
+String referralMilestoneLabel(String key) {
+  if (key.startsWith('t2_')) {
+    final base = referralMilestones[key.substring(3)];
+    return base == null
+        ? 'From your network'
+        : 'Your network: ${base.replaceFirst('Friend', "A friend's referral")}';
+  }
+  return referralMilestones[key] ?? key.replaceAll('_', ' ');
+}
+
+/// True for secondary (tier-2) rewards earned through your referrals.
+bool isSecondaryReward(Map<String, dynamic> r) =>
+    (r['tier'] as num?)?.toInt() == 2 ||
+    (r['milestone']?.toString() ?? '').startsWith('t2_');
+
+/// Totals by tier: (direct, secondary).
+(double, double) referralTierTotals(List<Map<String, dynamic>> rewards) {
+  double d = 0;
+  double s = 0;
+  for (final r in rewards) {
+    final a = (r['amount'] as num?)?.toDouble() ?? 0;
+    if (isSecondaryReward(r)) {
+      s += a;
+    } else {
+      d += a;
+    }
+  }
+  return (d, s);
+}
 
 String referralStatusLabel(String status) {
   switch (status) {
@@ -63,6 +90,8 @@ class _ReferralRewardsPageState extends State<ReferralRewardsPage> {
   bool _enabled = false;
   String? _code;
   Map<String, dynamic> _amounts = {};
+  bool _tier2On = false;
+  num _tier2Pct = 10;
   List<Map<String, dynamic>> _rewards = [];
 
   @override
@@ -93,6 +122,9 @@ class _ReferralRewardsPageState extends State<ReferralRewardsPage> {
         _rewards = ((body['rewards'] as List?) ?? [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
+        final t2 = body['tier2'];
+        _tier2On = t2 is Map && t2['enabled'] == true;
+        _tier2Pct = t2 is Map ? ((t2['pct'] as num?) ?? 10) : 10;
         _code = profile is Map ? profile['referral_code']?.toString() : null;
         _loading = false;
       });
@@ -212,6 +244,39 @@ class _ReferralRewardsPageState extends State<ReferralRewardsPage> {
             }).toList(),
           ),
         ),
+        if (_tier2On) ...[
+          const SizedBox(height: 12),
+          GlassCard(
+            key: const Key('tier2-card'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Earn from your network',
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(
+                  'When someone you invited invites others and earns a reward, you get ${_fam(_tier2Pct)}% of it in FAM.',
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(
+                      child: Text('Direct',
+                          style: TextStyle(color: muted, fontSize: 12))),
+                  Text('${_fam(referralTierTotals(_rewards).$1)} FAM',
+                      style: TextStyle(color: ink)),
+                ]),
+                Row(children: [
+                  Expanded(
+                      child: Text('From your network',
+                          style: TextStyle(color: muted, fontSize: 12))),
+                  Text('${_fam(referralTierTotals(_rewards).$2)} FAM',
+                      style: TextStyle(color: ink)),
+                ]),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Text('Your rewards',
             style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
