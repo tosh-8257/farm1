@@ -9,6 +9,16 @@ const leaderboardPeriods = <String, String>{'7d': '7 days', '30d': '30 days', 'a
 List<Map<String, dynamic>> _rows(dynamic v) =>
     ((v as List?) ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
 
+/// Plain status: pending records are never shown as on-chain transfers.
+String communityRewardStatus(String s) => switch (s) {
+      'pending' => 'Waiting for review',
+      'approved' => 'Approved (not yet sent on-chain)',
+      'paid' => 'Sent to your wallet',
+      'rejected' => 'Not approved',
+      'disputed' => 'Under review again',
+      _ => s,
+    };
+
 String famText(dynamic v) => '${v is num ? (v == v.roundToDouble() ? v.toInt() : v.toStringAsFixed(2)) : (v ?? 0)} FAM';
 
 /// FΛЯM COMMUNITY: open to Personal, Merchant and Business users. Rewards
@@ -30,8 +40,8 @@ class _CommunityPageState extends State<CommunityPage> {
     Future<dynamic> g(String p) async => (await ApiService.request(method: 'GET', path: p))['data'];
     switch (_tab) {
       case 0:
-        final r = await Future.wait([g('/community/me'), g('/community/allocation')]);
-        return {'me': r[0], 'alloc': r[1]};
+        final r = await Future.wait([g('/community/me'), g('/community/allocation'), g('/community/me/rewards')]);
+        return {'me': r[0], 'alloc': r[1], 'rewards': r[2]};
       case 1:
         return {'members': await g('/community/members${_q.isEmpty ? '' : '?q=${Uri.encodeQueryComponent(_q)}'}')};
       case 2:
@@ -122,6 +132,22 @@ class _CommunityPageState extends State<CommunityPage> {
             Text('${me['note'] ?? 'Rewards are kept apart from your spendable balance.'}', style: muted),
           ]),
         ),
+      if (me['member'] == true) ...[
+        const SizedBox(height: 12),
+        Text('Reward history', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
+        if (_rows(d['rewards']).isEmpty) Text('No rewards yet.', style: muted),
+        for (final r in _rows(d['rewards']))
+          BizTile(
+            title: '${r['activity_code']}'.replaceAll('_', ' '),
+            subtitle: '${communityRewardStatus('${r['status']}')} · ${'${r['created_at']}'.split('T').first}',
+            trailing: r['status'] == 'rejected'
+                ? TextButton(
+                    onPressed: () => _post('/community/rewards/${r['id']}/dispute', const {}, 'Sent back for review'),
+                    child: const Text('Dispute'),
+                  )
+                : Text(famText(r['amount_fam'])),
+          ),
+      ],
       const SizedBox(height: 12),
       BizCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -13,6 +13,26 @@ class BiometricLockService {
   final LocalAuthentication _localAuth = LocalAuthentication();
   bool _isAuthenticating = false;
 
+  /// Device capability is checked once per app session (no repeated
+  /// platform-channel initialisation on every unlock). Cleared on failure.
+  Future<({bool can, List<BiometricType> types})>? _capability;
+
+  /// The unlock in flight, so a double tap or a second caller shares one
+  /// OS prompt instead of starting another.
+  Future<bool>? _inFlight;
+
+  Future<({bool can, List<BiometricType> types})> capability() {
+    return _capability ??= () async {
+      final can = await canUseBiometrics();
+      final types = can ? await getAvailableBiometrics() : const <BiometricType>[];
+      if (!can || types.isEmpty) _capability = null;
+      return (can: can, types: types);
+    }();
+  }
+
+  /// Forget the cached capability (e.g. after the user changes enrolment).
+  void resetCapability() => _capability = null;
+
   bool get _isMobileBiometricSupported {
     return !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
@@ -54,13 +74,20 @@ class BiometricLockService {
 
   Future<bool> authenticate({
     String localizedReason = 'Confirm your identity',
-  }) async {
-    if (!await canUseBiometrics()) {
+  }) {
+    final running = _inFlight;
+    if (running != null) return running;
+    final f = _authenticateOnce(localizedReason).whenComplete(() => _inFlight = null);
+    _inFlight = f;
+    return f;
+  }
+
+  Future<bool> _authenticateOnce(String localizedReason) async {
+    final cap = await capability();
+    if (!cap.can) {
       throw Exception('Biometrics not available on this device');
     }
-
-    final available = await getAvailableBiometrics();
-    if (available.isEmpty) {
+    if (cap.types.isEmpty) {
       throw Exception('No biometric methods enrolled on this device');
     }
 

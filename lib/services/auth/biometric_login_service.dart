@@ -1,3 +1,4 @@
+import '/services/auth/biometric_timing.dart';
 import 'package:flutter/material.dart';
 import '/services/biometric_lock_service.dart';
 import 'package:local_auth/local_auth.dart';
@@ -79,12 +80,17 @@ class BiometricLoginService {
   /// 4. Exchange Supabase token for FARM JWT
   /// 5. Store tokens and return user data
   Future<Map<String, dynamic>> authenticateWithBiometric() async {
+    final timing = BiometricTimings();
     try {
       // Step 1: Authenticate locally via BiometricLockService
       debugPrint('[Biometric] Starting local authentication via BiometricLockService...');
       final biometricService = BiometricLockService();
-      final isAuthenticated = await biometricService.authenticate(
-        localizedReason: 'Unlock your FARM account with your biometric',
+      await timing.measure('init', biometricService.capability);
+      final isAuthenticated = await timing.measure(
+        'prompt',
+        () => biometricService.authenticate(
+          localizedReason: 'Unlock your FARM account with your biometric',
+        ),
       );
 
       if (!isAuthenticated) {
@@ -104,7 +110,7 @@ class BiometricLoginService {
       }
 
       debugPrint('[Biometric] Refreshing backend session with stored refresh token...');
-      final renewed = await BiometricSession.renewStoredSession();
+      final renewed = await timing.measure('backend', BiometricSession.renewStoredSession);
       if (!renewed) {
         throw Exception(
           'Your session could not be renewed. Try again, or sign in with your phone code.',
@@ -128,13 +134,16 @@ class BiometricLoginService {
 
       debugPrint('[Biometric] Backend token refresh succeeded');
 
-      if (farmJwt.isNotEmpty) {
-        await SecureStorageService.writeAccessToken(farmJwt);
-      }
-      if (refreshToken.isNotEmpty) {
-        await SecureStorageService.writeRefreshToken(refreshToken);
-      }
-      await BiometricLockService().markVerified();
+      await timing.measure('keystore', () async {
+        if (farmJwt.isNotEmpty) {
+          await SecureStorageService.writeAccessToken(farmJwt);
+        }
+        if (refreshToken.isNotEmpty) {
+          await SecureStorageService.writeRefreshToken(refreshToken);
+        }
+        await BiometricLockService().markVerified();
+      });
+      timing.finish();
 
       debugPrint('[Biometric] Biometric unlock succeeded');
 
@@ -146,6 +155,7 @@ class BiometricLoginService {
         'message': 'Biometric login successful',
       };
     } catch (e) {
+      timing.finish(outcome: 'failed');
       debugPrint('[Biometric] Error: $e');
       throw Exception('Biometric login failed: $e');
     }
