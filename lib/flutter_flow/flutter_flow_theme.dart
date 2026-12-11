@@ -18,14 +18,14 @@ abstract class FlutterFlowTheme {
     final modeString = _prefs?.getString(kThemeModeKey);
     if (modeString != null) {
       return ThemeMode.values.firstWhere(
-        (mode) => mode.name == modeString,
-        orElse: () => ThemeMode.light,
+        (mode) => mode.name == modeString && mode != ThemeMode.system,
+        orElse: () => ThemeMode.dark,
       );
     }
 
     final darkMode = _prefs?.getBool(kThemeModeKey);
     return darkMode == null
-        ? ThemeMode.light
+        ? ThemeMode.dark
         : darkMode
             ? ThemeMode.dark
             : ThemeMode.light;
@@ -33,7 +33,7 @@ abstract class FlutterFlowTheme {
 
   static void saveThemeMode(ThemeMode mode) {
     final selectedMode =
-        mode == ThemeMode.system ? ThemeMode.light : mode;
+        mode == ThemeMode.system ? ThemeMode.dark : mode;
     _prefs?.setString(kThemeModeKey, selectedMode.name);
     _prefs?.setBool(kThemeModeKey, selectedMode == ThemeMode.dark);
   }

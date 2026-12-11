@@ -305,7 +305,7 @@ class _RegisterpageWidgetState extends State<RegisterpageWidget> {
       context,
       () => RegisterpageModel(),
     );
-    FFAppState().themeMode = ThemeMode.light;
+    // Follow the saved theme (default: obsidian dark) instead of forcing light.
   }
 
   @override

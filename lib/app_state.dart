@@ -175,15 +175,12 @@ class FFAppState extends ChangeNotifier {
     }
 
     // Theme is a device preference and is independent of the active session.
-    // Never fall back to the operating-system theme: only an explicit user
-    // choice may enable dark mode.
-    final themeModeString =
-        prefs.getString('themeMode') ?? prefs.getString('__theme_mode__');
-    final legacyDarkMode = prefs.getBool('__theme_mode__');
-    _themeMode = themeModeString == ThemeMode.dark.name ||
-            (themeModeString == null && legacyDarkMode == true)
-        ? ThemeMode.dark
-        : ThemeMode.light;
+    // Never follow the operating-system theme. With no saved choice the
+    // Black Obsidian Glass dark theme is the default; an explicit light (or
+    // dark) choice the user made is always respected.
+    // Type-safe reads: the legacy '__theme_mode__' key can hold a bool, and
+    // getString on it would throw and skip the restore.
+    _themeMode = resolveThemeMode(prefs.get('themeMode'), prefs.get('__theme_mode__'));
     if (_role.isEmpty || !_isLoggedIn) {
       _biometricsEnabled = false;
     } else if (_biometricsEnabled) {
@@ -549,10 +546,10 @@ class FFAppState extends ChangeNotifier {
     OfflineCache.write('recentTransactions', value);
   }
 
-  ThemeMode _themeMode = ThemeMode.light;
+  ThemeMode _themeMode = ThemeMode.dark;
   ThemeMode get themeMode => _themeMode;
   set themeMode(ThemeMode value) {
-    final selectedMode = value == ThemeMode.system ? ThemeMode.light : value;
+    final selectedMode = value == ThemeMode.system ? ThemeMode.dark : value;
     if (_themeMode == selectedMode) return;
     _themeMode = selectedMode;
     notifyListeners();
@@ -646,4 +643,13 @@ class FFAppState extends ChangeNotifier {
       await AuthSessionStore.clearUserSession();
     }
   }
+}
+
+/// Theme from saved preferences. With no saved choice the Black Obsidian Glass
+/// dark theme is the default; an explicit light or dark choice is respected.
+/// The legacy '__theme_mode__' key may be a String or a bool.
+ThemeMode resolveThemeMode(Object? themeMode, Object? legacy) {
+  final raw = themeMode ?? legacy;
+  if (raw == ThemeMode.light.name || raw == false) return ThemeMode.light;
+  return ThemeMode.dark;
 }
