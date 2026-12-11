@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '/pages/business/ops/ops_ui.dart';
-import '/pages/ecosystem/ecosystem_flows.dart';
+import '/pages/business_intelligence/business_intelligence_page.dart';
 import '/pages/ecosystem/ecosystem_logic.dart';
 import '/pages/ecosystem/ecosystem_pages.dart';
 import '/pages/merchant_dashboard/merchant_dashboard_widget.dart';
@@ -26,27 +26,44 @@ const merchantPortalAreas = <MerchantArea>[
   MerchantArea('Notifications', 'Payment alerts.'),
   MerchantArea('Help', 'Support and questions.'),
   MerchantArea('Dropshipping, cargo, supplier', 'Shown only when this server has those routes.'),
+  MerchantArea('Business Intelligence', 'Your sales records and reports. No registered business needed.'),
 ];
 
+/// Merchant Portal navigation. The old "Tools" grouping is gone: sales,
+/// Business Intelligence and account items are grouped by purpose, and QR
+/// collection now lives in Commerce and Cargo. Merchant Portal stays separate
+/// from Business Accounts; no business registration is needed.
 class MerchantPortalPage extends StatelessWidget {
   const MerchantPortalPage({super.key, this.previewFlags});
   final EcosystemFlags? previewFlags;
 
   @override
   Widget build(BuildContext context) {
-    final areas = <(MerchantArea, IconData, Widget)>[
-      (merchantPortalAreas[0], Icons.dashboard_outlined, const MerchantDashboardWidget()),
-      (merchantPortalAreas[1], Icons.receipt_long_outlined, const MerchantSalesWidget()),
-      (
-        const MerchantArea('Dropshipping sales', 'Orders, commission, and seller net from this server.'),
-        Icons.insights_outlined,
-        const DropshipSalesPage(),
-      ),
-      (merchantPortalAreas[2], Icons.qr_code_2_rounded, const MerchantDashboardWidget()),
-      (merchantPortalAreas[3], Icons.verified_user_outlined, const ProfileSettingsWidget()),
-      (merchantPortalAreas[4], Icons.notifications_none_rounded, const UserNotificationsPageWidget()),
-      (merchantPortalAreas[5], Icons.help_outline_rounded, const SupportHelpCenterPageWidget()),
+    final sales = <(MerchantArea, IconData, Widget Function())>[
+      (merchantPortalAreas[0], Icons.dashboard_outlined, () => const MerchantDashboardWidget()),
+      (merchantPortalAreas[1], Icons.receipt_long_outlined, () => const MerchantSalesWidget()),
+      (merchantPortalAreas[7], Icons.insights_outlined, () => const BusinessIntelligencePage(scope: BiScope.merchant)),
     ];
+    final account = <(MerchantArea, IconData, Widget Function())>[
+      (merchantPortalAreas[3], Icons.verified_user_outlined, () => const ProfileSettingsWidget()),
+      (merchantPortalAreas[4], Icons.notifications_none_rounded, () => const UserNotificationsPageWidget()),
+      (merchantPortalAreas[5], Icons.help_outline_rounded, () => const SupportHelpCenterPageWidget()),
+    ];
+    Widget group(String title, List<(MerchantArea, IconData, Widget Function())> items) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fgColor(context))),
+          const SizedBox(height: 10),
+          BizToolGrid(tiles: [
+            for (final area in items)
+              BizToolTile(
+                icon: area.$2,
+                label: area.$1.title,
+                semanticHint: area.$1.detail,
+                onTap: () => pushPage(context, area.$3()),
+              ),
+          ]),
+          const SizedBox(height: 20),
+        ]);
     return BizScaffold(
       title: 'Merchant Portal',
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
@@ -55,19 +72,13 @@ class MerchantPortalPage extends StatelessWidget {
           style: TextStyle(color: mutedColor(context)),
         ),
         const SizedBox(height: 16),
-        Text('Tools', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
-        const SizedBox(height: 10),
-        BizToolGrid(tiles: [
-          for (final area in areas)
-            BizToolTile(
-              icon: area.$2,
-              label: area.$1.title,
-              semanticHint: area.$1.detail,
-              onTap: () => pushPage(context, area.$3),
-            ),
-        ]),
-        const SizedBox(height: 20),
-        EcosystemTools(preview: previewFlags),
+        group('Sales', sales),
+        EcosystemTools(
+          preview: previewFlags,
+          qrCollection: () => const MerchantDashboardWidget(),
+        ),
+        const SizedBox(height: 4),
+        group('Account', account),
       ]),
     );
   }

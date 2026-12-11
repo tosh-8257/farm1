@@ -5,6 +5,7 @@ export '/services/payment_confirm.dart';
 import '/utils/user_error_message.dart';
 import 'package:flutter/material.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/core/glass.dart';
 import '../business_ui.dart';
 
 export '../business_ui.dart';
@@ -40,10 +41,15 @@ class BizScaffold extends StatelessWidget {
   final List<Widget>? actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+  Widget build(BuildContext context) {
+    final bg = FlutterFlowTheme.of(context).primaryBackground;
+    final dark = FarmGlass.isDark(context);
+    return DecoratedBox(
+      decoration: FarmGlass.background(context, bg),
+      child: Scaffold(
+        backgroundColor: dark ? Colors.transparent : bg,
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+          backgroundColor: dark ? Colors.transparent : bg,
           foregroundColor: fgColor(context),
           elevation: 0,
           title: Text(title,
@@ -53,7 +59,9 @@ class BizScaffold extends StatelessWidget {
         ),
         floatingActionButton: fab,
         body: SafeArea(child: body),
-      );
+      ),
+    );
+  }
 }
 
 class BizFab extends StatelessWidget {
@@ -264,7 +272,7 @@ class BizTile extends StatelessWidget {
           button: onTap != null,
           label: subtitle == null || subtitle!.isEmpty ? title : '$title. $subtitle',
           child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(FarmGlass.radius),
           onTap: onTap,
           child: BizCard(
             padding: const EdgeInsets.all(16),
@@ -322,12 +330,12 @@ class BizToolTile extends StatelessWidget {
         hint: semanticHint,
         excludeSemantics: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(FarmGlass.radius),
           onTap: onTap,
           child: BizCard(
             padding: const EdgeInsets.all(10),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, color: fgColor(context)),
+              Icon(icon, color: FarmGlass.isDark(context) ? FarmGlass.champagne : fgColor(context)),
               const SizedBox(height: 8),
               Flexible(
                 child: Text(

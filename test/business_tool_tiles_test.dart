@@ -22,13 +22,16 @@ void main() {
     await tester.pump();
     // No list rows: every tool is a box in a three-column grid.
     expect(find.byType(BizTile), findsNothing);
-    expect(find.byType(BizToolGrid), findsNWidgets(2));
+    // Sales, QR Collection, Dropshipping, Supplier Management, Logistics, Account.
+    expect(find.byType(BizToolGrid), findsNWidgets(6));
+    expect(find.text('Tools'), findsNothing);
     for (final label in [
       'Dashboard',
       'Sales history',
+      'Business Intelligence',
       'QR collection',
-      'Dropshipping sales',
-      'Dropshipping',
+      'Sales and commission',
+      'Catalogue and orders',
       'FARM Cargo',
     ]) {
       expect(

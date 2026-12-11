@@ -139,3 +139,30 @@ String lipaIdempotencyKey() {
   final r = Random.secure();
   return 'lnf-${List.generate(24, (_) => r.nextInt(36).toRadixString(36)).join()}';
 }
+
+/// Recipient line for receipts and history. Never invents a name:
+/// verified provider name as is, a saved name marked as not verified, or a
+/// clear note when no name is available.
+String lipaRecipientLine(Map<String, dynamic> r) {
+  final raw = r['recipient_name'];
+  final name = raw == null ? '' : '$raw'.trim();
+  if (name.isEmpty) return 'Name not verified';
+  return r['name_verified'] == true ? name : '$name (saved name, not verified)';
+}
+
+/// History row title: the verified or saved name when there is one,
+/// otherwise the till, paybill or phone number.
+String lipaHistoryTitle(Map<String, dynamic> r, String amountText) {
+  final raw = r['recipient_name'];
+  final name = raw == null ? '' : '$raw'.trim();
+  return name.isEmpty ? '$amountText · ${lipaTarget(r)}' : '$amountText · $name';
+}
+
+/// Local date and time, for example 2026-12-11 14:05.
+String lipaDateTime(dynamic v) {
+  final d = DateTime.tryParse('${v ?? ''}');
+  if (d == null) return '—';
+  final l = d.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)}';
+}

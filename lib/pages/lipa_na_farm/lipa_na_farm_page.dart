@@ -426,15 +426,16 @@ class _LipaReceiptPageState extends State<LipaReceiptPage> {
                 ),
                 const SizedBox(height: 12),
                 KeyValue('Paid to', lipaTarget(_r)),
-                if (_r['recipient_name'] != null)
-                  KeyValue('Recipient', '${_r['recipient_name']}'),
+                KeyValue('Amount', 'KES ${kes(asNum(_r['amount']))}'),
+                KeyValue('Recipient', lipaRecipientLine(_r)),
                 KeyValue('Fee', '${kes(asNum(_r['fee']))} FARM'),
                 KeyValue('Total', '${kes(asNum(_r['total']))} FARM'),
                 KeyValue('Reference', '${_r['reference'] ?? '—'}'),
                 KeyValue(
-                  'Date',
-                  shortDate(_r['completed_at'] ?? _r['created_at']),
+                  'Date and time',
+                  lipaDateTime(_r['completed_at'] ?? _r['created_at']),
                 ),
+                KeyValue('Status', lipaStatusLabel(status)),
                 if (_r['failure_reason'] != null &&
                     (status == 'refunded' || status == 'reversed'))
                   KeyValue('Reason', '${_r['failure_reason']}'),
@@ -495,9 +496,9 @@ class LipaHistoryPage extends StatelessWidget {
               for (final r in rows)
                 BizTile(
                   leading: Icons.payments_outlined,
-                  title: 'KES ${kes(asNum(r['amount']))} · ${lipaTarget(r)}',
+                  title: lipaHistoryTitle(r, 'KES ${kes(asNum(r['amount']))}'),
                   subtitle:
-                      '${lipaStatusLabel(r['status'])} · ${shortDate(r['created_at'])}',
+                      '${lipaStatusLabel(r['status'])} · ${lipaTarget(r)} · ${lipaDateTime(r['created_at'])}',
                   onTap: () => pushPage(context, LipaReceiptPage(receipt: r)),
                 ),
             ],
