@@ -865,6 +865,10 @@ class ApiService {
         requiresAuth: false,
       );
 
+  /// Referral rewards earned by the signed-in user (FAM).
+  static Future<Map<String, dynamic>> getReferralRewards() =>
+      _request(method: 'GET', path: '/referrals/rewards');
+
   static Future<Map<String, dynamic>> listTrustedDevices() =>
       _request(method: 'GET', path: '/auth/device/list');
 
