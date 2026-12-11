@@ -247,10 +247,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
   Widget build(BuildContext context) {
     final step2 = _paymentId != null;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: themedPageColor(context, const Color(0xFFF5F6F8)),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: themedPageColor(context, Colors.white),
+        foregroundColor: themedInk(context, Colors.black87),
         elevation: 0,
         title: Text('Crypto deposit', style: _t(17, w: FontWeight.w700)),
       ),
@@ -284,7 +284,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('FARM_APP', style: _t(16, w: FontWeight.w700)),
             Text('Wallet deposit',
-                style: _t(12, c: Colors.black54)),
+                style: _t(12, c: themedMutedInk(context, Colors.black54))),
           ]),
         ),
         Text('\$${widget.amountUsd.toStringAsFixed(2)}',
@@ -298,7 +298,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _header(),
       const Divider(height: 32),
-      Text('Choose asset', style: _t(13, c: Colors.black54)),
+      Text('Choose asset', style: _t(13, c: themedMutedInk(context, Colors.black54))),
       const SizedBox(height: 8),
       DropdownButtonFormField<String>(
         initialValue: _token,
@@ -325,7 +325,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
               },
       ),
       const SizedBox(height: 20),
-      Text('Amount to pay', style: _t(13, c: Colors.black54)),
+      Text('Amount to pay', style: _t(13, c: themedMutedInk(context, Colors.black54))),
       const SizedBox(height: 6),
       if (_estimating)
         const Padding(
@@ -337,10 +337,10 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
           text: TextSpan(children: [
             TextSpan(
                 text: '${_fmt(_estimate!)} $symbol',
-                style: _t(22, w: FontWeight.w800, c: Colors.black87)),
+                style: _t(22, w: FontWeight.w800, c: themedInk(context, Colors.black87))),
             TextSpan(
                 text: '  ~ \$${widget.amountUsd.toStringAsFixed(2)}',
-                style: _t(14, c: Colors.black54)),
+                style: _t(14, c: themedMutedInk(context, Colors.black54))),
           ]),
         )
       else
@@ -374,7 +374,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
       Text(
         'The final crypto amount is locked when you tap Next step.',
         textAlign: TextAlign.center,
-        style: _t(11, c: Colors.black45),
+        style: _t(11, c: themedMutedInk(context, Colors.black45)),
       ),
     ]);
   }
@@ -384,7 +384,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
       _header(),
       const Divider(height: 32),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('Time left', style: _t(13, c: Colors.black54)),
+        Text('Time left', style: _t(13, c: themedMutedInk(context, Colors.black54))),
         Text(_countdown, style: _t(15, w: FontWeight.w700)),
       ]),
       const SizedBox(height: 16),
@@ -392,7 +392,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: glassify(context, BoxDecoration(
-            border: Border.all(color: Colors.black12),
+            border: Border.all(color: FarmGlass.isDark(context) ? FarmGlass.outline(context) : Colors.black12),
             borderRadius: BorderRadius.circular(12),
           )),
           child: QrImageView(
@@ -422,12 +422,12 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
       if (_statusError != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text(_statusError!, style: _t(11, c: Colors.black45)),
+          child: Text(_statusError!, style: _t(11, c: themedMutedInk(context, Colors.black45))),
         ),
       const SizedBox(height: 12),
       Text(
         'Send exactly $_payAmount $_payCurrency on the correct network. Your wallet is credited automatically after confirmation.',
-        style: _t(12, c: Colors.black54),
+        style: _t(12, c: themedMutedInk(context, Colors.black54)),
       ),
       const SizedBox(height: 16),
       OutlinedButton(
@@ -442,14 +442,14 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
           decoration: glassify(context, BoxDecoration(
-            color: const Color(0xFFF5F6F8),
+            color: themedSoftFill(context, const Color(0xFFF5F6F8)),
             borderRadius: BorderRadius.circular(10),
           )),
           child: Row(children: [
             Expanded(
               child:
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: _t(11, c: Colors.black54)),
+                Text(label, style: _t(11, c: themedMutedInk(context, Colors.black54))),
                 const SizedBox(height: 2),
                 SelectableText(display, style: _t(14, w: FontWeight.w700)),
               ]),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -225,10 +226,10 @@ class _NewDevicePageState extends State<NewDevicePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: themedPageColor(context, Colors.white),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: _black,
+        backgroundColor: themedPageColor(context, Colors.white),
+        foregroundColor: themedInk(context, _black),
         elevation: 0,
         title: const Text('New device'),
       ),
@@ -253,9 +254,9 @@ class _NewDevicePageState extends State<NewDevicePage> {
           text:
               'This phone is not trusted yet. Open FARM on your trusted phone and tap Approve. This screen continues by itself.',
           children: [
-            const LinearProgressIndicator(
-              color: _black,
-              backgroundColor: _light,
+            LinearProgressIndicator(
+              color: themedInk(context, _black),
+              backgroundColor: themedSoftFill(context, _light),
             ),
             const SizedBox(height: 32),
             _secondary(
@@ -272,7 +273,7 @@ class _NewDevicePageState extends State<NewDevicePage> {
               ? 'Moving your account to this phone'
               : 'Sending a code',
           text: 'One moment…',
-          children: const [CircularProgressIndicator(color: _black)],
+          children: [CircularProgressIndicator(color: themedInk(context, _black))],
         );
       case _Step.enterCode:
         return _column(
@@ -287,7 +288,7 @@ class _NewDevicePageState extends State<NewDevicePage> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: _black)),
+              Text(_error!, style: TextStyle(color: themedInk(context, _black))),
             ],
           ],
         );
@@ -299,9 +300,9 @@ class _NewDevicePageState extends State<NewDevicePage> {
               ? 'Finish the ID and selfie check in the browser. Your other devices will be signed out once it is approved.'
               : 'ID check status: $_idStatus. We will continue automatically.',
           children: [
-            const LinearProgressIndicator(
-              color: _black,
-              backgroundColor: _light,
+            LinearProgressIndicator(
+              color: themedInk(context, _black),
+              backgroundColor: themedSoftFill(context, _light),
             ),
             const SizedBox(height: 24),
             _primary('Open ID check', _openIdCheck),
@@ -314,9 +315,9 @@ class _NewDevicePageState extends State<NewDevicePage> {
           text:
               'We could not automatically confirm the ID belongs to this account. Our team will review it. You can keep this screen open or come back later.',
           children: [
-            const LinearProgressIndicator(
-              color: _black,
-              backgroundColor: _light,
+            LinearProgressIndicator(
+              color: themedInk(context, _black),
+              backgroundColor: themedSoftFill(context, _light),
             ),
             const SizedBox(height: 24),
             _secondary('Close', () => Navigator.of(context).pop(false)),
@@ -344,22 +345,22 @@ class _NewDevicePageState extends State<NewDevicePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 24),
-        Icon(icon, size: 56, color: _black),
+        Icon(icon, size: 56, color: themedInk(context, _black)),
         const SizedBox(height: 20),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: _black,
+            color: themedInk(context, _black),
           ),
         ),
         const SizedBox(height: 10),
         Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _grey, height: 1.4),
+          style: TextStyle(color: themedMutedInk(context, _grey), height: 1.4),
         ),
         const SizedBox(height: 32),
         ...children,
@@ -372,8 +373,8 @@ class _NewDevicePageState extends State<NewDevicePage> {
     child: ElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
-        backgroundColor: _black,
-        foregroundColor: Colors.white,
+        backgroundColor: themedInk(context, _black),
+        foregroundColor: themedPageColor(context, Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       child: Text(label),
@@ -382,7 +383,7 @@ class _NewDevicePageState extends State<NewDevicePage> {
 
   Widget _secondary(String label, VoidCallback onTap) => TextButton(
     onPressed: onTap,
-    style: TextButton.styleFrom(foregroundColor: _black),
+    style: TextButton.styleFrom(foregroundColor: themedInk(context, _black)),
     child: Text(label),
   );
 }

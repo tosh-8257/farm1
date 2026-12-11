@@ -242,3 +242,20 @@ class GlassCard extends StatelessWidget {
     );
   }
 }
+
+/// Backgrounds a customer screen paints itself, made theme-aware: dark mode
+/// gets the obsidian base, light mode keeps the screen's own light colour.
+Color themedPageColor(BuildContext c, Color light) =>
+    FarmGlass.isDark(c) ? FarmGlass.obsidian : light;
+
+/// Hard-coded near-black text/icon colour made theme-aware (white in dark).
+Color themedInk(BuildContext c, [Color light = Colors.black]) =>
+    FarmGlass.isDark(c) ? Colors.white : light;
+
+/// Hard-coded grey secondary text made theme-aware.
+Color themedMutedInk(BuildContext c, [Color light = const Color(0xFF6B6B6B)]) =>
+    FarmGlass.isDark(c) ? AppTheme.darkTextSecondary : light;
+
+/// Hard-coded light grey fill (tracks, tiles, fields) made theme-aware.
+Color themedSoftFill(BuildContext c, [Color light = const Color(0xFFF2F2F2)]) =>
+    FarmGlass.isDark(c) ? const Color(0xFF1C1C24) : light;

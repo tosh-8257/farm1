@@ -1,4 +1,5 @@
 import 'dart:async';
+import '/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,18 +98,18 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
             autofillHints: const [AutofillHints.oneTimeCode],
             textAlign: TextAlign.center,
             maxLength: 6,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 26,
               letterSpacing: 10,
               fontWeight: FontWeight.w600,
-              color: Colors.black,
+              color: themedInk(context, Colors.black),
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
               counterText: '',
               hintText: '••••••',
               filled: true,
-              fillColor: const Color(0xFFF2F2F2),
+              fillColor: themedSoftFill(context),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide.none,
@@ -118,12 +119,12 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
         ),
         const SizedBox(height: 14),
         if (widget.busy)
-          const SizedBox(
+          SizedBox(
             height: 22,
             width: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: Colors.black,
+              color: themedInk(context, Colors.black),
             ),
           )
         else if (_showVerify)
@@ -133,8 +134,8 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
             child: OutlinedButton(
               onPressed: _submit,
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.black,
-                side: const BorderSide(color: Colors.black),
+                foregroundColor: themedInk(context, Colors.black),
+                side: BorderSide(color: themedInk(context, Colors.black)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

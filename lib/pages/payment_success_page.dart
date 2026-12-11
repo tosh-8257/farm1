@@ -1,4 +1,5 @@
 import 'dart:async';
+import '/core/glass.dart';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -124,7 +125,7 @@ class _PaymentSuccessPageState extends State<PaymentSuccessPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6F4),
+      backgroundColor: themedPageColor(context, const Color(0xFFF3F6F4)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

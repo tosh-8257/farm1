@@ -126,9 +126,10 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
-    final primaryTextColor = const Color(0xFF111111);
-    final secondaryTextColor = const Color(0xFF4B5563);
-    final mutedTextColor = const Color(0xFF6B7280);
+    final primaryTextColor = themedInk(context, const Color(0xFF111111));
+    final secondaryTextColor =
+        themedMutedInk(context, const Color(0xFF4B5563));
+    final mutedTextColor = themedMutedInk(context, const Color(0xFF6B7280));
 
     return GestureDetector(
       onTap: () {
@@ -137,9 +138,9 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Colors.white,
+        backgroundColor: themedPageColor(context, Colors.white),
         body: Container(
-          color: Colors.white,
+          color: themedPageColor(context, Colors.white),
           child: SingleChildScrollView(
             primary: false,
             child: Column(
@@ -417,8 +418,11 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                                         onPressed: () =>
                                             context.pushNamed('registerpage'),
                                         style: OutlinedButton.styleFrom(
-                                          side: const BorderSide(
-                                            color: Color(0xFF111111),
+                                          side: BorderSide(
+                                            color: themedInk(
+                                              context,
+                                              const Color(0xFF111111),
+                                            ),
                                             width: 1.2,
                                           ),
                                           shape: RoundedRectangleBorder(
@@ -428,7 +432,8 @@ class _OnboardingWidgetState extends State<OnboardingWidget> {
                                           padding: const EdgeInsets.symmetric(
                                             vertical: 16.0,
                                           ),
-                                          backgroundColor: Colors.white,
+                                          backgroundColor:
+                                              themedPageColor(context, Colors.white),
                                         ),
                                         child: Text(
                                           'common.register'.tr(),
