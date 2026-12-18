@@ -273,7 +273,7 @@ class _ShipmentStatusPageState extends State<ShipmentStatusPage> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           OutlinedButton(style: secondaryButtonStyle(context), onPressed: () => _event('picked_up'), child: const Text('Picked up')),
           OutlinedButton(style: secondaryButtonStyle(context), onPressed: () => _event('in_transit'), child: const Text('In transit')),
-          OutlinedButton(style: secondaryButtonStyle(context), onPressed: () => _event('cancelled'), child: const Text('Cancel shipment')),
+          OutlinedButton(style: secondaryButtonStyle(context), onPressed: _cancelShipment, child: const Text('Cancel shipment')),
         ]),
         const SizedBox(height: 16),
         Text('Delivery code', style: TextStyle(fontWeight: FontWeight.w700, color: fgColor(context))),
@@ -296,8 +296,26 @@ class _ShipmentStatusPageState extends State<ShipmentStatusPage> {
   String get _id => '${widget.shipment['id'] ?? ''}';
   String get _jobId => '${widget.shipment['job_id'] ?? widget.shipment['jobId'] ?? ''}'.trim();
 
+  Future<void> _reloadDetail() async {
+    if (_id.isEmpty || widget.previewDetail != null) return;
+    try {
+      final latest = await EcosystemApi.shipment(_id);
+      if (mounted) setState(() => _detail = latest);
+    } catch (_) {}
+  }
+
   Future<void> _event(String status) async {
-    await runBusy(context, () => EcosystemApi.shipmentEvent(id: _id, status: status), success: 'Status sent');
+    final r = await runBusy(context, () => EcosystemApi.shipmentEvent(id: _id, status: status), success: 'Status sent');
+    if (r != null) await _reloadDetail();
+  }
+
+  Future<void> _cancelShipment() async {
+    final r = await runBusy(
+      context,
+      () => EcosystemApi.cancelShipment(id: _id),
+      success: 'Shipment cancelled',
+    );
+    if (r != null) await _reloadDetail();
   }
 
   Future<void> _verifyCode() async {

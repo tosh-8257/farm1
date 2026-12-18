@@ -881,7 +881,7 @@ class _BusinessOnboardingPageState extends State<BusinessOnboardingPage> {
           )
         else
           Text(
-            'By submitting you confirm the information is accurate. Business KYB is completed only with Didit.',
+            'By submitting you confirm the information is accurate. Business verification (KYB) is completed through automated verification.',
             style: TextStyle(color: mutedColor(context), height: 1.5),
           ),
       ],

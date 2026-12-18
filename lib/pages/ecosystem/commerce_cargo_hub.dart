@@ -579,31 +579,37 @@ class _DropshippingModulePageState extends State<DropshippingModulePage> {
             );
           },
         ),
-        ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-          const ModuleHeader(
-            icon: Icons.download_done_rounded,
-            title: 'Imported listings',
-            subtitle: 'Import from the Catalogue tab. Each import checks your margin first. New listings wait for admin approval before they sell.',
+        PagedRecords(
+          key: const ValueKey('imported-listings'),
+          preview: widget.previewCatalogue == null ? null : _imported,
+          load: (page, status) => EcosystemApi.merchantListings(page: page, status: status),
+          statuses: const ['active', 'pending_approval', 'draft', 'rejected'],
+          searchHint: 'Search product or SKU',
+          searchKeys: const ['product_name', 'name', 'sku', 'category'],
+          header: const [
+            ModuleHeader(
+              icon: Icons.download_done_rounded,
+              title: 'Imported listings',
+              subtitle: 'Import from the Catalogue tab. Each import checks your margin first. New listings wait for admin approval before they sell.',
+            ),
+            SizedBox(height: 12),
+          ],
+          statsBuilder: (rows) => [
+            CommerceStat('Imported', statValue(rows.length)),
+            CommerceStat('Live', statValue(rows.where((l) => '${l['status']}' == 'active').length)),
+            CommerceStat('Waiting approval', statValue(rows.where((l) => '${l['status']}' != 'active').length)),
+          ],
+          emptyTitle: 'No imported listings yet',
+          emptyMessage: 'Open a product in the Catalogue tab and tap Import.',
+          itemBuilder: (ctx, l, _) => CommerceRecordCard(
+            icon: Icons.sell_outlined,
+            title: '${l['product_name'] ?? l['name'] ?? 'Listing'}',
+            subtitle: 'SKU ${l['sku'] ?? '—'} · supplier ${l['wholesale_price'] ?? '—'} FARM',
+            status: l['status'],
+            value: '${l['retail_price'] ?? '—'} FARM',
+            onTap: () => showRecordSheet(ctx, title: '${l['product_name'] ?? l['name'] ?? 'Listing'}', status: l['status'], rows: recordRows(l)),
           ),
-          const SizedBox(height: 12),
-          CommerceStatGrid([
-            CommerceStat('Imported', statValue(_imported.length)),
-            CommerceStat('Waiting approval', statValue(_imported.where((l) => '${l['status']}' != 'active').length)),
-          ]),
-          const SizedBox(height: 12),
-          if (_imported.isEmpty)
-            const BizMessage(icon: Icons.inbox_outlined, title: 'No imports in this session', message: 'Open a product in the Catalogue tab and tap Import.')
-          else
-            for (final l in _imported)
-              CommerceRecordCard(
-                icon: Icons.sell_outlined,
-                title: '${l['name'] ?? 'Listing'}',
-                subtitle: 'SKU ${l['sku'] ?? '—'} · supplier ${l['wholesale_price'] ?? '—'} FARM',
-                status: l['status'],
-                value: '${l['retail_price'] ?? '—'} FARM',
-                onTap: () => showRecordSheet(context, title: '${l['name'] ?? 'Listing'}', status: l['status'], rows: recordRows(l)),
-              ),
-        ]),
+        ),
         PagedRecords(
           key: const ValueKey('orders'),
           preview: widget.previewOrders,
@@ -931,19 +937,147 @@ class _SupplierModulePageState extends State<SupplierModulePage> {
           statuses: const ['draft', 'active', 'suspended'],
           searchHint: 'Search my products',
           searchKeys: const ['name', 'category'],
+          header: [
+            ElevatedButton.icon(
+              style: primaryButtonStyle(context),
+              icon: const Icon(Icons.add_box_outlined),
+              label: const Text('Add product'),
+              onPressed: () async {
+                final v = await askFields(
+                  context,
+                  title: 'New supplier product',
+                  note: 'Create a product, then tap it to add variants, set stock, and publish it to the catalogue.',
+                  fields: const [
+                    ('Product name', 'e.g. Drip Irrigation Kit'),
+                    ('Category (optional)', 'e.g. Irrigation'),
+                    ('Description (optional)', null),
+                  ],
+                  confirm: 'Create',
+                );
+                if (v == null || v[0].trim().length < 2 || !mounted) return;
+                await runBusy(
+                  context,
+                  () => EcosystemApi.createSupplierProduct(
+                    name: v[0].trim(),
+                    category: v[1],
+                    description: v[2],
+                  ),
+                  success: 'Product created. Pull down to refresh.',
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
           statsBuilder: (rows) => [
             CommerceStat('Products', statValue(rows.length)),
             CommerceStat('Live', statValue(rows.where((r) => r['status'] == 'active').length)),
           ],
           emptyTitle: 'No products',
-          emptyMessage: 'Approved suppliers add products here or import them from a connected store.',
-          itemBuilder: (ctx, row, _) => CommerceRecordCard(
-            icon: Icons.inventory_2_outlined,
-            title: '${row['name'] ?? 'Product'}',
-            subtitle: '${row['category'] ?? '—'}',
-            status: row['status'],
-            onTap: () => showRecordSheet(ctx, title: '${row['name'] ?? 'Product'}', status: row['status'], rows: recordRows(row, skip: {'status', 'supplier_id'})),
-          ),
+          emptyMessage: 'Tap Add product to list wholesale items for merchants.',
+          itemBuilder: (ctx, row, reload) {
+            final productId = '${row['id'] ?? ''}';
+            final variants = row['variants'] is List ? row['variants'] as List : const [];
+            return CommerceRecordCard(
+              icon: Icons.inventory_2_outlined,
+              title: '${row['name'] ?? 'Product'}',
+              subtitle: '${row['category'] ?? '—'} · ${variants.length} variant${variants.length == 1 ? '' : 's'}',
+              status: row['status'],
+              onTap: () => showRecordSheet(
+                ctx,
+                title: '${row['name'] ?? 'Product'}',
+                status: row['status'],
+                rows: recordRows(row, skip: {'status', 'supplier_id'}),
+                actions: (sheetCtx) => [
+                  OutlinedButton(
+                    style: secondaryButtonStyle(sheetCtx),
+                    onPressed: productId.isEmpty
+                        ? null
+                        : () async {
+                            Navigator.pop(sheetCtx);
+                            final v = await askFields(
+                              context,
+                              title: 'Add variant',
+                              fields: const [
+                                ('SKU', 'e.g. DRIP-100M'),
+                                ('Wholesale price (FARM)', 'e.g. 850'),
+                                ('Initial stock', 'e.g. 25'),
+                              ],
+                              confirm: 'Save variant',
+                            );
+                            if (v == null || !mounted) return;
+                            final price = num.tryParse(v[1]);
+                            final stock = int.tryParse(v[2]);
+                            if (v[0].trim().isEmpty || price == null || price <= 0 || stock == null || stock < 0) {
+                              bizSnack(context, 'Enter SKU, wholesale price above 0, and stock');
+                              return;
+                            }
+                            final r = await runBusy(
+                              context,
+                              () => EcosystemApi.addSupplierVariant(
+                                productId: productId,
+                                sku: v[0].trim(),
+                                wholesalePrice: price,
+                                stock: stock,
+                              ),
+                              success: 'Variant added',
+                            );
+                            if (r != null) reload();
+                          },
+                    child: const Text('Add variant'),
+                  ),
+                  if (variants.isNotEmpty)
+                    OutlinedButton(
+                      style: secondaryButtonStyle(sheetCtx),
+                      onPressed: () async {
+                        final firstVar = variants.first is Map ? variants.first as Map : const {};
+                        final variantId = '${firstVar['id'] ?? ''}';
+                        if (variantId.isEmpty) return;
+                        Navigator.pop(sheetCtx);
+                        final v = await askFields(
+                          context,
+                          title: 'Update stock (${firstVar['sku'] ?? 'variant'})',
+                          fields: const [('New stock quantity', 'e.g. 50')],
+                          confirm: 'Update',
+                        );
+                        if (v == null || !mounted) return;
+                        final stock = int.tryParse(v[0]);
+                        if (stock == null || stock < 0) {
+                          bizSnack(context, 'Enter a valid stock count');
+                          return;
+                        }
+                        final r = await runBusy(
+                          context,
+                          () => EcosystemApi.setVariantStock(
+                            variantId: variantId,
+                            idempotencyKey: _idemKey(),
+                            stock: stock,
+                          ),
+                          success: 'Stock updated',
+                        );
+                        if (r != null) reload();
+                      },
+                      child: const Text('Update stock'),
+                    ),
+                  if ('${row['status']}' != 'active')
+                    ElevatedButton(
+                      style: primaryButtonStyle(sheetCtx),
+                      onPressed: productId.isEmpty
+                          ? null
+                          : () async {
+                              Navigator.pop(sheetCtx);
+                              final r = await runBusy(
+                                context,
+                                () => EcosystemApi.publishSupplierProduct(productId),
+                                success: 'Product published to catalogue',
+                              );
+                              if (r != null) reload();
+                            },
+                      child: const Text('Publish'),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
         PagedRecords(
           key: const ValueKey('supplier-assignments'),
@@ -1027,6 +1161,7 @@ class _CargoBookingFlowState extends State<CargoBookingFlow> {
   FarmMapsConfig _maps = FarmMapsConfig.off;
   FarmPlace? _pickupPlace;
   FarmPlace? _dropPlace;
+  List<String> _zones = const [];
 
   @override
   void initState() {
@@ -1039,6 +1174,12 @@ class _CargoBookingFlowState extends State<CargoBookingFlow> {
     MapsApi.config().then((c) {
       if (mounted) setState(() => _maps = c);
     });
+    EcosystemApi.publicCargoZones().then((res) {
+      final data = _dataMap(res);
+      final raw = data['zones'] is List ? data['zones'] as List : const [];
+      final parsed = raw.map((e) => '$e').where((e) => e.trim().isNotEmpty).toList();
+      if (mounted && parsed.isNotEmpty) setState(() => _zones = parsed);
+    }).catchError((_) {});
   }
 
   @override
@@ -1165,10 +1306,24 @@ class _CargoBookingFlowState extends State<CargoBookingFlow> {
           Step(
             title: const Text('Route'),
             isActive: _step >= 0,
-            content: Column(children: [
+            content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               TextField(controller: _from, decoration: bizInput(context, 'From zone', hint: 'e.g. Nairobi')),
+              if (_zones.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  for (final z in _zones.take(8))
+                    ActionChip(label: Text(z), onPressed: () => setState(() => _from.text = z)),
+                ]),
+              ],
               const SizedBox(height: 8),
               TextField(controller: _to, decoration: bizInput(context, 'To zone', hint: 'e.g. Mombasa')),
+              if (_zones.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  for (final z in _zones.take(8))
+                    ActionChip(label: Text(z), onPressed: () => setState(() => _to.text = z)),
+                ]),
+              ],
               const SizedBox(height: 8),
               _address(_pickup, 'Pickup address (optional)', true),
               const SizedBox(height: 8),

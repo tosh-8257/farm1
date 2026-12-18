@@ -38,8 +38,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Provision Vultr Linux Desktop'), findsOneWidget);
-    await tester.tap(find.text('Provision Vultr Linux Desktop'));
+    expect(find.text('Provision Cloud Desktop'), findsOneWidget);
+    await tester.tap(find.text('Provision Cloud Desktop'));
     await tester.pumpAndSettle();
 
     expect(provisioned, isTrue);

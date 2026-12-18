@@ -154,7 +154,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
       final rawCurrencies = response['data'];
       if (rawCurrencies is! List) {
         throw const FormatException(
-          'The server returned an invalid NOWPayments currency list.',
+          'Could not load supported cryptocurrencies.',
         );
       }
       final tokens =
@@ -167,7 +167,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
             ..sort();
       if (tokens.isEmpty) {
         throw const FormatException(
-          'No cryptocurrencies are currently available through NOWPayments.',
+          'No cryptocurrencies are currently available.',
         );
       }
       if (!mounted) return;
@@ -346,7 +346,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
 
     if (email.isEmpty) {
       throw StateError(
-        'Add an email address to your account before making a Paystack deposit.',
+        'Add an email address to your account before making a card or M-Pesa deposit.',
       );
     }
     if (requirePhone && phone.isEmpty) {
@@ -568,7 +568,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
           }
           _snack(
             checkoutResult == true
-                ? 'Payment received. Waiting for Paystack confirmation...'
+                ? 'Payment received. Waiting for confirmation...'
                 : 'Payment is not confirmed yet. Your wallet will update after confirmation.',
           );
         } catch (error) {
@@ -1071,7 +1071,7 @@ class _DepositpageWidgetState extends State<DepositpageWidget> {
                 method: 'CRYPTO',
                 icon: Icons.currency_bitcoin,
                 title: 'Crypto',
-                subtitle: 'Pay in-app with NOWPayments',
+                subtitle: 'Pay in-app with Crypto',
               ),
 
               if (selectedMethod == 'CRYPTO') ...[

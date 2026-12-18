@@ -131,7 +131,7 @@ void main() {
     test('quote copy shows a real route only when the server sends one', () {
       expect(
         cargoQuoteSummary({'data': {'price_farm': 428, 'eta': 25, 'distance_km': 15.4, 'maps_verified': true}}),
-        '428 FARM. About 25 min by road. Mapbox route, 15.4 km.',
+        '428 FARM. About 25 min by road. Verified route, 15.4 km.',
       );
       final lines = feeSummary(cargoFeeLines({'price_farm': 428, 'eta': 25, 'distance_km': 15.4, 'maps_verified': true}));
       expect(lines, contains('Road distance: 15.4 km'));

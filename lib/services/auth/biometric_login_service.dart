@@ -57,10 +57,11 @@ class BiometricLoginService {
       if (!FFAppState().isBiometricAllowed) {
         return false;
       }
-      if (FFAppState().refreshToken.isEmpty) {
-        return false;
+      await BiometricSession.hydrateStoredTokens();
+      if (FFAppState().refreshToken.trim().isNotEmpty) {
+        return true;
       }
-      return true;
+      return FFAppState().biometricsEnabled;
     } catch (e) {
       debugPrint('Error checking biometric session: $e');
       return false;
@@ -103,11 +104,7 @@ class BiometricLoginService {
         throw Exception('Biometric login is only available for user accounts.');
       }
 
-      if (FFAppState().refreshToken.isEmpty) {
-        throw Exception(
-          'No stored refresh token found. Please log in with password first.',
-        );
-      }
+      await BiometricSession.hydrateStoredTokens();
 
       debugPrint('[Biometric] Refreshing backend session with stored refresh token...');
       final renewed = await timing.measure('backend', BiometricSession.renewStoredSession);

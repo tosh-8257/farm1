@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '/app_state.dart';
+import '/services/secure_storage_service.dart';
 import 'biometric_reauth.dart';
 import 'refresh_manager.dart';
+import 'session_store_service.dart';
 import 'session_token.dart';
 
 /// Turns a local biometric success into a server session.
@@ -32,11 +34,61 @@ class BiometricSession {
   /// Remaining access-token life that lets unlock skip the refresh call.
   static Duration fastPathMargin = const Duration(minutes: 2);
 
+  /// Rehydrate tokens from secure storage / role session store if memory was cleared.
+  static Future<void> hydrateStoredTokens() async {
+    final state = FFAppState();
+    if (state.refreshToken.trim().isNotEmpty && state.accessToken.trim().isNotEmpty) {
+      return;
+    }
+    try {
+      var role = state.role.trim().toLowerCase();
+      if (role.isEmpty) {
+        role = (await AuthSessionStore.readActiveRole() ?? '').trim().toLowerCase();
+        if (role.isNotEmpty) state.role = role;
+      }
+      if (role.isNotEmpty) {
+        final persisted = await AuthSessionStore.readRoleSession(role);
+        if (persisted != null) {
+          if (state.refreshToken.trim().isEmpty && persisted.refreshToken.trim().isNotEmpty) {
+            state.refreshToken = persisted.refreshToken.trim();
+          }
+          if (state.accessToken.trim().isEmpty && persisted.accessToken.trim().isNotEmpty) {
+            state.accessToken = persisted.accessToken.trim();
+          }
+          if (state.userId.trim().isEmpty && persisted.userId.trim().isNotEmpty) {
+            state.userId = persisted.userId.trim();
+          }
+        }
+      }
+      if (state.refreshToken.trim().isEmpty) {
+        final storedRefresh = (await SecureStorageService.readRefreshToken() ?? '').trim();
+        if (storedRefresh.isNotEmpty) state.refreshToken = storedRefresh;
+      }
+      if (state.accessToken.trim().isEmpty) {
+        final storedAccess = (await SecureStorageService.readAccessToken() ?? '').trim();
+        if (storedAccess.isNotEmpty) state.accessToken = storedAccess;
+      }
+    } catch (e) {
+      debugPrint('[BiometricSession] Token hydration warning: $e');
+    }
+  }
+
   static Future<bool> renewStoredSession() async {
     final state = FFAppState();
     lastFailureWasTransient = false;
+    await hydrateStoredTokens();
     if (state.refreshToken.trim().isEmpty) {
-      debugPrint('[BiometricSession] No refresh token to rotate.');
+      debugPrint('[BiometricSession] No refresh token in storage; trying device biometric re-auth.');
+      try {
+        final reauth = await BiometricReauth.exchange();
+        if (reauth != null && accessTokenIsLive(state.accessToken)) {
+          state.isLoggedIn = true;
+          state.needsBiometricReauth = false;
+          return true;
+        }
+      } catch (e) {
+        debugPrint('[BiometricSession] Device re-auth without refresh token failed: $e');
+      }
       state.needsBiometricReauth = true;
       return false;
     }

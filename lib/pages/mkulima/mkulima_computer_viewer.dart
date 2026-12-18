@@ -91,7 +91,7 @@ class _MkulimaComputerViewerState extends State<MkulimaComputerViewer> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Vultr • ${widget.region.toUpperCase()}',
+                  'Cloud • ${widget.region.toUpperCase()}',
                   style: const TextStyle(color: _goldSoft, fontSize: 11),
                 ),
               ),

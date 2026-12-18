@@ -48,13 +48,13 @@ class _BusinessKybStepState extends State<BusinessKybStep> {
       final session = await ApiService.createDiditKybSession();
       final url = session['url'];
       if (url is! String || url.isEmpty) {
-        throw const FormatException('invalid Didit session');
+        throw const FormatException('Invalid verification session');
       }
       final opened = await launchUrl(
         Uri.parse(url),
         mode: LaunchMode.externalApplication,
       );
-      if (!opened) throw Exception('could not open Didit');
+      if (!opened) throw Exception('Could not open verification');
       if (mounted) setState(() => _state = KybUiState.pending);
     } catch (e) {
       if (mounted) setState(() => _error = kybErrorMessage(e));
@@ -151,7 +151,7 @@ class _BusinessKybStepState extends State<BusinessKybStep> {
         ],
         const SizedBox(height: 12),
         Text(
-          'This step is required. FARM verifies the business only through Didit.',
+          'This step is required. FARM verifies businesses through automated verification.',
           style: TextStyle(color: mutedColor(context), fontSize: 12, height: 1.5),
         ),
       ],

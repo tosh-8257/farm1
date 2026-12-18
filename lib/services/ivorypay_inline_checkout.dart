@@ -47,7 +47,7 @@ class _IvoryPayInlineCheckoutState extends State<IvoryPayInlineCheckout> {
         checkoutUri.host != 'checkout.ivorypay.io') {
       setState(() {
         _loading = false;
-        _error = 'IvoryPay did not provide a valid checkout link.';
+        _error = 'Could not start a valid crypto checkout link.';
       });
       return;
     }
@@ -108,7 +108,7 @@ class _IvoryPayInlineCheckoutState extends State<IvoryPayInlineCheckout> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not open IvoryPay checkout: ${userErrorMessage(error)}';
+        _error = 'Could not open crypto checkout: ${userErrorMessage(error)}';
       });
     }
   }
@@ -126,12 +126,12 @@ class _IvoryPayInlineCheckoutState extends State<IvoryPayInlineCheckout> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Pay securely with IvoryPay',
+                    'Pay securely with Crypto',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close IvoryPay checkout',
+                  tooltip: 'Close crypto checkout',
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.of(context).pop(false),
                 ),

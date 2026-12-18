@@ -101,7 +101,7 @@ String cargoQuoteSummary(Map<dynamic, dynamic> quote) {
   final km = _asNum(data['distance_km']);
   final price = amount == null ? 'Price from the rate table' : '$amount FARM';
   final arrival = eta == null ? 'No arrival time is published' : 'About $eta min by road';
-  final mapLine = maps ? (km == null ? 'Mapbox route' : 'Mapbox route, $km km') : 'No live map';
+  final mapLine = maps ? (km == null ? 'Verified route' : 'Verified route, $km km') : 'No live map';
   return '$price. $arrival. $mapLine.';
 }
 
@@ -423,7 +423,7 @@ List<FeeLine> cargoFeeLines(Map<dynamic, dynamic> quote) {
   final km = _asNum(data['distance_km']);
   lines.add(FeeLine('Arrival time', eta == null ? 'None published' : 'About $eta min by road'));
   if (km != null) lines.add(FeeLine('Road distance', '$km km'));
-  lines.add(FeeLine('Map', data['maps_verified'] == true ? 'Mapbox route' : 'Not verified'));
+  lines.add(FeeLine('Map', data['maps_verified'] == true ? 'Verified route' : 'Not verified'));
   if (price != null) lines.add(FeeLine('Charged to your wallet', '$price FARM'));
   lines.add(const FeeLine('Held in', 'Server escrow'));
   return lines;

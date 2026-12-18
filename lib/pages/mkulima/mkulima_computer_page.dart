@@ -466,7 +466,7 @@ class _MkulimaComputerPageState extends State<MkulimaComputerPage> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Isolated Vultr Linux VM (Johannesburg jnb default) with Browser, Terminal, Code Editor, and Persistent Block Storage that survives logout and suspension. Billed strictly as Mkulima Usage Fees via your FARM Wallet.',
+            'Isolated FARM Cloud Desktop with Browser, Terminal, Code Editor, and Persistent Storage that survives logout and suspension. Billed strictly as Mkulima Usage Fees via your FARM Wallet.',
             style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.45),
           ),
           const SizedBox(height: 18),
@@ -480,7 +480,7 @@ class _MkulimaComputerPageState extends State<MkulimaComputerPage> {
               ),
               onPressed: _busy ? null : _provision,
               icon: const Icon(Icons.rocket_launch_rounded),
-              label: const Text('Provision Vultr Linux Desktop'),
+              label: const Text('Provision Cloud Desktop'),
             ),
           ),
         ],

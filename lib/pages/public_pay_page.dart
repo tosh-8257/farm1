@@ -133,7 +133,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
       final rawTokens = data is Map ? data['tokens'] : null;
       if (rawTokens is! List) {
         throw const FormatException(
-          'The server returned an invalid NOWPayments currency list.',
+          'Could not load supported cryptocurrencies.',
         );
       }
       final tokens =
@@ -146,7 +146,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
             ..sort();
       if (tokens.isEmpty) {
         throw const FormatException(
-          'No cryptocurrencies are currently available through NOWPayments.',
+          'No cryptocurrencies are currently available.',
         );
       }
       if (!mounted) return;
@@ -322,7 +322,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
                                   ),
                                   DropdownMenuItem(
                                     value: 'crypto',
-                                    child: Text('Crypto (NOWPayments)'),
+                                    child: Text('Crypto'),
                                   ),
                                 ],
                                 onChanged: _submitting
@@ -355,7 +355,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
                                   const Padding(
                                     padding: EdgeInsets.only(top: 8),
                                     child: Text(
-                                      'NOWPayments will show its full currency list at checkout, where you can choose or change your coin.',
+                                      'The full list of supported cryptocurrencies is shown at checkout, where you can choose or change your coin.',
                                     ),
                                   ),
                                 ] else

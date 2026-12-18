@@ -356,7 +356,7 @@ class _OtppageWidgetState extends State<OtppageWidget> {
               e.code == 'auth/app-not-authorized') {
             _statusTitle = 'Android app not authorized';
             _statusMessage =
-                'Register this app package and its signing SHA-1/SHA-256 fingerprints in Firebase Console, then try again.';
+                'App verification failed. Please update the app or contact support.';
           }
           // Clear shared verifier on fatal errors so a fresh verifier can be created on resend
           try {
@@ -497,7 +497,7 @@ class _OtppageWidgetState extends State<OtppageWidget> {
           '[OTP] completeFirebaseVerification firebaseToken length=${firebaseToken.length} user=${userCredential.user?.uid}');
 
       if (firebaseToken.isEmpty) {
-        throw Exception('Unable to obtain a Firebase ID token.');
+        throw Exception('Unable to complete phone verification. Please try again.');
       }
 
       // Use authorized backend verify endpoint (password was already used)
@@ -583,7 +583,7 @@ class _OtppageWidgetState extends State<OtppageWidget> {
         debugPrint(
             '[OTP] verifyManualCode firebaseToken length=${firebaseToken.length}');
         if (firebaseToken.isEmpty)
-          throw Exception('Unable to obtain Firebase ID token.');
+          throw Exception('Unable to complete phone verification. Please try again.');
 
         FFAppState().loginPreferencesPending = true;
         final response = await AuthService().verifyPhone(
@@ -675,10 +675,10 @@ class _OtppageWidgetState extends State<OtppageWidget> {
     if (msg.contains('invalid-app-credential') ||
         msg.contains('missing a valid app identifier') ||
         msg.contains('app-not-authorized')) {
-      return 'Firebase could not verify this Android app. Update the app or contact support if the problem continues.';
+      return 'Could not verify this app installation. Update the app or contact support if the problem continues.';
     }
     if (msg.contains('missing-activity-for-recaptcha')) {
-      return 'Keep the app open while Firebase checks this device, then try again.';
+      return 'Keep the app open while we verify this device, then try again.';
     }
     if (msg.contains('invalid-verification-code') ||
         msg.contains('INVALID_CODE')) return 'The code you entered is invalid.';

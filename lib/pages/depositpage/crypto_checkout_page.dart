@@ -129,7 +129,7 @@ class _CryptoCheckoutPageState extends State<CryptoCheckoutPage> {
           (p['pay_address']?.toString() ?? '').isEmpty ||
           p['pay_amount'] == null) {
         throw const FormatException(
-            'NOWPayments returned incomplete payment instructions.');
+            'Incomplete crypto payment instructions were returned. Please try again.');
       }
       if (!mounted) return;
       setState(() {
