@@ -662,4 +662,210 @@ class MkulimaApi {
           },
         ),
       );
+
+  // ── Phase 4: App Builder Projects ──────────────────────────────────────────
+
+  static Future<Map<String, dynamic>> listProjects() async =>
+      _d(await ApiService.request(method: 'GET', path: '/mkulima/projects'));
+
+  static Future<Map<String, dynamic>> createProject({
+    required String name,
+    String projectType = 'website',
+    String? description,
+    String? prompt,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/projects',
+          body: {
+            'name': name,
+            'project_type': projectType,
+            if (description != null && description.isNotEmpty)
+              'description': description,
+            if (prompt != null && prompt.isNotEmpty) 'prompt': prompt,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> getProject(String projectId) async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/projects/$projectId',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> deleteProject(String projectId) async =>
+      _d(
+        await ApiService.request(
+          method: 'DELETE',
+          path: '/mkulima/projects/$projectId',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> upsertProjectFiles(
+    String projectId,
+    List<Map<String, dynamic>> files, {
+    String? summary,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'PUT',
+          path: '/mkulima/projects/$projectId/files',
+          body: {
+            'files': files,
+            if (summary != null && summary.isNotEmpty) 'summary': summary,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> iterateProject(
+    String projectId, {
+    required String prompt,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/projects/$projectId/iterate',
+          body: {'prompt': prompt},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> getProjectPreview(
+    String projectId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/projects/$projectId/preview',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> testProject(String projectId) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/projects/$projectId/test',
+          body: const {},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> deployProject(
+    String projectId, {
+    required bool confirmed,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/projects/$projectId/deploy',
+          body: {'confirmed': confirmed},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> getProjectHistory(
+    String projectId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/projects/$projectId/history',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> rollbackProject(
+    String projectId,
+    int version,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/projects/$projectId/rollback/$version',
+          body: const {},
+        ),
+      );
+
+  // ── Phase 4: Connect Apps & External Integrations ──────────────────────────
+
+  static Future<Map<String, dynamic>> listIntegrations() async =>
+      _d(await ApiService.request(method: 'GET', path: '/mkulima/integrations'));
+
+  static Future<Map<String, dynamic>> connectIntegration(
+    String integrationIdOrSlug, {
+    String? displayName,
+    String? baseUrl,
+    String? apiKey,
+    String? accessToken,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/integrations/$integrationIdOrSlug/connect',
+          body: {
+            if (displayName != null && displayName.isNotEmpty)
+              'display_name': displayName,
+            if (baseUrl != null && baseUrl.isNotEmpty) 'base_url': baseUrl,
+            if (apiKey != null && apiKey.isNotEmpty) 'api_key': apiKey,
+            if (accessToken != null && accessToken.isNotEmpty)
+              'access_token': accessToken,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> listConnections() async =>
+      _d(await ApiService.request(method: 'GET', path: '/mkulima/connections'));
+
+  static Future<Map<String, dynamic>> updateConnectionPermissions(
+    String connectionId,
+    List<Map<String, dynamic>> permissions,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'PATCH',
+          path: '/mkulima/connections/$connectionId/permissions',
+          body: {'permissions': permissions},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> disconnectConnection(
+    String connectionId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'DELETE',
+          path: '/mkulima/connections/$connectionId',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> invokeConnection(
+    String connectionId, {
+    required String actionKey,
+    String? method,
+    String? path,
+    String? toolName,
+    Map<String, dynamic>? payload,
+    bool confirmed = false,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/connections/$connectionId/invoke',
+          body: {
+            'action_key': actionKey,
+            if (method != null) 'method': method,
+            if (path != null) 'path': path,
+            if (toolName != null) 'tool_name': toolName,
+            if (payload != null) 'payload': payload,
+            'confirmed': confirmed,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> listConnectionLogs(
+    String connectionId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/connections/$connectionId/logs',
+        ),
+      );
 }
