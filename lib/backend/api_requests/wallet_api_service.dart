@@ -53,7 +53,7 @@ class WalletApiService {
   }) async {
     final resp = await ApiService.request(
       method: 'GET',
-      path: '/wallet/transactions/$txId',
+      path: '/transactions/$txId',
       requiresAuth: true,
     );
     return resp['data'] ?? resp;
