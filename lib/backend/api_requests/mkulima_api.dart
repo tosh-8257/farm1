@@ -255,4 +255,175 @@ class MkulimaApi {
           },
         ),
       );
+
+  static List<Map<String, dynamic>> _l(Map<String, dynamic> r) {
+    final d = r['data'];
+    if (d is List) {
+      return d
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    return const [];
+  }
+
+  // ---------- Phase 2: Agents (15 Built-In + Custom) ----------
+
+  static Future<List<Map<String, dynamic>>> agents({String? search}) async {
+    final q = search != null && search.trim().isNotEmpty
+        ? '?search=${Uri.encodeQueryComponent(search.trim())}'
+        : '';
+    return _l(
+      await ApiService.request(method: 'GET', path: '/mkulima/agents$q'),
+    );
+  }
+
+  static Future<Map<String, dynamic>> agentsWithCatalog({
+    String? search,
+  }) async {
+    final q = search != null && search.trim().isNotEmpty
+        ? '?search=${Uri.encodeQueryComponent(search.trim())}'
+        : '';
+    final raw = await ApiService.request(
+      method: 'GET',
+      path: '/mkulima/agents$q',
+    );
+    final items = raw['data'] is List
+        ? (raw['data'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final catalog = raw['catalog'] is Map
+        ? Map<String, dynamic>.from(raw['catalog'] as Map)
+        : <String, dynamic>{};
+    return {'agents': items, 'catalog': catalog};
+  }
+
+  static Future<Map<String, dynamic>> createAgent(
+    Map<String, dynamic> body,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/agents',
+          body: body,
+        ),
+      );
+
+  static Future<Map<String, dynamic>> updateAgent(
+    String id,
+    Map<String, dynamic> body,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'PATCH',
+          path: '/mkulima/agents/$id',
+          body: body,
+        ),
+      );
+
+  static Future<void> deleteAgent(String id) async {
+    await ApiService.request(method: 'DELETE', path: '/mkulima/agents/$id');
+  }
+
+  static Future<Map<String, dynamic>> testAgent(
+    String id, {
+    required String prompt,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/agents/$id/test',
+          body: {
+            'prompt': prompt,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  // ---------- Phase 2: @Mentions, Multi-Agent & Continuous Chat Tasks ----------
+
+  static Future<Map<String, dynamic>> orchestrateChat({
+    required String message,
+    String? conversationId,
+    String? idempotencyKey,
+    List<String>? mentionedAgentIds,
+    List<String>? mentionedHandles,
+    bool background = false,
+    bool autoSelectAgent = false,
+    String? targetTaskId,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/chat',
+          body: {
+            'message': message,
+            'stream': false,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+            if (mentionedAgentIds != null && mentionedAgentIds.isNotEmpty)
+              'mentioned_agent_ids': mentionedAgentIds,
+            if (mentionedHandles != null && mentionedHandles.isNotEmpty)
+              'mentioned_handles': mentionedHandles,
+            if (background) 'background': true,
+            if (autoSelectAgent) 'auto_select_agent': true,
+            if (targetTaskId != null && targetTaskId.isNotEmpty)
+              'target_task_id': targetTaskId,
+          },
+        ),
+      );
+
+  static Future<List<Map<String, dynamic>>> tasks({
+    String? conversationId,
+    String? status,
+    int limit = 50,
+  }) async {
+    final params = <String>['limit=$limit'];
+    if (conversationId != null && conversationId.isNotEmpty) {
+      params.add('conversation_id=${Uri.encodeQueryComponent(conversationId)}');
+    }
+    if (status != null && status.isNotEmpty) {
+      params.add('status=${Uri.encodeQueryComponent(status)}');
+    }
+    return _l(
+      await ApiService.request(
+        method: 'GET',
+        path: '/mkulima/tasks?${params.join('&')}',
+      ),
+    );
+  }
+
+  static Future<Map<String, dynamic>> task(String id) async => _d(
+        await ApiService.request(method: 'GET', path: '/mkulima/tasks/$id'),
+      );
+
+  static Future<Map<String, dynamic>> cancelTask(String id) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/tasks/$id/cancel',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> continueTask(
+    String id, {
+    String? prompt,
+    bool background = false,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/tasks/$id/continue',
+          body: {
+            if (prompt != null && prompt.trim().isNotEmpty)
+              'prompt': prompt.trim(),
+            if (background) 'background': true,
+          },
+        ),
+      );
 }

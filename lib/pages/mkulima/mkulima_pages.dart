@@ -4,6 +4,7 @@ import '/pages/agent_payments/agent_payments_pages.dart';
 import '/pages/assistant/assistant_pages.dart';
 import '/pages/business/ops/ops_ui.dart';
 import '/pages/travel/travel_pages.dart';
+import 'mkulima_agents_page.dart';
 import 'mkulima_billing_page.dart';
 import 'mkulima_chat_page.dart';
 
@@ -14,7 +15,8 @@ class MkulimaHubPage extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final items = <(IconData, String, String, Widget Function())>[
-      (Icons.auto_awesome_rounded, 'Mkulima AI', 'Chat with Mkulima (streaming)', () => const MkulimaChatPage()),
+      (Icons.auto_awesome_rounded, 'Mkulima AI', 'Chat with Mkulima (@agents & streaming)', () => const MkulimaChatPage()),
+      (Icons.hub_outlined, 'Mkulima Agents', '15 built-in & custom AI agents', () => const MkulimaAgentsPage()),
       (Icons.receipt_long_outlined, 'Mkulima Usage Fees', 'Receipts & spending limits', () => const MkulimaBillingPage()),
       (Icons.flight_outlined, 'Travel', 'Flights, hotels and more', () => const TravelHomePage()),
       (Icons.miscellaneous_services_outlined, 'Services', 'Bookable services', () => const MkulimaServicesPage()),

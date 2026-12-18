@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '/core/app_theme.dart';
 import '/core/glass.dart';
 import '/pages/business/ops/ops_ui.dart';
+import 'mkulima_phase2_widgets.dart';
 import '/pages/depositpage/depositpage_widget.dart';
 
 /// Champagne-gold obsidian emblem for Mkulima AI.
@@ -237,18 +238,26 @@ class MkulimaMessageBubble extends StatelessWidget {
   }
 }
 
-/// Curved-glass prompt composer that stays responsive at all times.
+/// Curved-glass prompt composer that stays ALWAYS unlocked while tasks are running.
 class MkulimaPromptComposer extends StatelessWidget {
   const MkulimaPromptComposer({
     super.key,
     required this.controller,
     required this.onSend,
     this.isSending = false,
+    this.selectedAgents = const [],
+    this.onRemoveAgent,
+    this.onChanged,
+    this.activeTaskCount = 0,
   });
 
   final TextEditingController controller;
   final VoidCallback onSend;
   final bool isSending;
+  final List<Map<String, dynamic>> selectedAgents;
+  final ValueChanged<String>? onRemoveAgent;
+  final ValueChanged<String>? onChanged;
+  final int activeTaskCount;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -256,56 +265,77 @@ class MkulimaPromptComposer extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: FarmGlass.panel(
               context,
               fallback: Colors.white,
               r: 26,
               emphasis: true,
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => onSend(),
-                    style: TextStyle(color: fgColor(context), fontSize: 15),
-                    decoration: InputDecoration(
-                      hintText: 'Ask Mkulima anything...',
-                      hintStyle: TextStyle(color: mutedColor(context)),
-                      border: InputBorder.none,
-                      isDense: true,
-                    ),
+                if (selectedAgents.isNotEmpty) ...[
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final a in selectedAgents)
+                        MkulimaAgentMention(
+                          slug: a['slug']?.toString() ?? '',
+                          name: a['name']?.toString() ?? 'Agent',
+                          icon: a['icon']?.toString(),
+                          onRemove: onRemoveAgent == null
+                              ? null
+                              : () =>
+                                  onRemoveAgent!(a['id']?.toString() ?? ''),
+                        ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: onSend,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFFD4AF37),
+                  const SizedBox(height: 6),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        enabled: true,
+                        minLines: 1,
+                        maxLines: 4,
+                        textInputAction: TextInputAction.send,
+                        onChanged: onChanged,
+                        onSubmitted: (_) => onSend(),
+                        style: TextStyle(color: fgColor(context), fontSize: 15),
+                        decoration: InputDecoration(
+                          hintText: activeTaskCount > 0
+                              ? 'Keep chatting while $activeTaskCount task(s) run... (type @ for agents)'
+                              : 'Ask Mkulima anything... (type @ to tag agents)',
+                          hintStyle: TextStyle(color: mutedColor(context)),
+                          border: InputBorder.none,
+                          isDense: true,
+                        ),
+                      ),
                     ),
-                    child: isSending
-                        ? const Padding(
-                            padding: EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: FarmGlass.obsidian,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.arrow_upward_rounded,
-                            color: FarmGlass.obsidian,
-                            size: 22,
-                          ),
-                  ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: onSend,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFFD4AF37),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_upward_rounded,
+                          color: FarmGlass.obsidian,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
