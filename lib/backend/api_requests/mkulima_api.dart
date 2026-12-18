@@ -426,4 +426,240 @@ class MkulimaApi {
           },
         ),
       );
+
+  // ── Phase 3: Web & X Search, Media, Documents, Coding & Call Mkulima Voice ─
+
+  static Future<Map<String, dynamic>> search({
+    required String query,
+    String mode = 'web',
+    String? conversationId,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/search',
+          timeoutSeconds: 60,
+          body: {
+            'query': query,
+            'mode': mode,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> generateImage({
+    required String prompt,
+    String? conversationId,
+    String? referenceFileId,
+    String? aspectRatio,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/media/image',
+          timeoutSeconds: 75,
+          body: {
+            'prompt': prompt,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (referenceFileId != null && referenceFileId.isNotEmpty)
+              'reference_file_id': referenceFileId,
+            if (aspectRatio != null && aspectRatio.isNotEmpty)
+              'aspect_ratio': aspectRatio,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> generateVideo({
+    required String prompt,
+    String? conversationId,
+    String? referenceFileId,
+    int? durationSeconds,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/media/video',
+          timeoutSeconds: 60,
+          body: {
+            'prompt': prompt,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (referenceFileId != null && referenceFileId.isNotEmpty)
+              'reference_file_id': referenceFileId,
+            if (durationSeconds != null) 'duration_seconds': durationSeconds,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<List<Map<String, dynamic>>> generations({
+    String? mediaType,
+  }) async {
+    final q = (mediaType != null && mediaType.isNotEmpty)
+        ? '?media_type=${Uri.encodeQueryComponent(mediaType)}'
+        : '';
+    return _l(
+      await ApiService.request(
+        method: 'GET',
+        path: '/mkulima/media/generations$q',
+      ),
+    );
+  }
+
+  static Future<Map<String, dynamic>> generation(String id) async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/media/generations/$id',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> uploadFileBase64({
+    required String filename,
+    required String mimeType,
+    required String contentBase64,
+    String? conversationId,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/files/upload',
+          body: {
+            'filename': filename,
+            'mime_type': mimeType,
+            'content_base64': contentBase64,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+          },
+        ),
+      );
+
+  static Future<List<Map<String, dynamic>>> files({
+    String? conversationId,
+  }) async {
+    final q = (conversationId != null && conversationId.isNotEmpty)
+        ? '?conversation_id=${Uri.encodeQueryComponent(conversationId)}'
+        : '';
+    return _l(
+      await ApiService.request(method: 'GET', path: '/mkulima/files$q'),
+    );
+  }
+
+  static Future<void> deleteFile(String id) => ApiService.request(
+        method: 'DELETE',
+        path: '/mkulima/files/$id',
+      );
+
+  static Future<Map<String, dynamic>> analyzeFiles({
+    required List<String> fileIds,
+    String mode = 'summarize',
+    String? prompt,
+    String? conversationId,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/files/analyze',
+          timeoutSeconds: 60,
+          body: {
+            'file_ids': fileIds,
+            'mode': mode,
+            if (prompt != null && prompt.trim().isNotEmpty)
+              'prompt': prompt.trim(),
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> codingAssist({
+    required String prompt,
+    String action = 'generate',
+    String? code,
+    String? language,
+    String? conversationId,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/coding/assist',
+          timeoutSeconds: 60,
+          body: {
+            'action': action,
+            'prompt': prompt,
+            if (code != null && code.isNotEmpty) 'code': code,
+            if (language != null && language.isNotEmpty) 'language': language,
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> startVoiceSession({
+    String? conversationId,
+    String? voice,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/voice/session',
+          body: {
+            if (conversationId != null && conversationId.isNotEmpty)
+              'conversation_id': conversationId,
+            if (voice != null && voice.isNotEmpty) 'voice': voice,
+            if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+              'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> voiceHeartbeat(
+    String sessionId, {
+    required int durationSeconds,
+    List<Map<String, dynamic>>? transcriptChunk,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/voice/session/$sessionId/heartbeat',
+          body: {
+            'duration_seconds': durationSeconds,
+            if (transcriptChunk != null && transcriptChunk.isNotEmpty)
+              'transcript_chunk': transcriptChunk,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> endVoiceSession(
+    String sessionId, {
+    int? durationSeconds,
+    List<Map<String, dynamic>>? transcript,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/voice/session/$sessionId/end',
+          body: {
+            if (durationSeconds != null) 'duration_seconds': durationSeconds,
+            if (transcript != null && transcript.isNotEmpty)
+              'transcript': transcript,
+          },
+        ),
+      );
 }
