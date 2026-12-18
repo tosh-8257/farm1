@@ -868,4 +868,191 @@ class MkulimaApi {
           path: '/mkulima/connections/$connectionId/logs',
         ),
       );
+
+  // ── Phase 5: Persistent Virtual Computer (Vultr API v2) ────────────────────
+
+  static Future<Map<String, dynamic>> listComputers() async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/computers',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> provisionComputer({
+    String? name,
+    String? region,
+    String? plan,
+    int? storageLimitGb,
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/provision',
+          body: {
+            if (name != null) 'name': name,
+            if (region != null) 'region': region,
+            if (plan != null) 'plan': plan,
+            if (storageLimitGb != null) 'storage_limit_gb': storageLimitGb,
+            if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> getComputerStatus(
+    String computerId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/computers/$computerId/status',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> startComputer(
+    String computerId, {
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/start',
+          body: {
+            if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> stopComputer(String computerId) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/stop',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> restartComputer(
+    String computerId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/restart',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> emergencyStopComputer(
+    String computerId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/emergency-stop',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> createComputerSession(
+    String computerId, {
+    String controlMode = 'manual',
+    String? idempotencyKey,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/session',
+          body: {
+            'control_mode': controlMode,
+            if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> computerSessionHeartbeat(
+    String computerId,
+    String sessionId, {
+    required int durationSeconds,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/session/$sessionId/heartbeat',
+          body: {'duration_seconds': durationSeconds},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> endComputerSession(
+    String computerId,
+    String sessionId, {
+    int? durationSeconds,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/session/$sessionId/end',
+          body: {
+            if (durationSeconds != null) 'duration_seconds': durationSeconds,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> setComputerControlMode(
+    String computerId, {
+    required String controlMode,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/control-mode',
+          body: {'control_mode': controlMode},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> listComputerFiles(
+    String computerId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/computers/$computerId/files',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> upsertComputerFile(
+    String computerId, {
+    required String filePath,
+    String? contentText,
+    String? mimeType,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/computers/$computerId/files',
+          body: {
+            'file_path': filePath,
+            if (contentText != null) 'content_text': contentText,
+            if (mimeType != null) 'mime_type': mimeType,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> deleteComputerFile(
+    String computerId,
+    String fileId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'DELETE',
+          path: '/mkulima/computers/$computerId/files/$fileId',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> listComputerAuditLogs(
+    String computerId,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/computers/$computerId/audit',
+        ),
+      );
 }

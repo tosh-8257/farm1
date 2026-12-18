@@ -11,6 +11,7 @@ import 'mkulima_phase3_widgets.dart';
 import 'mkulima_voice_call_page.dart';
 import 'mkulima_app_builder_page.dart';
 import 'mkulima_connect_apps_page.dart';
+import 'mkulima_computer_page.dart';
 import 'mkulima_workspace_page.dart';
 import 'mkulima_widgets.dart';
 
@@ -995,6 +996,24 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                 onTap: () {
                   Navigator.of(context).pop();
                   pushPage(context, const MkulimaConnectAppsPage());
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.computer_rounded,
+                  color: Color(0xFFD4AF37),
+                ),
+                title: Text(
+                  'Virtual Computer',
+                  style: TextStyle(color: fgColor(context)),
+                ),
+                subtitle: Text(
+                  'Persistent Vultr Linux desktop & files',
+                  style: TextStyle(fontSize: 12, color: mutedColor(context)),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  pushPage(context, const MkulimaComputerPage());
                 },
               ),
               ListTile(

@@ -10,6 +10,7 @@ import 'mkulima_chat_page.dart';
 import 'mkulima_voice_call_page.dart';
 import 'mkulima_app_builder_page.dart';
 import 'mkulima_connect_apps_page.dart';
+import 'mkulima_computer_page.dart';
 import 'mkulima_workspace_page.dart';
 
 /// Mkulima section: Mkulima AI (Phase 1 unified chat), Usage Fees & Limits,
@@ -25,6 +26,7 @@ class MkulimaHubPage extends StatelessWidget {
       (Icons.folder_copy_outlined, 'Mkulima Workspace', 'Documents, generated images & videos', () => const MkulimaWorkspacePage()),
       (Icons.web_outlined, 'App Builder', 'Build websites, PWAs, dashboards & tools', () => const MkulimaAppBuilderPage()),
       (Icons.extension_outlined, 'Connect Apps', 'Google, GitHub, Slack, Shopify, Custom API & MCP', () => const MkulimaConnectAppsPage()),
+      (Icons.computer_rounded, 'Virtual Computer', 'Persistent Vultr Linux desktop, browser, files & terminal', () => const MkulimaComputerPage()),
       (Icons.receipt_long_outlined, 'Mkulima Usage Fees', 'Receipts & spending limits', () => const MkulimaBillingPage()),
       (Icons.flight_outlined, 'Travel', 'Flights, hotels and more', () => const TravelHomePage()),
       (Icons.miscellaneous_services_outlined, 'Services', 'Bookable services', () => const MkulimaServicesPage()),
