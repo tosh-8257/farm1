@@ -197,7 +197,11 @@ void main() {
       home: AddressPickerPage(title: 'Pickup point', previewConfig: FarmMapsConfig.off),
     ));
     await tester.pump();
-    expect(find.textContaining('Maps are off'), findsOneWidget);
+    expect(find.textContaining('Map preview is unavailable'), findsOneWidget);
+    final useMyLocation = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Use my location'),
+    );
+    expect(useMyLocation.onPressed, isNotNull, reason: 'Use my location must work without map tiles');
     expect(find.text('Use this address'), findsOneWidget);
   });
 }

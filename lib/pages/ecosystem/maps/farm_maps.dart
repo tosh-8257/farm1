@@ -75,11 +75,13 @@ class MapsApi {
     try {
       final body = await ApiService.request(method: 'GET', path: '/maps/config');
       _cached = FarmMapsConfig.fromBody(body);
+      _cachedAt = DateTime.now();
+      return _cached!;
     } catch (_) {
-      _cached = FarmMapsConfig.off;
+      // Never cache a failure: a transient 401/network glitch must not lock
+      // maps (and address tools) off for the next 10 minutes.
+      return _cached ?? FarmMapsConfig.off;
     }
-    _cachedAt = DateTime.now();
-    return _cached!;
   }
 
   static Future<List<FarmPlace>> search(String query, {LatLng? near}) async {
@@ -236,6 +238,7 @@ class _AddressPickerPageState extends State<AddressPickerPage> {
   FarmPlace? _picked;
   Timer? _debounce;
   bool _searching = false;
+  bool _locating = false;
 
   @override
   void initState() {
@@ -305,6 +308,8 @@ class _AddressPickerPageState extends State<AddressPickerPage> {
   }
 
   Future<void> _useMyLocation() async {
+    if (_locating) return;
+    setState(() => _locating = true);
     try {
       final here = await readPartnerPosition();
       if (here == null) {
@@ -312,12 +317,17 @@ class _AddressPickerPageState extends State<AddressPickerPage> {
         return;
       }
       final point = LatLng(here.lat, here.lng);
-      try {
-        _map.move(point, 16);
-      } catch (_) {}
+      // Device GPS works without map tiles; only move the map when it is drawn.
+      if (_config.enabled) {
+        try {
+          _map.move(point, 16);
+        } catch (_) {}
+      }
       await _tap(point);
     } catch (_) {
       if (mounted) bizSnack(context, 'Could not read your location');
+    } finally {
+      if (mounted) setState(() => _locating = false);
     }
   }
 
@@ -357,14 +367,16 @@ class _AddressPickerPageState extends State<AddressPickerPage> {
           const SizedBox(height: 6),
           Text('Tap the map to drop the pin exactly.', style: TextStyle(color: mutedColor(context), fontSize: 12)),
         ] else
-          Text('Maps are off on this server. Search still needs maps, so type the address on the previous screen.',
+          Text('Map preview is unavailable right now. You can still tap Use my location or type your address on the previous screen.',
               style: TextStyle(color: mutedColor(context))),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           style: secondaryButtonStyle(context),
-          onPressed: _config.enabled ? _useMyLocation : null,
-          icon: const Icon(Icons.my_location),
-          label: const Text('Use my location'),
+          onPressed: _locating ? null : _useMyLocation,
+          icon: _locating
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.my_location),
+          label: Text(_locating ? 'Locating...' : 'Use my location'),
         ),
         if (picked != null) ...[
           const SizedBox(height: 12),
