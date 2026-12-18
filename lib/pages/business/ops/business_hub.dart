@@ -9,6 +9,7 @@ import 'commerce_pages.dart';
 import 'escrow_pages.dart';
 import 'team_pages.dart';
 import 'project_pages.dart';
+import 'business_campaign_pages.dart';
 import '/pages/agent_payments/agent_payments_pages.dart';
 import '/pages/x402/x402_pages.dart';
 import '/pages/ecosystem/ecosystem_pages.dart';
@@ -49,6 +50,7 @@ class _BusinessHubState extends State<BusinessHub> {
       ('profile:read', Icons.storefront_outlined, 'Business profile', () => const BusinessProfilePage()),
       ('developers:read', Icons.code_rounded, 'Developer API', () => const DeveloperHomePage()),
       ('projects:read', Icons.account_tree_outlined, 'Projects', () => const BusinessProjectsPage()),
+      ('profile:read', Icons.campaign_rounded, 'Marketing — Campaigns', () => const BusinessCampaignDashboardPage()),
     ].where((t) => _perms.contains(t.$1)).toList();
 
     return BizAsync<Map<String, dynamic>>(
