@@ -7,6 +7,9 @@ import '/pages/business/ops/ops_ui.dart';
 import 'mkulima_agents_page.dart';
 import 'mkulima_billing_page.dart';
 import 'mkulima_phase2_widgets.dart';
+import 'mkulima_phase3_widgets.dart';
+import 'mkulima_voice_call_page.dart';
+import 'mkulima_workspace_page.dart';
 import 'mkulima_widgets.dart';
 
 class _ChatTurn {
@@ -18,6 +21,8 @@ class _ChatTurn {
     this.agentSlug,
     this.agentIcon,
     this.receipt,
+    this.searchSources,
+    this.searchMode,
   });
 
   final String role;
@@ -27,6 +32,8 @@ class _ChatTurn {
   String? agentSlug;
   String? agentIcon;
   Map<String, dynamic>? receipt;
+  List<Map<String, dynamic>>? searchSources;
+  String? searchMode;
 }
 
 /// Mkulima AI Unified Chat Page (Phase 1 streaming + Phase 2 @agents & continuous chat).
@@ -720,6 +727,87 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
     }
   }
 
+
+  Future<void> _promptLiveSearch() async {
+    final ctrl = TextEditingController();
+    var mode = 'both';
+    final query = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          title: const Text('Live Web & X Search'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: ctrl,
+                decoration: const InputDecoration(
+                  hintText: 'Ask Mkulima to research live web & X...',
+                ),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: mode,
+                items: const [
+                  DropdownMenuItem(value: 'both', child: Text('Web + X')),
+                  DropdownMenuItem(value: 'web', child: Text('Web only')),
+                  DropdownMenuItem(value: 'x', child: Text('X posts only')),
+                ],
+                onChanged: (v) => setDlg(() => mode = v ?? 'both'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
+              child: const Text('Search'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (query == null || query.isEmpty || !mounted) return;
+    setState(() {
+      _messages.add(_ChatTurn(role: 'user', content: query));
+    });
+    try {
+      final res = await MkulimaApi.search(
+        query: query,
+        mode: mode,
+        conversationId: _conversationId,
+      );
+      if (!mounted) return;
+      final rawSources = res['sources'] is List
+          ? (res['sources'] as List)
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList()
+          : <Map<String, dynamic>>[];
+      setState(() {
+        _messages.add(
+          _ChatTurn(
+            role: 'assistant',
+            content: res['answer']?.toString() ?? '',
+            receipt: res['billing'] is Map
+                ? Map<String, dynamic>.from(res['billing'] as Map)
+                : null,
+            searchSources: rawSources,
+            searchMode: res['mode']?.toString() ?? mode,
+          ),
+        );
+      });
+      await _refreshMeta();
+    } on ApiServiceException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = FarmGlass.isDark(context);
@@ -856,6 +944,27 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                   color: Color(0xFFD4AF37),
                 ),
                 title: Text(
+                  'Mkulima Workspace',
+                  style: TextStyle(color: fgColor(context)),
+                ),
+                subtitle: Text(
+                  'Documents, images & videos',
+                  style: TextStyle(fontSize: 12, color: mutedColor(context)),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  pushPage(
+                    context,
+                    MkulimaWorkspacePage(conversationId: _conversationId),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: Color(0xFFD4AF37),
+                ),
+                title: Text(
                   'Mkulima Usage Fees',
                   style: TextStyle(color: fgColor(context)),
                 ),
@@ -921,6 +1030,27 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                         todayUsageFarm: _todayUsage,
                         onTap: () =>
                             pushPage(context, const MkulimaBillingPage()),
+                      ),
+                      IconButton(
+                        tooltip: 'Live Web & X Search',
+                        icon: const Icon(
+                          Icons.travel_explore_rounded,
+                          size: 20,
+                          color: Color(0xFFD4AF37),
+                        ),
+                        onPressed: _promptLiveSearch,
+                      ),
+                      IconButton(
+                        tooltip: 'Workspace',
+                        icon: const Icon(
+                          Icons.folder_copy_outlined,
+                          size: 20,
+                          color: Color(0xFFD4AF37),
+                        ),
+                        onPressed: () => pushPage(
+                          context,
+                          MkulimaWorkspacePage(conversationId: _conversationId),
+                        ),
                       ),
                       IconButton(
                         tooltip: 'Mkulima Agents',
@@ -1021,6 +1151,23 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                           final turn = _messages[idx];
                           final receipt = turn.receipt;
                           if (turn.role != 'user' &&
+                              turn.searchSources != null &&
+                              turn.searchSources!.isNotEmpty) {
+                            return MkulimaSearchResultsCard(
+                              answer: turn.content,
+                              sources: turn.searchSources!,
+                              mode: turn.searchMode ?? 'web',
+                              receiptLabel:
+                                  receipt?['display_label']?.toString(),
+                              onTapReceipt: receipt == null
+                                  ? null
+                                  : () => MkulimaUsageReceipt.showSheet(
+                                        ctx,
+                                        receipt,
+                                      ),
+                            );
+                          }
+                          if (turn.role != 'user' &&
                               turn.agentSlug != null &&
                               turn.agentSlug!.isNotEmpty) {
                             return MkulimaAgentResponse(
@@ -1082,15 +1229,34 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                   onDismiss: () => setState(() => _showMentionSelector = false),
                 ),
 
-              // Always-unlocked curved-glass prompt composer (NEVER locks while tasks run!)
-              MkulimaPromptComposer(
-                controller: _promptCtrl,
-                onSend: _send,
-                isSending: _sending,
-                selectedAgents: _selectedAgents,
-                onRemoveAgent: _removeMentionAgent,
-                onChanged: _onPromptChanged,
-                activeTaskCount: _activeTaskCount,
+              // Always-unlocked curved-glass prompt composer + prominent Call Mkulima button
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: MkulimaPromptComposer(
+                      controller: _promptCtrl,
+                      onSend: _send,
+                      isSending: _sending,
+                      selectedAgents: _selectedAgents,
+                      onRemoveAgent: _removeMentionAgent,
+                      onChanged: _onPromptChanged,
+                      activeTaskCount: _activeTaskCount,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 12, 14),
+                    child: MkulimaCallButton(
+                      onPressed: () => pushPage(
+                        context,
+                        MkulimaVoiceCallPage(
+                          conversationId: _conversationId,
+                          conversationTitle: _title,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
