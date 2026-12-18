@@ -166,7 +166,7 @@ void main() {
   test('KYB submit requires Didit and does not offer a manual path', () {
     expect(kybAllowsApplicationSubmit(kybStateFor('none')), isFalse);
     expect(kybAllowsApplicationSubmit(kybStateFor('approved')), isTrue);
-    expect(kybDiditRequiredMessage.toLowerCase(), contains('didit'));
-    expect(kybBody(KybUiState.notStarted).toLowerCase(), contains('didit'));
+    expect(kybDiditRequiredMessage.toLowerCase(), contains('business verification'));
+    expect(kybBody(KybUiState.notStarted).toLowerCase(), contains('verifies your company'));
   });
 }

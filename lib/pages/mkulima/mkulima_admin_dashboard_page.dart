@@ -262,7 +262,7 @@ class _MkulimaAdminDashboardPageState extends State<MkulimaAdminDashboardPage> {
             _kpiCard('Total Users', '${users['total_users'] ?? 0}'),
             _kpiCard('Active Agents', '${agents['active_agents'] ?? 0}'),
             _kpiCard('Active Automations', '${autos['active_automations'] ?? 0}', sub: 'Failure rate: ${autos['failure_rate_pct'] ?? 0}%'),
-            _kpiCard('Vultr Computers', '${comps['active_computers'] ?? 0} running', sub: '${comps['total_computers'] ?? 0} total'),
+            _kpiCard('Cloud Computers', '${comps['active_computers'] ?? 0} running', sub: '${comps['total_computers'] ?? 0} total'),
             _kpiCard('Customer Usage', 'KSh ${fin['total_customer_usage_farm'] ?? 0}', sub: 'Internal cost: KSh ${fin['internal_provider_cost_farm'] ?? 0}'),
             _kpiCard('Gross Margin', 'KSh ${fin['gross_margin_farm'] ?? 0}', sub: '${fin['gross_margin_pct'] ?? 0}% · 20% fee: KSh ${fin['internal_service_fee_farm'] ?? 0}'),
             _kpiCard('Open Alerts', '${alerts['open_alerts'] ?? 0}', sub: '${alerts['critical_alerts'] ?? 0} critical'),
@@ -360,7 +360,7 @@ class _MkulimaAdminDashboardPageState extends State<MkulimaAdminDashboardPage> {
         _kpiCard(
           'System Health',
           '${_monitoring['status'] ?? 'unknown'}'.toUpperCase(),
-          sub: 'PostgreSQL: ${pg['status'] ?? '-'} (${pg['latency_ms'] ?? 0}ms) · Grok: ${grok['status'] ?? '-'} · Vultr: ${vultr['status'] ?? '-'}',
+          sub: 'Database: ${pg['status'] ?? '-'} (${pg['latency_ms'] ?? 0}ms) · AI Engine: ${grok['status'] ?? '-'} · Cloud Desktop: ${vultr['status'] ?? '-'}',
         ),
         const SizedBox(height: 16),
         const Text('Open System Alerts', style: TextStyle(color: _gold, fontWeight: FontWeight.w700, fontSize: 13)),

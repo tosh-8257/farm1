@@ -281,7 +281,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
             ..sort((left, right) => left['name']!.compareTo(right['name']!));
           if (_paystackBanks.isEmpty) {
             _paystackDestinationError =
-                'Paystack returned no Kenyan bank destinations.';
+                'No Kenyan bank destinations are currently available.';
           }
           if (_selectedBank != null &&
               !_paystackBanks.any((bank) => bank['name'] == _selectedBank)) {
@@ -299,7 +299,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
           _selectedBank = null;
           _selectedBankCode = null;
           _paystackDestinationError =
-              'Could not load Paystack bank destinations: ${userErrorMessage(error)}';
+              'Could not load bank destinations: ${userErrorMessage(error)}';
         });
       }
     } finally {
@@ -327,7 +327,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
       final raw = response['data'];
       if (raw is! List) {
         throw const FormatException(
-          'The server returned an invalid NOWPayments currency list.',
+          'Could not load supported cryptocurrencies.',
         );
       }
       final options = raw
@@ -554,8 +554,8 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
             const SizedBox(height: 8),
             Text(
               selectedMethod == 'CRYPTO'
-                  ? 'Crypto withdrawals remain reserved until an administrator approves the payout and NOWPayments confirms it.'
-                  : 'Your withdrawal is pending Paystack confirmation. Wallet funds are updated only after verification finishes.',
+                  ? 'Crypto withdrawals remain reserved until approved and confirmed on-chain.'
+                  : 'Your withdrawal is pending payout confirmation. Wallet funds are updated once verification finishes.',
             ),
             if (response['estimated_crypto_amount'] != null) ...[
               const SizedBox(height: 8),
@@ -1200,7 +1200,7 @@ class _WithdrawpageWidgetState extends State<WithdrawpageWidget> {
                   FlutterFlowIconButton(
                     icon: Icon(Icons.info_outline, color: theme.secondaryText),
                     onPressed: () => _snack(
-                      'Bank and M-Pesa payouts are sent through Paystack and may take seconds to a few minutes to complete.',
+                      'Bank and M-Pesa payouts typically complete within a few seconds to a few minutes.',
                     ),
                   ),
                 ],

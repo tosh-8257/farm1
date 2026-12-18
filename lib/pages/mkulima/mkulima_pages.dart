@@ -29,7 +29,7 @@ class MkulimaHubPage extends StatelessWidget {
       (Icons.folder_copy_outlined, 'Mkulima Workspace', 'Documents, generated images & videos', () => const MkulimaWorkspacePage()),
       (Icons.web_outlined, 'App Builder', 'Build websites, PWAs, dashboards & tools', () => const MkulimaAppBuilderPage()),
       (Icons.extension_outlined, 'Connect Apps', 'Google, GitHub, Slack, Shopify, Custom API & MCP', () => const MkulimaConnectAppsPage()),
-      (Icons.computer_rounded, 'Virtual Computer', 'Persistent Vultr Linux desktop, browser, files & terminal', () => const MkulimaComputerPage()),
+      (Icons.computer_rounded, 'Virtual Computer', 'Persistent FARM cloud desktop, browser, files & terminal', () => const MkulimaComputerPage()),
       (Icons.schedule_rounded, 'Automations', 'Scheduled & event-triggered Mkulima workflows', () => const MkulimaAutomationsPage()),
       (Icons.receipt_long_outlined, 'Mkulima Usage Fees', 'Receipts & spending limits', () => const MkulimaBillingPage()),
       (Icons.flight_outlined, 'Travel', 'Flights, hotels and more', () => const TravelHomePage()),

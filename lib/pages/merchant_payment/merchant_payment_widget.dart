@@ -94,7 +94,7 @@ class _MerchantPaymentWidgetState extends State<MerchantPaymentWidget> {
         final rawTokens = data is Map ? data['tokens'] : null;
         if (rawTokens is! List) {
           throw const FormatException(
-            'The server returned an invalid NOWPayments currency list.',
+            'Could not load supported cryptocurrencies.',
           );
         }
         _cryptoTokens = rawTokens
@@ -106,11 +106,11 @@ class _MerchantPaymentWidgetState extends State<MerchantPaymentWidget> {
           ..sort();
         if (_cryptoTokens.isEmpty) {
           throw const FormatException(
-            'No cryptocurrencies are currently available through NOWPayments.',
+            'No cryptocurrencies are currently available.',
           );
         }
       } catch (error) {
-        _showSnack('Could not load NOWPayments currencies: ${userErrorMessage(error)}');
+        _showSnack('Could not load supported cryptocurrencies: ${userErrorMessage(error)}');
         return;
       }
     }
@@ -482,7 +482,7 @@ class _MerchantPaymentWidgetState extends State<MerchantPaymentWidget> {
                         {'label': 'Card', 'method': 'CARD'},
                         {'label': 'Mobile money', 'method': 'MOBILE_MONEY'},
                         {'label': 'Bank transfer', 'method': 'BANK_TRANSFER'},
-                        {'label': 'Crypto (NOWPayments)', 'method': 'CRYPTO'},
+                        {'label': 'Crypto', 'method': 'CRYPTO'},
                       ])
                         OutlinedButton(
                           onPressed: isLoading || _loadingQrPayload

@@ -24,9 +24,9 @@ void main() {
     });
 
     test('verified copy is Didit-only', () {
-      expect(kybBody(KybUiState.verified), contains('Didit'));
+      expect(kybBody(KybUiState.verified), contains('verified'));
       expect(kybBody(KybUiState.verified).toLowerCase(), isNot(contains('manual')));
-      expect(kybBody(KybUiState.declined).toLowerCase(), contains('no manual option'));
+      expect(kybBody(KybUiState.declined).toLowerCase(), contains('could not verify'));
       expect(kybAllowsApplicationSubmit(KybUiState.notStarted), isFalse);
       expect(kybAllowsApplicationSubmit(KybUiState.verified), isTrue);
     });
@@ -36,8 +36,8 @@ void main() {
     test('503 explains KYB is not configured, no fake success', () {
       final m = kybErrorMessage(
           const ApiServiceException(statusCode: 503, message: 'x'));
-      expect(m, contains('not available yet'));
-      expect(m.toLowerCase(), contains('manual kyb is not available'));
+      expect(m.toLowerCase(), contains('temporarily unavailable'));
+      expect(m.toLowerCase(), isNot(contains('didit')));
     });
     test('409 passes server message', () {
       expect(
@@ -52,7 +52,7 @@ void main() {
 
   group('kybAdminSummary', () {
     test('no KYB data', () {
-      expect(kybAdminSummary(null), {'Didit KYB': 'Not started'});
+      expect(kybAdminSummary(null), {'Business KYB': 'Not started'});
     });
     test('summarises decision without inventing data', () {
       final rows = kybAdminSummary({
@@ -68,8 +68,8 @@ void main() {
           }
         },
       });
-      expect(rows['Didit KYB status'], 'approved');
-      expect(rows['Didit entity status'], '—');
+      expect(rows['KYB status'], 'approved');
+      expect(rows['Verification entity status'], '—');
       expect(rows['Registry checks'], 'Approved');
       expect(rows['AML screenings'], '—');
       expect(rows['Key people checks'], '—');

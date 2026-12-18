@@ -143,11 +143,11 @@ class _KycpageWidgetState extends State<KycpageWidget> {
       builder: (context) => AlertDialog(
         title: const Text('Before you continue'),
         content: const Text(
-          'FARM will open Didit, our identity-verification provider. Didit '
+          'FARM will open our secure identity-verification flow, which '
           'will process your identity document, selfie, biometric information, '
           'and related verification data for KYC. Continue only if you consent '
           'to this processing. Your verification decision will be confirmed '
-          'by FARM after a signed update from Didit; the app result alone is '
+          'by FARM once verification completes; the app result alone is '
           'not proof of approval.',
         ),
         actions: [
@@ -197,10 +197,10 @@ class _KycpageWidgetState extends State<KycpageWidget> {
           mode: LaunchMode.externalApplication,
         );
         if (!opened) {
-          throw Exception('Didit session creation failed');
+          throw Exception('Verification session could not be started');
         }
       } else {
-        throw const FormatException('invalid Didit session');
+        throw const FormatException('Invalid verification session');
       }
       await _refreshStatus();
     } catch (error) {
@@ -239,7 +239,7 @@ class _KycpageWidgetState extends State<KycpageWidget> {
         icon = Icons.hourglass_top_rounded;
         color = theme.warning;
         title = 'Verification in progress';
-        body = 'Didit is reviewing your verification. This page updates '
+        body = 'Your verification is under review. This page updates '
             'automatically once a decision is received.';
         break;
       case _KycView.declined:
@@ -247,13 +247,13 @@ class _KycpageWidgetState extends State<KycpageWidget> {
         color = theme.error;
         title = 'Verification declined';
         body = 'Your verification was not approved. Make sure your document '
-            'is clear and fully visible, then try again with Didit.';
+            'is clear and fully visible, then try again.';
         break;
       case _KycView.notStarted:
         icon = Icons.verified_user_outlined;
         color = theme.primary;
         title = 'Not verified yet';
-        body = 'Verify your identity with Didit in a few minutes using your '
+        body = 'Verify your identity in a few minutes using your '
             'ID document and a selfie.';
         break;
     }
@@ -294,7 +294,7 @@ class _KycpageWidgetState extends State<KycpageWidget> {
     final view = _view;
     if (view == _KycView.approved) return const SizedBox.shrink();
     final label = switch (view) {
-      _KycView.declined => 'Try again with Didit',
+      _KycView.declined => 'Try Verification Again',
       _KycView.pending => 'Restart verification',
       _ => 'Start identity verification',
     };

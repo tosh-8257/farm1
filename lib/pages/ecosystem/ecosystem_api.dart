@@ -92,6 +92,9 @@ class EcosystemApi {
   static Future<Map<String, dynamic>> listingPreview({required String variantId, required num retailPrice}) =>
       _call('GET', '/merchant/dropship/listings/preview?variant_id=${Uri.encodeQueryComponent(variantId)}&retail_price=$retailPrice');
 
+  static Future<Map<String, dynamic>> merchantListings({int? page, int? limit, String? status}) =>
+      _call('GET', '/merchant/dropship/listings${listSuffix(page: page, limit: limit, status: status)}');
+
   static Future<Map<String, dynamic>> importListing({required String variantId, required num retailPrice}) =>
       _call('POST', '/merchant/dropship/listings', {
         'variantId': variantId,
@@ -145,6 +148,44 @@ class EcosystemApi {
   /// The caller's own supplier products.
   static Future<Map<String, dynamic>> supplierProducts({int? page, int? limit, String? status}) =>
       _call('GET', '/suppliers/products${listSuffix(page: page, limit: limit, status: status)}');
+
+  static Future<Map<String, dynamic>> createSupplierProduct({
+    required String name,
+    String? category,
+    String? description,
+  }) =>
+      _call('POST', '/suppliers/products', {
+        'name': name,
+        if (category != null && category.trim().isNotEmpty) 'category': category.trim(),
+        if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
+      });
+
+  static Future<Map<String, dynamic>> addSupplierVariant({
+    required String productId,
+    required String sku,
+    required num wholesalePrice,
+    required int stock,
+    String? imageUrl,
+  }) =>
+      _call('POST', '/suppliers/products/$productId/variants', {
+        'sku': sku,
+        'wholesalePrice': wholesalePrice,
+        'stock': stock,
+        if (imageUrl != null && imageUrl.trim().isNotEmpty) 'imageUrl': imageUrl.trim(),
+      });
+
+  static Future<Map<String, dynamic>> publishSupplierProduct(String productId) =>
+      _call('POST', '/suppliers/products/$productId/publish');
+
+  static Future<Map<String, dynamic>> setVariantStock({
+    required String variantId,
+    required String idempotencyKey,
+    required int stock,
+  }) =>
+      _call('POST', '/suppliers/products/variants/$variantId/stock', {
+        'idempotencyKey': idempotencyKey,
+        'stock': stock,
+      });
 
   static Future<Map<String, dynamic>> supplierDocument({required String kind, String? expiresAt}) =>
       _call('POST', '/suppliers/fulfilments/documents', partnerDocumentBody(kind, expiresAt: expiresAt));
@@ -289,6 +330,13 @@ class EcosystemApi {
 
   static Future<Map<String, dynamic>> shipmentReceipt(String id) => _call('GET', '/cargo/shipments/$id/receipt');
 
+  static Future<Map<String, dynamic>> publicCargoZones() => _call('GET', '/cargo/zones');
+
+  static Future<Map<String, dynamic>> cancelShipment({required String id, String? reason}) =>
+      _call('POST', '/cargo/shipments/$id/cancel', {
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      });
+
   static Future<Map<String, dynamic>> shipmentDispute({required String id, required String reason}) =>
       _call('POST', '/cargo/shipments/$id/disputes', {'reason': reason});
 
@@ -372,12 +420,14 @@ class EcosystemApi {
     required String toZone,
     required num baseFeeFarm,
     required num perKgFarm,
+    num? perKmFarm,
   }) =>
       _call('POST', '/admin/cargo/rates', {
         'fromZone': fromZone,
         'toZone': toZone,
         'baseFeeFarm': baseFeeFarm,
         'perKgFarm': perKgFarm,
+        if (perKmFarm != null) 'perKmFarm': perKmFarm,
       });
 
   static Future<Map<String, dynamic>> setCargoRateActive({required String id, required bool active}) =>

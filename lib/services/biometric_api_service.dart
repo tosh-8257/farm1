@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '/core/app_config.dart';
 import '/app_state.dart';
+import '/services/auth/device_identity.dart';
 
 class BiometricApiService {
   static final http.Client _client = http.Client();
@@ -12,11 +13,13 @@ class BiometricApiService {
     required String deviceFingerprint,
     required String pin,
     String biometricType = 'fingerprint',
+    String? deviceId,
   }) =>
       {
         'deviceFingerprint': deviceFingerprint,
         'biometricType': biometricType,
         'pin': pin,
+        if (deviceId != null && deviceId.trim().isNotEmpty) 'deviceId': deviceId.trim(),
       };
 
   /// Register a device for biometrics. Returns backend device id on success.
@@ -38,10 +41,17 @@ class BiometricApiService {
 
     debugPrint('deviceFingerprint length: ${deviceFingerprint.length}');
 
+    String? clientDeviceId;
+    try {
+      clientDeviceId = await DeviceIdentity.instance.deviceId();
+    } catch (_) {
+      clientDeviceId = null;
+    }
     final bodyMap = enableBiometricsBody(
       deviceFingerprint: deviceFingerprint,
       pin: pin,
       biometricType: biometricType,
+      deviceId: clientDeviceId,
     );
 
     final body = jsonEncode(bodyMap);

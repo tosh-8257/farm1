@@ -1009,7 +1009,7 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                   style: TextStyle(color: fgColor(context)),
                 ),
                 subtitle: Text(
-                  'Persistent Vultr Linux desktop & files',
+                  'Persistent FARM cloud desktop & files',
                   style: TextStyle(fontSize: 12, color: mutedColor(context)),
                 ),
                 onTap: () {

@@ -52,7 +52,7 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
   void initState() {
     super.initState();
     if (!_supportsWebView) {
-      _error = 'In-app Paystack checkout is not supported on this device.';
+      _error = 'In-app card and M-Pesa checkout is not supported on this device.';
       _loading = false;
       return;
     }
@@ -117,7 +117,7 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Paystack did not provide a valid in-app checkout session.';
+          _error = 'Could not start a valid checkout session.';
         });
       }
       return;
@@ -138,7 +138,7 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
         setState(() {
           _loading = false;
           _error = event['message']?.toString() ??
-              'Paystack could not load this transaction.';
+              'Could not load this transaction.';
         });
       }
     } catch (error) {
@@ -159,7 +159,7 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
     #checkout-status { padding: 24px; text-align: center; }
   </style>
   <script src="https://js.paystack.co/v2/inline.js"
-    onerror="FarmCheckout.postMessage(JSON.stringify({event:'error',message:'Could not load secure Paystack checkout.'}))">
+    onerror="FarmCheckout.postMessage(JSON.stringify({event:'error',message:'Could not load secure checkout.'}))">
   </script>
 </head>
 <body>
@@ -180,14 +180,14 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
         onError: function (error) {
           FarmCheckout.postMessage(JSON.stringify({
             event: 'error',
-            message: error && error.message ? error.message : 'Paystack checkout failed.'
+            message: error && error.message ? error.message : 'Checkout failed. Please try again.'
           }));
         }
       });
     } catch (error) {
       FarmCheckout.postMessage(JSON.stringify({
         event: 'error',
-        message: error && error.message ? error.message : 'Could not open Paystack checkout.'
+        message: error && error.message ? error.message : 'Could not open checkout.'
       }));
     }
   </script>
@@ -209,7 +209,7 @@ class _PaystackInlineCheckoutState extends State<PaystackInlineCheckout> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Pay securely with Paystack',
+                    'Pay securely with FARM',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),

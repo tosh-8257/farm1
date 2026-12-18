@@ -248,7 +248,7 @@ class _BusinessHomeViewState extends State<BusinessHomeView> {
         icon: Icons.business_center_outlined,
         title: 'Upgrade to a Business account',
         message:
-            'Use FARM for your business with the same login. Business verification (KYB) is done only with Didit.',
+            'Use FARM for your business with the same login. Complete automated business verification (KYB) to unlock all business tools.',
         action: _starting ? null : _startUpgrade,
         actionLabel: _starting ? 'Starting…' : 'Upgrade to Business',
       );

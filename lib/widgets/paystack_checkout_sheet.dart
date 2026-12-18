@@ -55,7 +55,7 @@ class _PaystackCheckoutSheetState extends State<PaystackCheckoutSheet> {
     super.initState();
     if (!_supportsWebView) {
       _loading = false;
-      _error = 'In-app Paystack checkout is not supported on this device.';
+      _error = 'In-app checkout is not supported on this device.';
       return;
     }
     _initializeWebView();
@@ -69,7 +69,7 @@ class _PaystackCheckoutSheetState extends State<PaystackCheckoutSheet> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Paystack did not provide a valid checkout URL.';
+          _error = 'Could not start a valid checkout link.';
         });
       }
       return;
@@ -147,7 +147,7 @@ class _PaystackCheckoutSheetState extends State<PaystackCheckoutSheet> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Pay securely with Paystack',
+                    'Pay securely with FARM',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                   ),
                 ),

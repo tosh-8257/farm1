@@ -11,7 +11,7 @@ class FaqPageWidget extends StatelessWidget {
     _FaqItem(
       question: 'How do I deposit funds?',
       answer:
-          'Open the deposit screen, enter an amount and choose Paystack for M-Pesa or card, or IvoryPay for crypto. Complete checkout in the app; your wallet updates after payment confirmation.',
+          'Open the deposit screen, enter an amount and choose M-Pesa, card, or crypto. Complete checkout in the app; your wallet updates after payment confirmation.',
     ),
     _FaqItem(
       question: 'How long do withdrawals take?',
