@@ -4,14 +4,18 @@ import '/pages/agent_payments/agent_payments_pages.dart';
 import '/pages/assistant/assistant_pages.dart';
 import '/pages/business/ops/ops_ui.dart';
 import '/pages/travel/travel_pages.dart';
+import 'mkulima_billing_page.dart';
+import 'mkulima_chat_page.dart';
 
-/// Mkulima section: AI Agent, Travel, Services, Payments, Activity.
+/// Mkulima section: Mkulima AI (Phase 1 unified chat), Usage Fees & Limits,
+/// Travel, Services, Payments, Activity.
 class MkulimaHubPage extends StatelessWidget {
   const MkulimaHubPage({super.key});
   @override
   Widget build(BuildContext c) {
     final items = <(IconData, String, String, Widget Function())>[
-      (Icons.smart_toy_outlined, 'AI Agent', 'Chat with Mkulima', () => const AssistantChatPage()),
+      (Icons.auto_awesome_rounded, 'Mkulima AI', 'Chat with Mkulima (streaming)', () => const MkulimaChatPage()),
+      (Icons.receipt_long_outlined, 'Mkulima Usage Fees', 'Receipts & spending limits', () => const MkulimaBillingPage()),
       (Icons.flight_outlined, 'Travel', 'Flights, hotels and more', () => const TravelHomePage()),
       (Icons.miscellaneous_services_outlined, 'Services', 'Bookable services', () => const MkulimaServicesPage()),
       (Icons.account_balance_wallet_outlined, 'Payments', 'Limits, categories and approvals', () => const AssistantSettingsPage()),
