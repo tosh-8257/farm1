@@ -9,6 +9,8 @@ import 'mkulima_billing_page.dart';
 import 'mkulima_phase2_widgets.dart';
 import 'mkulima_phase3_widgets.dart';
 import 'mkulima_voice_call_page.dart';
+import 'mkulima_app_builder_page.dart';
+import 'mkulima_connect_apps_page.dart';
 import 'mkulima_workspace_page.dart';
 import 'mkulima_widgets.dart';
 
@@ -957,6 +959,42 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                     context,
                     MkulimaWorkspacePage(conversationId: _conversationId),
                   );
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.web_outlined,
+                  color: Color(0xFFD4AF37),
+                ),
+                title: Text(
+                  'App Builder',
+                  style: TextStyle(color: fgColor(context)),
+                ),
+                subtitle: Text(
+                  'Websites, PWAs, dashboards & tools',
+                  style: TextStyle(fontSize: 12, color: mutedColor(context)),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  pushPage(context, const MkulimaAppBuilderPage());
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.extension_outlined,
+                  color: Color(0xFFD4AF37),
+                ),
+                title: Text(
+                  'Connect Apps',
+                  style: TextStyle(color: fgColor(context)),
+                ),
+                subtitle: Text(
+                  'External services, Custom API & MCP',
+                  style: TextStyle(fontSize: 12, color: mutedColor(context)),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  pushPage(context, const MkulimaConnectAppsPage());
                 },
               ),
               ListTile(
