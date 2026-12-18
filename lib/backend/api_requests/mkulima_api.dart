@@ -1055,4 +1055,166 @@ class MkulimaApi {
           path: '/mkulima/computers/$computerId/audit',
         ),
       );
+
+  // ── Phase 6: Automations ─────────────────────────────────────────────
+  static Future<Map<String, dynamic>> listAutomations() async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/automations',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> createAutomation({
+    required String name,
+    required String prompt,
+    String triggerType = 'schedule',
+    String? cronExpression,
+    String? eventType,
+    String? description,
+    String? agentId,
+    double? maxCostPerRunFarm,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/automations',
+          body: {
+            'name': name,
+            'prompt': prompt,
+            'trigger_type': triggerType,
+            if (cronExpression != null && cronExpression.isNotEmpty)
+              'cron_expression': cronExpression,
+            if (eventType != null && eventType.isNotEmpty)
+              'event_type': eventType,
+            if (description != null && description.isNotEmpty)
+              'description': description,
+            if (agentId != null && agentId.isNotEmpty) 'agent_id': agentId,
+            if (maxCostPerRunFarm != null)
+              'max_cost_per_run_farm': maxCostPerRunFarm,
+          },
+        ),
+      );
+
+  static Future<Map<String, dynamic>> updateAutomation(
+    String id,
+    Map<String, dynamic> patch,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'PATCH',
+          path: '/mkulima/automations/' + id,
+          body: patch,
+        ),
+      );
+
+  static Future<Map<String, dynamic>> deleteAutomation(String id) async => _d(
+        await ApiService.request(
+          method: 'DELETE',
+          path: '/mkulima/automations/' + id,
+        ),
+      );
+
+  static Future<Map<String, dynamic>> pauseAutomation(String id) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/automations/' + id + '/pause',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> resumeAutomation(String id) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/automations/' + id + '/resume',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> runAutomation(String id) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/automations/' + id + '/run',
+          body: const <String, dynamic>{},
+        ),
+      );
+
+  static Future<Map<String, dynamic>> listAutomationRuns(
+    String id, {
+    int limit = 30,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/automations/' + id + '/runs?limit=' + limit.toString(),
+        ),
+      );
+
+  // ── Phase 6: Admin Dashboard & Monitoring (ADMIN / SUPER_ADMIN only) ─
+  static Future<Map<String, dynamic>> adminOverview({int days = 30}) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/admin/overview?days=' + days.toString(),
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminFinance({
+    int days = 30,
+    int limit = 50,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/admin/finance?days=' + days.toString() + '&limit=' + limit.toString(),
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminListPricing() async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/admin/pricing',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminUpdatePricing(
+    String modelKey,
+    Map<String, dynamic> body,
+  ) async =>
+      _d(
+        await ApiService.request(
+          method: 'PUT',
+          path: '/mkulima/admin/pricing/' + Uri.encodeComponent(modelKey),
+          body: body,
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminMonitoring() async => _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/admin/monitoring',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminListAlerts({
+    bool includeResolved = false,
+  }) async =>
+      _d(
+        await ApiService.request(
+          method: 'GET',
+          path: '/mkulima/admin/alerts?include_resolved=' + includeResolved.toString(),
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminAcknowledgeAlert(String id) async =>
+      _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/admin/alerts/' + id + '/acknowledge',
+        ),
+      );
+
+  static Future<Map<String, dynamic>> adminResolveAlert(String id) async => _d(
+        await ApiService.request(
+          method: 'POST',
+          path: '/mkulima/admin/alerts/' + id + '/resolve',
+        ),
+      );
 }

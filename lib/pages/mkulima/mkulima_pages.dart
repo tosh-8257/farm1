@@ -10,6 +10,9 @@ import 'mkulima_chat_page.dart';
 import 'mkulima_voice_call_page.dart';
 import 'mkulima_app_builder_page.dart';
 import 'mkulima_connect_apps_page.dart';
+import '/app_state.dart';
+import 'mkulima_admin_dashboard_page.dart';
+import 'mkulima_automations_page.dart';
 import 'mkulima_computer_page.dart';
 import 'mkulima_workspace_page.dart';
 
@@ -27,11 +30,14 @@ class MkulimaHubPage extends StatelessWidget {
       (Icons.web_outlined, 'App Builder', 'Build websites, PWAs, dashboards & tools', () => const MkulimaAppBuilderPage()),
       (Icons.extension_outlined, 'Connect Apps', 'Google, GitHub, Slack, Shopify, Custom API & MCP', () => const MkulimaConnectAppsPage()),
       (Icons.computer_rounded, 'Virtual Computer', 'Persistent Vultr Linux desktop, browser, files & terminal', () => const MkulimaComputerPage()),
+      (Icons.schedule_rounded, 'Automations', 'Scheduled & event-triggered Mkulima workflows', () => const MkulimaAutomationsPage()),
       (Icons.receipt_long_outlined, 'Mkulima Usage Fees', 'Receipts & spending limits', () => const MkulimaBillingPage()),
       (Icons.flight_outlined, 'Travel', 'Flights, hotels and more', () => const TravelHomePage()),
       (Icons.miscellaneous_services_outlined, 'Services', 'Bookable services', () => const MkulimaServicesPage()),
       (Icons.account_balance_wallet_outlined, 'Payments', 'Limits, categories and approvals', () => const AssistantSettingsPage()),
       (Icons.history_rounded, 'Activity', 'Everything Mkulima did', () => const MkulimaActivityPage()),
+      if (FFAppState().isAdmin)
+        (Icons.admin_panel_settings_outlined, 'Mkulima Admin', 'Overview, internal margins, pricing & monitoring', () => const MkulimaAdminDashboardPage()),
     ];
     return BizScaffold(
       title: 'Mkulima',
