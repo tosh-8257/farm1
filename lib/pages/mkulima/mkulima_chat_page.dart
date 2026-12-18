@@ -4,7 +4,9 @@ import '/backend/api_requests/mkulima_api.dart';
 import '/backend/services/api_service.dart';
 import '/core/glass.dart';
 import '/pages/business/ops/ops_ui.dart';
+import 'mkulima_agents_page.dart';
 import 'mkulima_billing_page.dart';
+import 'mkulima_phase2_widgets.dart';
 import 'mkulima_widgets.dart';
 
 class _ChatTurn {
@@ -12,28 +14,42 @@ class _ChatTurn {
     required this.role,
     required this.content,
     this.isStreaming = false,
-    });
+    this.agentName,
+    this.agentSlug,
+    this.agentIcon,
+    this.receipt,
+  });
 
   final String role;
   String content;
   bool isStreaming;
+  String? agentName;
+  String? agentSlug;
+  String? agentIcon;
   Map<String, dynamic>? receipt;
 }
 
-/// Phase 1 Mkulima AI Home & Unified Chat Page (curved-glass obsidian & gold).
+/// Mkulima AI Unified Chat Page (Phase 1 streaming + Phase 2 @agents & continuous chat).
 class MkulimaChatPage extends StatefulWidget {
   const MkulimaChatPage({
     super.key,
     this.initialConversationId,
+    this.initialAgent,
     this.loadConversations,
     this.loadConversation,
     this.renameConversation,
     this.deleteConversation,
     this.loadUsage,
     this.streamChat,
+    this.loadAgents,
+    this.loadTasks,
+    this.orchestrateChat,
+    this.cancelTask,
+    this.continueTask,
   });
 
   final String? initialConversationId;
+  final Map<String, dynamic>? initialAgent;
   final Future<List<Map<String, dynamic>>> Function()? loadConversations;
   final Future<Map<String, dynamic>> Function(String id)? loadConversation;
   final Future<Map<String, dynamic>> Function(String id, String title)?
@@ -46,6 +62,23 @@ class MkulimaChatPage extends StatefulWidget {
     String? idempotencyKey,
     String? language,
   })? streamChat;
+  final Future<List<Map<String, dynamic>>> Function({String? search})?
+      loadAgents;
+  final Future<List<Map<String, dynamic>>> Function({
+    String? conversationId,
+    String? status,
+  })? loadTasks;
+  final Future<Map<String, dynamic>> Function({
+    required String message,
+    String? conversationId,
+    String? idempotencyKey,
+    List<String>? mentionedAgentIds,
+    List<String>? mentionedHandles,
+    bool background,
+  })? orchestrateChat;
+  final Future<Map<String, dynamic>> Function(String id)? cancelTask;
+  final Future<Map<String, dynamic>> Function(String id, {String? prompt})?
+      continueTask;
 
   @override
   State<MkulimaChatPage> createState() => _MkulimaChatPageState();
@@ -61,25 +94,41 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
 
   final List<_ChatTurn> _messages = [];
   List<Map<String, dynamic>> _conversations = const [];
+  List<Map<String, dynamic>> _agents = const [];
+  final List<Map<String, dynamic>> _selectedAgents = [];
+  List<Map<String, dynamic>> _tasks = const [];
+
   String? _conversationId;
   String _title = 'Mkulima AI';
   bool _sending = false;
+  bool _showMentionSelector = false;
+  String _mentionQuery = '';
   double? _availableBalance;
   double? _todayUsage;
   int _reqSeq = 0;
+  Timer? _taskPollTimer;
 
   static const _quickPrompts = [
     'Help me plan my weekly business budget',
-    'Draft a professional supplier follow-up message',
+    '@research @finance Analyse a Nairobi coffee shop business opportunity',
     'Summarize how Kenya 16% VAT works for my shop',
     'Give me 3 ways to grow customer repeat orders',
   ];
+
+  int get _activeTaskCount => _tasks.where((t) {
+        final s = t['status']?.toString();
+        return s == 'queued' || s == 'running';
+      }).length;
 
   @override
   void initState() {
     super.initState();
     _conversationId = widget.initialConversationId;
+    if (widget.initialAgent != null) {
+      _selectedAgents.add(widget.initialAgent!);
+    }
     _refreshMeta();
+    _loadAgentsList();
     if (_conversationId != null) {
       _openConversation(_conversationId!);
     }
@@ -87,9 +136,20 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
 
   @override
   void dispose() {
+    _taskPollTimer?.cancel();
     _promptCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadAgentsList() async {
+    try {
+      final list = await (widget.loadAgents ?? MkulimaApi.agents)();
+      if (!mounted) return;
+      setState(() => _agents = list);
+    } catch (_) {
+      // Non-fatal: chat still works without autocomplete list
+    }
   }
 
   Future<void> _refreshMeta() async {
@@ -112,6 +172,34 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
     }
   }
 
+  Future<void> _refreshTasks() async {
+    if (_conversationId == null && widget.loadTasks == null) return;
+    try {
+      final list = await (widget.loadTasks ??
+          ({String? conversationId, String? status}) => MkulimaApi.tasks(
+                conversationId: conversationId,
+                status: status,
+              ))(
+        conversationId: _conversationId,
+      );
+      if (!mounted) return;
+      setState(() => _tasks = list);
+      _syncTaskPolling();
+    } catch (_) {}
+  }
+
+  void _syncTaskPolling() {
+    if (_activeTaskCount > 0) {
+      _taskPollTimer ??= Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => _refreshTasks(),
+      );
+    } else {
+      _taskPollTimer?.cancel();
+      _taskPollTimer = null;
+    }
+  }
+
   Future<void> _openConversation(String id) async {
     try {
       final data =
@@ -124,28 +212,47 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
         _messages
           ..clear()
           ..addAll(
-            rawMsgs.whereType<Map>().map(
-                  (m) => _ChatTurn(
-                    role: m['role']?.toString() ?? 'assistant',
-                    content: m['content']?.toString() ?? '',
-                  ),
-                ),
+            rawMsgs.whereType<Map>().map((m) {
+              final tool = m['tool_name']?.toString() ?? '';
+              String? slug;
+              if (tool.startsWith('agent:')) {
+                slug = tool.substring('agent:'.length);
+              }
+              return _ChatTurn(
+                role: m['role']?.toString() ?? 'assistant',
+                content: m['content']?.toString() ?? '',
+                agentSlug: slug,
+                agentName: slug != null ? '@$slug' : null,
+              );
+            }),
           );
       });
+      await _refreshTasks();
       _scrollToBottom();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-        e is ApiServiceException ? e.message : 'Could not open conversation.',
-      )));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiServiceException
+                ? e.message
+                : 'Could not open conversation.',
+          ),
+        ),
+      );
     }
   }
 
   void _startNewChat() {
+    _taskPollTimer?.cancel();
+    _taskPollTimer = null;
     setState(() {
       _conversationId = null;
       _title = 'Mkulima AI';
       _messages.clear();
+      _tasks = const [];
+      _selectedAgents.clear();
+      _showMentionSelector = false;
     });
   }
 
@@ -187,9 +294,15 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
       await _refreshMeta();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-        e is ApiServiceException ? e.message : 'Could not rename conversation.',
-      )));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiServiceException
+                ? e.message
+                : 'Could not rename conversation.',
+          ),
+        ),
+      );
     }
   }
 
@@ -201,10 +314,66 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
       await _refreshMeta();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-        e is ApiServiceException ? e.message : 'Could not delete conversation.',
-      )));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiServiceException
+                ? e.message
+                : 'Could not delete conversation.',
+          ),
+        ),
+      );
     }
+  }
+
+  void _onPromptChanged(String value) {
+    final match = RegExp(r'(?:^|\s)@([a-zA-Z0-9_-]*)$').firstMatch(value);
+    if (match != null) {
+      final q = match.group(1) ?? '';
+      setState(() {
+        _showMentionSelector = true;
+        _mentionQuery = q.toLowerCase();
+      });
+    } else if (_showMentionSelector) {
+      setState(() {
+        _showMentionSelector = false;
+        _mentionQuery = '';
+      });
+    }
+  }
+
+  void _selectMentionAgent(Map<String, dynamic> agent) {
+    final id = agent['id']?.toString() ?? '';
+    final curText = _promptCtrl.text;
+    final stripped = curText.replaceFirst(RegExp(r'(?:^|\s)@[a-zA-Z0-9_-]*$'), ' ').trimLeft();
+    _promptCtrl.text = stripped;
+    _promptCtrl.selection = TextSelection.collapsed(offset: stripped.length);
+
+    setState(() {
+      if (!_selectedAgents.any((a) => a['id']?.toString() == id)) {
+        _selectedAgents.add(agent);
+      }
+      _showMentionSelector = false;
+      _mentionQuery = '';
+    });
+  }
+
+  void _removeMentionAgent(String id) {
+    setState(() {
+      _selectedAgents.removeWhere((a) => a['id']?.toString() == id);
+    });
+  }
+
+  List<Map<String, dynamic>> get _filteredMentionAgents {
+    if (_mentionQuery.isEmpty) return _agents;
+    return _agents.where((a) {
+      final name = (a['name']?.toString() ?? '').toLowerCase();
+      final slug = (a['slug']?.toString() ?? '').toLowerCase();
+      final desc = (a['description']?.toString() ?? '').toLowerCase();
+      return name.contains(_mentionQuery) ||
+          slug.contains(_mentionQuery) ||
+          desc.contains(_mentionQuery);
+    }).toList();
   }
 
   void _scrollToBottom() {
@@ -219,14 +388,246 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
     });
   }
 
+  Future<void> _handleCancelTask(String taskId) async {
+    try {
+      final updated =
+          await (widget.cancelTask ?? MkulimaApi.cancelTask)(taskId);
+      if (!mounted) return;
+      setState(() {
+        _tasks = _tasks
+            .map((t) => t['id']?.toString() == taskId ? updated : t)
+            .toList();
+      });
+      _syncTaskPolling();
+      await _refreshMeta();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ApiServiceException ? e.message : 'Could not cancel task.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleRetryTask(String taskId) async {
+    try {
+      final res = await (widget.continueTask ?? MkulimaApi.continueTask)(
+        taskId,
+      );
+      if (!mounted) return;
+      final task = res['task'] is Map
+          ? Map<String, dynamic>.from(res['task'] as Map)
+          : null;
+      final resp = res['response'] is Map
+          ? Map<String, dynamic>.from(res['response'] as Map)
+          : null;
+      setState(() {
+        if (task != null) {
+          _tasks = _tasks
+              .map((t) => t['id']?.toString() == taskId ? task : t)
+              .toList();
+        }
+        if (resp != null && (resp['reply']?.toString().isNotEmpty ?? false)) {
+          _messages.add(
+            _ChatTurn(
+              role: 'assistant',
+              content: resp['reply'].toString(),
+              agentName: resp['agent_name']?.toString(),
+              agentSlug: resp['agent_slug']?.toString(),
+              agentIcon: resp['agent_icon']?.toString(),
+              receipt: resp['billing'] is Map
+                  ? Map<String, dynamic>.from(resp['billing'] as Map)
+                  : null,
+            ),
+          );
+        }
+      });
+      _syncTaskPolling();
+      _scrollToBottom();
+      await _refreshMeta();
+    } on ApiServiceException catch (e) {
+      if (!mounted) return;
+      if (e.statusCode == 402) {
+        await MkulimaInsufficientBalanceDialog.show(
+          context,
+          message: e.message,
+          isSpendingLimit: e.code == 'MKULIMA_SPENDING_LIMIT_EXCEEDED',
+          onManageLimits: () => pushPage(context, const MkulimaBillingPage()),
+        );
+      } else {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } catch (_) {}
+  }
+
   Future<void> _send([String? preset]) async {
     final text = (preset ?? _promptCtrl.text).trim();
     if (text.isEmpty) return;
     if (preset == null) _promptCtrl.clear();
 
+    final taggedAgents = List<Map<String, dynamic>>.from(_selectedAgents);
+    final hasInlineMention =
+        RegExp(r'(?:^|\s)@[a-zA-Z][a-zA-Z0-9_-]+\b').hasMatch(text);
+    final usePhase2 = taggedAgents.isNotEmpty ||
+        hasInlineMention ||
+        _activeTaskCount > 0 ||
+        widget.orchestrateChat != null;
+
+    if (taggedAgents.isNotEmpty) {
+      setState(() {
+        _selectedAgents.clear();
+        _showMentionSelector = false;
+      });
+    } else if (_showMentionSelector) {
+      setState(() => _showMentionSelector = false);
+    }
+
     final idemKey =
         'mkui-${DateTime.now().microsecondsSinceEpoch}-${++_reqSeq}';
-    final userTurn = _ChatTurn(role: 'user', content: text);
+
+    final displayPrompt = taggedAgents.isNotEmpty
+        ? '${taggedAgents.map((a) => '@${a['slug']}').join(' ')} $text'
+        : text;
+    final userTurn = _ChatTurn(role: 'user', content: displayPrompt);
+
+    if (usePhase2 && (taggedAgents.isNotEmpty || hasInlineMention || _activeTaskCount > 0)) {
+      setState(() {
+        _messages.add(userTurn);
+      });
+      _scrollToBottom();
+
+      try {
+        final orchFn = widget.orchestrateChat ??
+            ({
+              required String message,
+              String? conversationId,
+              String? idempotencyKey,
+              List<String>? mentionedAgentIds,
+              List<String>? mentionedHandles,
+              bool background = false,
+            }) =>
+                MkulimaApi.orchestrateChat(
+                  message: message,
+                  conversationId: conversationId,
+                  idempotencyKey: idempotencyKey,
+                  mentionedAgentIds: mentionedAgentIds,
+                  mentionedHandles: mentionedHandles,
+                  background: background,
+                );
+
+        final res = await orchFn(
+          message: text,
+          conversationId: _conversationId,
+          idempotencyKey: idemKey,
+          mentionedAgentIds:
+              taggedAgents.map((a) => a['id']?.toString() ?? '').where((s) => s.isNotEmpty).toList(),
+          mentionedHandles:
+              taggedAgents.map((a) => a['slug']?.toString() ?? '').where((s) => s.isNotEmpty).toList(),
+          background: false,
+        );
+        if (!mounted) return;
+
+        final cid = res['conversation_id']?.toString();
+        final newTitle = res['title']?.toString();
+        final rawTasks = res['tasks'] is List ? res['tasks'] as List : [];
+        final rawActive =
+            res['active_tasks'] is List ? res['active_tasks'] as List : [];
+        final rawResponses = res['agent_responses'] is List
+            ? res['agent_responses'] as List
+            : [];
+
+        final mergedTasks = <String, Map<String, dynamic>>{
+          for (final t in _tasks) t['id']?.toString() ?? '': t,
+        };
+        for (final t in [...rawActive, ...rawTasks]) {
+          if (t is Map) {
+            final map = Map<String, dynamic>.from(t);
+            final id = map['id']?.toString() ?? '';
+            if (id.isNotEmpty) mergedTasks[id] = map;
+          }
+        }
+
+        setState(() {
+          if (cid != null && cid.isNotEmpty) _conversationId = cid;
+          if (newTitle != null && newTitle.isNotEmpty) _title = newTitle;
+          _tasks = mergedTasks.values.toList();
+
+          if (rawResponses.isNotEmpty) {
+            for (final item in rawResponses) {
+              if (item is Map) {
+                final m = Map<String, dynamic>.from(item);
+                final reply = m['reply']?.toString();
+                if (reply != null && reply.isNotEmpty) {
+                  _messages.add(
+                    _ChatTurn(
+                      role: 'assistant',
+                      content: reply,
+                      agentName: m['agent_name']?.toString(),
+                      agentSlug: m['agent_slug']?.toString(),
+                      agentIcon: m['agent_icon']?.toString(),
+                      receipt: m['billing'] is Map
+                          ? Map<String, dynamic>.from(m['billing'] as Map)
+                          : null,
+                    ),
+                  );
+                }
+              }
+            }
+          } else {
+            final reply = res['reply']?.toString() ?? '';
+            if (reply.isNotEmpty) {
+              _messages.add(
+                _ChatTurn(
+                  role: 'assistant',
+                  content: reply,
+                  receipt: res['billing'] is Map
+                      ? Map<String, dynamic>.from(res['billing'] as Map)
+                      : null,
+                ),
+              );
+            }
+          }
+        });
+        _syncTaskPolling();
+        _scrollToBottom();
+        await _refreshMeta();
+        return;
+      } on ApiServiceException catch (e) {
+        if (!mounted) return;
+        if (e.statusCode == 402) {
+          await MkulimaInsufficientBalanceDialog.show(
+            context,
+            message: e.message,
+            isSpendingLimit: e.code == 'MKULIMA_SPENDING_LIMIT_EXCEEDED',
+            availableBalanceFarm:
+                (e.data?['available_balance_farm'] as num?)?.toDouble(),
+            requiredFarm: (e.data?['required_farm'] as num?)?.toDouble(),
+            onManageLimits: () => pushPage(context, const MkulimaBillingPage()),
+          );
+        } else {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
+        }
+        return;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _messages.add(
+            _ChatTurn(
+              role: 'assistant',
+              content: 'Mkulima could not complete that agent request.',
+            ),
+          );
+        });
+        return;
+      }
+    }
+
+    // Standard Phase 1 SSE streaming chat
     final assistantTurn =
         _ChatTurn(role: 'assistant', content: '', isStreaming: true);
 
@@ -303,9 +704,10 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
           onManageLimits: () => pushPage(context, const MkulimaBillingPage()),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         assistantTurn.isStreaming = false;
@@ -321,6 +723,11 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = FarmGlass.isDark(context);
+    final visibleTasks = _tasks.where((t) {
+      final s = t['status']?.toString();
+      return s == 'queued' || s == 'running' || s == 'failed';
+    }).toList();
+
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: isDark ? FarmGlass.obsidian : const Color(0xFFF6F6F4),
@@ -427,6 +834,24 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(
+                  Icons.hub_outlined,
+                  color: Color(0xFFD4AF37),
+                ),
+                title: Text(
+                  'Mkulima Agents',
+                  style: TextStyle(color: fgColor(context)),
+                ),
+                subtitle: Text(
+                  '15 built-in & custom agents',
+                  style: TextStyle(fontSize: 12, color: mutedColor(context)),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  pushPage(context, const MkulimaAgentsPage());
+                },
+              ),
+              ListTile(
+                leading: const Icon(
                   Icons.receipt_long_outlined,
                   color: Color(0xFFD4AF37),
                 ),
@@ -496,6 +921,16 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                         todayUsageFarm: _todayUsage,
                         onTap: () =>
                             pushPage(context, const MkulimaBillingPage()),
+                      ),
+                      IconButton(
+                        tooltip: 'Mkulima Agents',
+                        icon: const Icon(
+                          Icons.hub_outlined,
+                          size: 20,
+                          color: Color(0xFFD4AF37),
+                        ),
+                        onPressed: () =>
+                            pushPage(context, const MkulimaAgentsPage()),
                       ),
                       IconButton(
                         tooltip: 'New chat',
@@ -585,6 +1020,24 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                         itemBuilder: (ctx, idx) {
                           final turn = _messages[idx];
                           final receipt = turn.receipt;
+                          if (turn.role != 'user' &&
+                              turn.agentSlug != null &&
+                              turn.agentSlug!.isNotEmpty) {
+                            return MkulimaAgentResponse(
+                              agentName: turn.agentName ?? turn.agentSlug!,
+                              agentSlug: turn.agentSlug!,
+                              agentIcon: turn.agentIcon,
+                              content: turn.content,
+                              receiptLabel:
+                                  receipt?['display_label']?.toString(),
+                              onTapReceipt: receipt == null
+                                  ? null
+                                  : () => MkulimaUsageReceipt.showSheet(
+                                        ctx,
+                                        receipt,
+                                      ),
+                            );
+                          }
                           return MkulimaMessageBubble(
                             role: turn.role,
                             content: turn.content,
@@ -599,11 +1052,45 @@ class _MkulimaChatPageState extends State<MkulimaChatPage> {
                       ),
               ),
 
-              // Always-responsive curved-glass prompt composer
+              // Live task progress cards (active & failed tasks with Cancel / Retry)
+              if (visibleTasks.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final t in visibleTasks.take(3))
+                        MkulimaTaskProgress(
+                          task: t,
+                          onCancel: () =>
+                              _handleCancelTask(t['id']?.toString() ?? ''),
+                          onRetry: () =>
+                              _handleRetryTask(t['id']?.toString() ?? ''),
+                        ),
+                    ],
+                  ),
+                ),
+
+              // @Mention autocomplete overlay
+              if (_showMentionSelector)
+                MkulimaMentionSelector(
+                  agents: _filteredMentionAgents,
+                  selectedIds: _selectedAgents
+                      .map((a) => a['id']?.toString() ?? '')
+                      .toSet(),
+                  onSelect: _selectMentionAgent,
+                  onDismiss: () => setState(() => _showMentionSelector = false),
+                ),
+
+              // Always-unlocked curved-glass prompt composer (NEVER locks while tasks run!)
               MkulimaPromptComposer(
                 controller: _promptCtrl,
                 onSend: _send,
                 isSending: _sending,
+                selectedAgents: _selectedAgents,
+                onRemoveAgent: _removeMentionAgent,
+                onChanged: _onPromptChanged,
+                activeTaskCount: _activeTaskCount,
               ),
             ],
           ),
