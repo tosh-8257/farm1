@@ -35,12 +35,14 @@
   <meta name="twitter:image" content="https://storage.googleapis.com/flutterflow-prod-hosting/og_splash_gradient.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <script>
+    // farmpay.africa is the primary web domain: send every visit on the raw
+    // Firebase Hosting hosts there, except Firebase's reserved auth/SDK paths
+    // (/__/auth/, /__/firebase/) which must stay on the Firebase host.
     if (
       ['farmapp-e2145.web.app', 'farmapp-e2145.firebaseapp.com'].includes(
         window.location.hostname,
       ) &&
-      (/^\/pay(?:\/|$)/.test(window.location.pathname) ||
-        /^\/merchant-payment(?:\/|$)/.test(window.location.pathname))
+      !/^\/__\/(auth|firebase)(\/|$)/.test(window.location.pathname)
     ) {
       window.location.replace(
         `https://farmpay.africa${window.location.pathname}${window.location.search}${window.location.hash}`,

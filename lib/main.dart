@@ -317,9 +317,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     final isPasswordResetContinuation =
         continueUri?.host == 'farmapp-e2145.firebaseapp.com' &&
             continueUri?.path == '/admin-reset-password';
+    // farmpay.africa hosts are accepted because web/index.html now redirects
+    // the raw Firebase Hosting hosts to https://farmpay.africa.
     final isPasswordResetHost = uri.path == '/admin-reset-password' &&
         (uri.host == 'farmapp.africa' ||
-            uri.host == 'farmapp-e2145.firebaseapp.com');
+            uri.host == 'farmapp-e2145.firebaseapp.com' ||
+            uri.host == 'farmpay.africa' ||
+            uri.host == 'www.farmpay.africa');
     final isFirebaseActionHost = uri.host == 'farmapp-e2145.firebaseapp.com' &&
         uri.path.startsWith('/__/auth/action') &&
         isPasswordResetContinuation;
